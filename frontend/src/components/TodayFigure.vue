@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Pause, Play } from 'lucide-vue-next';
 import { chatOpen, dialog, lang } from '../state';
+import { useLayoutStore } from '../stores/layout';
+import { storeToRefs } from 'pinia';
 import Collage from './Collage.vue';
 import poster from '../assets/wengu/open-book.webp';
 import type { createScene } from './bookScene';
@@ -10,8 +12,8 @@ const props = defineProps<{ index: number }>();
 const frame = ref<HTMLDivElement>(),
   canvas = ref<HTMLCanvasElement>();
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-const quiet = ref(reduced.matches),
-  paused = ref(localStorage.getItem('wengu-pause-book') === 'yes');
+const quiet = ref(reduced.matches);
+const { paused } = storeToRefs(useLayoutStore());
 const visible = ref(false),
   ready = ref(false),
   offscreen = ref(document.hidden);
@@ -42,7 +44,6 @@ let disposed = false,
   loading = false;
 function pause() {
   paused.value = !paused.value;
-  localStorage.setItem('wengu-pause-book', paused.value ? 'yes' : 'no');
 }
 function aim(e: PointerEvent) {
   if (!frame.value || blocked.value) return;

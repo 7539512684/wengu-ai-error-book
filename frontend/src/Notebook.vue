@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { t, lang, subjectName } from './state';
 import { useNotes, useSmallScreen } from './useNotes';
+import { useLayoutStore } from './stores/layout';
 import StartReview from './components/StartReview.vue';
 import SubjectShelf from './components/SubjectShelf.vue';
 import BookToolbar from './components/BookToolbar.vue';
@@ -12,6 +13,7 @@ import NoteItems from './components/NoteItems.vue';
 const route = useRoute();
 const router = useRouter();
 const small = useSmallScreen();
+const layout = useLayoutStore();
 const pageSize = computed(() => (small.value ? 5 : 6));
 const cards = ref(localStorage.getItem('wengu-notes-view') === 'cards');
 function setView(value: boolean) {
@@ -26,9 +28,11 @@ const page = computed(() => {
 });
 const { data, busy, error, load } = useNotes(() => {
   const params = new URLSearchParams({ limit: String(pageSize.value), page: String(page.value) });
+  if (!small.value) params.set('preview', 'review');
   for (const [key, value] of Object.entries(filters.value)) if (value) params.set(key, value);
   return params;
 });
+watch([() => layout.today, () => layout.revision], load);
 function change(patch: Record<string, string>, next = 1) {
   const query: Record<string, string> = {};
   for (const [key, value] of Object.entries({ ...filters.value, ...patch })) if (value) query[key] = value;

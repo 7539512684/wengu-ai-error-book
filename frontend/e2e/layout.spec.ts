@@ -504,13 +504,14 @@ test('今天页只预览，键盘开始复习前不会创建记录，日期入�
     masteryLevel: 0,
   };
   await page.route('**/api/notes?*', (route) => {
-    const isHome = new URL(route.request().url()).searchParams.get('preview') === 'review';
+    // Both desktop pages request the sidebar preview. Only limit controls the page size.
+    const limit = Number(new URL(route.request().url()).searchParams.get('limit') || 6);
     return route.fulfill({
       json: {
         today,
         total: 6,
         drafts: [],
-        items: Array.from({ length: isHome ? 5 : 6 }, (_, i) => ({ ...note, id: String(i) })),
+        items: Array.from({ length: Math.min(6, limit) }, (_, i) => ({ ...note, id: String(i) })),
         reviewPreview: { ...note, round: '', noteId: '0', finished: 0, total: 4 },
         overview: { total: 6, mastered: 2, addedToday: 6, subjects: [] },
       },

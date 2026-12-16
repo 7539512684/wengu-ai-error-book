@@ -184,7 +184,7 @@ const cards = computed(() => {
           </div>
           <Chart :options="trend" :label="t.trend" @pick="(i) => visit('day', data?.days[i]?.name)" />
         </section>
-        <section class="panel stat-block">
+        <section id="subjects" v-section class="panel stat-block">
           <h2>{{ t.distribution }}</h2>
           <div class="dist">
             <div class="ring">

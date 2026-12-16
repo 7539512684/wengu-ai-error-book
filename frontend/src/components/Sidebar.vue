@@ -1,33 +1,65 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { CalendarDays, BookOpen, ChartNoAxesCombined, PanelLeft, Settings2 } from 'lucide-vue-next';
+import {
+  CalendarDays,
+  BookOpen,
+  ChartNoAxesCombined,
+  ChevronRight,
+  PanelLeft,
+  Settings2,
+} from 'lucide-vue-next';
 import { t, lang, subjectName } from '../state';
 import { subjectColor } from '../model';
 import { useLayoutStore } from '../stores/layout';
 import AppBrand from './AppBrand.vue';
 import CreateMenu from './CreateMenu.vue';
 import SignOutButton from './SignOutButton.vue';
+import RailShortcuts from './RailShortcuts.vue';
+import { useRailHover } from './useRailHover';
 
 const route = useRoute(),
   layout = useLayoutStore();
 const props = defineProps<{ mini: boolean; autoMini: boolean }>();
 const emit = defineEmits<{ toggle: [] }>();
+const {
+  group,
+  flyout,
+  active,
+  highlight,
+  inkRow,
+  pinned,
+  top,
+  close,
+  enter,
+  move,
+  leave,
+  stay,
+  expand,
+  back,
+} = useRailHover(() => props.mini);
 const all = computed(() => layout.overview);
 const section = computed(() => {
   if (route.name === 'detail') return 'book';
-  if (route.name === 'practice') return route.query.from === '/' ? 'home' : 'stats';
+  if (route.name === 'practice') {
+    const from = String(route.query.from || '');
+    if (from.startsWith('/notebooks')) return 'book';
+    return from === '/' ? 'home' : 'stats';
+  }
   if (route.name === 'book') return String((!props.mini && route.query.subject) || 'book');
   return route.name;
 });
-const links = computed(() => [
-  { id: 'home', text: t.value.today, icon: CalendarDays, to: '/' },
-  { id: 'book', text: t.value.book, icon: BookOpen, to: '/notebooks', count: all.value?.total },
-  { id: 'stats', text: t.value.stats, icon: ChartNoAxesCombined, to: '/stats' },
-]);
+const links = computed(
+  () =>
+    [
+      { id: 'home', text: t.value.today, icon: CalendarDays, to: '/' },
+      { id: 'book', text: t.value.book, icon: BookOpen, to: '/notebooks', count: all.value?.total },
+      { id: 'stats', text: t.value.stats, icon: ChartNoAxesCombined, to: '/stats' },
+    ] as const,
+);
 </script>
 <template>
-  <aside id="navigation-panel" class="rail" :class="{ mini: props.mini }">
+  <aside id="navigation-panel" class="rail" :class="{ mini: props.mini, 'rail-quiet': layout.paused }">
     <div class="rail-head line">
       <RouterLink to="/" :aria-label="t.brand" :class="{ 'auto-icon': autoMini }" class="rail-brand"
         ><AppBrand
@@ -45,20 +77,90 @@ const links = computed(() => [
       </button>
     </div>
     <CreateMenu rail />
-    <nav :aria-label="t.navigation" class="rail-body">
-      <RouterLink v-for="link in links" :key="link.id" custom :to="link.to" v-slot="{ href, navigate }">
-        <a
-          :href="href"
-          @click="navigate"
-          class="rail-link"
-          :title="link.text"
-          :aria-label="link.text"
-          :aria-current="section === link.id ? 'page' : undefined"
+    <nav :aria-label="t.navigation" class="rail-body" @scroll="close">
+      <div
+        ref="group"
+        class="rail-primary"
+        :class="{ previewing: highlight >= 0 }"
+        @pointermove="move"
+        @pointerleave="leave"
+        @keydown.left.stop.prevent="back"
+        @keydown.right.stop
+      >
+        <div class="rail-ink" aria-hidden="true" :style="{ '--row': inkRow }"></div>
+        <div
+          v-for="(link, i) in links"
+          :key="link.id"
+          class="rail-row"
+          :class="{ target: highlight === i, current: section === link.id }"
+          @pointerenter="enter(i, $event)"
+          @keydown.right.stop.prevent="expand(i, true)"
         >
-          <component :is="link.icon" aria-hidden="true" /><span>{{ link.text }}</span
-          ><small v-if="link.count != null">{{ link.count }}</small>
-        </a>
-      </RouterLink>
+          <RouterLink custom :to="link.to" v-slot="{ href, navigate }">
+            <a
+              :href="href"
+              @click="
+                close();
+                navigate($event);
+              "
+              class="rail-link"
+              :aria-label="link.text"
+              :aria-current="section === link.id ? 'page' : undefined"
+              :aria-expanded="mini ? active === i : undefined"
+              :aria-controls="mini && active === i ? 'rail-shortcuts' : undefined"
+              aria-keyshortcuts="ArrowRight"
+            >
+              <component :is="link.icon" aria-hidden="true" /><span>{{ link.text }}</span>
+              <small v-if="link.id === 'book' && link.count != null">{{ link.count }}</small>
+            </a>
+          </RouterLink>
+          <button
+            v-if="!mini"
+            type="button"
+            class="rail-more"
+            :aria-label="link.text + ' · ' + t.shell.shortcuts"
+            :aria-expanded="active === i"
+            :aria-controls="active === i ? 'rail-shortcuts' : undefined"
+            :class="{ pinned: pinned && active === i }"
+            @click="expand(i, $event.detail === 0)"
+          >
+            <ChevronRight aria-hidden="true" />
+          </button>
+        </div>
+        <Transition name="rail-pop">
+          <div
+            v-if="active >= 0"
+            ref="flyout"
+            id="rail-shortcuts"
+            class="rail-flyout"
+            :class="'fly-' + links[active].id"
+            :style="{ top: top + 'px' }"
+            role="region"
+            :aria-label="links[active].text + ' · ' + t.shell.shortcuts"
+            @pointerenter="stay"
+            @pointermove="stay"
+          >
+            <div class="fly-surface">
+              <Transition name="fly-color">
+                <div
+                  :key="active"
+                  class="fly-color"
+                  :class="'tone-' + links[active].id"
+                  aria-hidden="true"
+                ></div>
+              </Transition>
+              <Transition name="fly-swap">
+                <RailShortcuts
+                  :key="active"
+                  :section="links[active].id"
+                  :title="links[active].text"
+                  @dismiss="close"
+                />
+              </Transition>
+            </div>
+          </div>
+        </Transition>
+      </div>
       <div class="subject-nav">
         <h3>{{ lang === 'zh' ? '我的学科' : t.shell.subjects }}</h3>
         <RouterLink

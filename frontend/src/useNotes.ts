@@ -19,7 +19,7 @@ export function useNotes(query: () => URLSearchParams) {
       const result = await api<Summary>(url.value, 'GET', undefined, controller.signal);
       if (!controller.signal.aborted) {
         data.value = result;
-        layout.overview = result.overview;
+        layout.publishSummary(result);
       }
     } catch (e) {
       if (!controller.signal.aborted) error.value = failure(e);

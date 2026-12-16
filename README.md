@@ -52,6 +52,12 @@
 
 `GET /api/notes` 支持 `status=review`、`status=mastered`、`order=newest` 和 `order=oldest`。返回的 `total` 为筛选结果总数，`reviewTotal` 为其中待复习的题数，`overview` 为当前账号的全量汇总，不受筛选和分页影响。今日收录按北京时间计算，所有汇总均排除草稿。该接口使用现有的 `notes` 表，升级时无需手工迁移数据库。
 
+### 桌面侧栏
+
+在「今天」「错题本」「学习统计」上短暂停留即可预览快捷入口。点击主项直接跳转，点击右侧箭头固定菜单，再点箭头、点击外部或按 Esc 收起。键盘选中主项时按 → 进入菜单，用 Tab 选择，按 ← 返回。折叠模式可悬停图标或按 → 展开。复习作答过程中仅响应主动展开，避免挡住答题区。
+
+「今天」的复习按钮跟随首页当前预览题。「错题本」保留未完成轮次的原题，还可直接查看待复习、已掌握和今日录入的列表。「学习统计」显示全本掌握率，并提供分时段和学科入口。悬停复用页面获取的汇总与复习预览，不写入复习记录。关闭首页插画动效或打开系统减少动效选项后，侧栏也可直接切换。
+
 ### 学习统计和专项复习
 
 - 首页调用 `GET /api/notes?limit=5&preview=review` 读取推荐题和进度。左右切题时按需请求 `GET /api/notes?status=review&first=推荐题ID&page=1&limit=24`，推荐题排在最前面，其余待复习题按录入时间从新到旧排列。预览不附带答案，也不创建复习记录。
@@ -111,7 +117,7 @@ Vue 开发服务器为 [http://127.0.0.1:5173/](http://127.0.0.1:5173/)，`/api`
 - `mvn -f backend/pom.xml test` 运行方程与模型接口单元测试，模型响应由本地模拟。
 - `mvn -f backend/pom.xml "-Dtest=*Test,*IT" test` 增加真实 MySQL 集成测试。使用测试库，测试业务写入通过事务回滚，邮件发送使用模拟服务。
 - 在 `frontend` 执行 `npm run test:e2e -- e2e/desktop.spec.ts`，用 Edge 检查跨页选题、连续切换、助手上下文、暂停、WebGL 降级和常见电脑分辨率。
-- 在 `frontend` 执行 `npm run test:e2e -- e2e/layout.spec.ts`，使用 Edge 单独检查登录入口、导航、搜索、新建、复习、学科筛选、分页、主题和移动端布局。这组用例模拟 API，无需测试账号。默认地址是 `http://localhost:3116`，可通过 `WENGU_TEST_URL` 指向已启动的前端开发服务器。
+- 在 `frontend` 执行 `npm run test:e2e -- e2e/layout.spec.ts e2e/sidebar.spec.ts`，使用 Edge 单独检查登录入口、导航悬停与快捷入口、搜索、新建、复习、学科筛选、分页、主题和移动端布局。这组用例模拟 API，无需测试账号。默认地址是 `http://localhost:3116`，可通过 `WENGU_TEST_URL` 指向已启动的前端开发服务器。
 - 在 `frontend` 执行 `npm run test:e2e -- e2e/study.spec.ts`，使用模拟响应检查图片拖入、粘贴、旋转裁剪、校对、公式预览、分项采纳、旧建议、恢复原文和未保存提醒，无需测试账号或模型密钥。
 - 运行中的本地服务保持未配模型且测试账号使用简体中文。为独立测试账号设置环境变量 `WENGU_TEST_EMAIL` 和 `WENGU_TEST_PASSWORD` 后，在 `frontend` 执行 `npm run test:e2e`。Playwright 使用 Edge 检查图片识别、解析、追问、入本、编辑、统计、专项复习和退出，成功后删除本次新增的测试题。
 

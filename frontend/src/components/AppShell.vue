@@ -35,15 +35,16 @@ function toggle() {
 }
 // The notebook and Today publish their fresh overview. Other routes may be opened directly.
 watch(
-  [() => route.fullPath, () => current.value?.version, () => layout.revision],
+  [() => route.fullPath, () => current.value?.version, () => layout.revision, day],
   async (_path, _old, clean) => {
     if (route.name === 'book' || route.name === 'home' || (route.name === 'detail' && !current.value)) return;
     const ctrl = new AbortController(),
       uid = user.value?.id;
     clean(() => ctrl.abort());
     try {
-      const data = await api<Summary>('/notes?limit=1', 'GET', undefined, ctrl.signal);
-      if (!ctrl.signal.aborted && user.value?.id === uid) layout.overview = data.overview;
+      const path = small.value ? '/notes?limit=1' : '/notes?limit=1&preview=review';
+      const data = await api<Summary>(path, 'GET', undefined, ctrl.signal);
+      if (!ctrl.signal.aborted && user.value?.id === uid) layout.publishSummary(data);
     } catch {
       /* A failed count request must not block the active page. */
     }

@@ -10,6 +10,7 @@ import { api, user, current, chatOpen, dialog } from './state';
 import './styles/theme.css';
 import './app.css';
 import './styles/shell.css';
+import './styles/rail.css';
 import './styles/menus.css';
 import './styles/entries.css';
 import './learn.css';
@@ -25,8 +26,16 @@ import './styles/motion.css';
 
 const router = createRouter({
   history: createWebHashHistory(),
-  scrollBehavior: (to, from, saved) =>
-    saved || (to.name === 'book' && from.name === 'book' ? false : { top: 0 }),
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved;
+    if (to.hash === '#recent' || to.hash === '#subjects') {
+      // Only the two sidebar destinations can be targeted. On a cold load
+      // the section mounts after its data arrives (see v-section below).
+      const section = document.getElementById(to.hash.slice(1));
+      if (section) return { el: section, top: 96 };
+    }
+    return to.name === 'book' && from.name === 'book' ? false : { top: 0 };
+  },
   routes: [
     ...['login', 'register', 'recover', 'reset'].map((name) => ({
       path: '/' + name,
@@ -63,4 +72,12 @@ router.afterEach((_to, _from, failure) => {
   chatOpen.value = false;
   dialog.value = null;
 });
-createApp(App).use(createPinia()).use(router).mount('#app');
+createApp(App)
+  .directive('section', {
+    mounted(el: HTMLElement) {
+      if (router.currentRoute.value.hash === '#' + el.id) el.scrollIntoView({ block: 'start' });
+    },
+  })
+  .use(createPinia())
+  .use(router)
+  .mount('#app');

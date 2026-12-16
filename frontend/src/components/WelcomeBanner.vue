@@ -4,10 +4,12 @@ import { ArrowRight, ArrowLeft, Camera } from 'lucide-vue-next';
 import { t, lang, open, subjectName, tutorId, notify, failure, api, chatOpen, dialog } from '../state';
 import { subjectColor, type Entry, type Overview, type ReviewPreview, type Summary } from '../model';
 import { useSmallScreen } from '../useNotes';
+import { useLayoutStore } from '../stores/layout';
 import StartReview from './StartReview.vue';
 import TodayFigure from './TodayFigure.vue';
 
 const small = useSmallScreen();
+const layout = useLayoutStore();
 const Content = defineAsyncComponent(() => import('../Content.vue'));
 const props = defineProps<{ info: Overview; preview?: ReviewPreview }>();
 const emit = defineEmits<{ refresh: []; focusNote: [id: string] }>();
@@ -62,6 +64,11 @@ watch(
   },
   { immediate: true },
 );
+watch(selected, (note) => {
+  layout.featured = note
+    ? { noteId: note.id, subject: note.subject, knowledgePoints: note.knowledgePoints }
+    : undefined;
+});
 
 async function move(delta: number) {
   const next = position.value + delta,
@@ -131,6 +138,7 @@ function key(e: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', key));
 onBeforeUnmount(() => {
   ctrl?.abort();
+  layout.featured = undefined;
   window.removeEventListener('keydown', key);
 });
 </script>
