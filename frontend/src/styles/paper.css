@@ -1,0 +1,153 @@
+/* Keep document scrolling and history restoration while framing the desktop panels. */
+@media (min-width: 761px) {
+  :root:not(.dark) {
+    --bg: #f7f6ef;
+    --ink: #191919;
+    --soft: #66665f;
+    --body: #42423e;
+    --rule: #e5e5df;
+    --shade: #eceae0;
+    --field-edge: #cfcec5;
+    --cyan: #bbeef0;
+    --cyan-hover: #9be6e8;
+  }
+  .wg {
+    --radius-panel: 16px;
+    --radius-control: 12px;
+    --frame: #171717;
+    --edge: 8px;
+  }
+  .wg .workspace {
+    --left: calc(var(--sidebar) + 2 * var(--edge));
+    --right: var(--edge);
+    background: var(--frame);
+  }
+  .wg .workspace-body {
+    margin-inline: var(--left) var(--right);
+    min-height: 100dvh;
+    padding-block: var(--edge);
+    background: var(--bg);
+  }
+  /* A thin, fixed rim keeps all four corners rounded even mid-scroll. */
+  .wg .workspace::after {
+    content: '';
+    position: fixed;
+    inset: var(--edge) var(--right) var(--edge) var(--left);
+    pointer-events: none;
+    z-index: 11;
+    border-radius: 24px;
+    box-shadow: 0 0 0 32px var(--frame);
+    clip-path: inset(-8px);
+    transition:
+      left var(--motion) cubic-bezier(0.33, 1, 0.68, 1),
+      right var(--motion) cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  .wg .shell-header {
+    top: var(--edge);
+    border-radius: 24px 24px 0 0;
+  }
+  .wg .tutor-button {
+    right: calc(10px + var(--edge));
+    bottom: calc(22px + var(--edge));
+  }
+  .wg .rail {
+    inset: var(--edge) auto var(--edge) var(--edge);
+    border: 1px solid #3a3a3a;
+    border-radius: 20px;
+    background: #292929;
+    color: #f7f6ef;
+    scrollbar-color: #565656 transparent;
+  }
+  .wg .rail :is(.rail-head, .subject-nav, .rail-footer) {
+    --soft: #c3c2bf;
+    --body: #e4e4e2;
+    --rule: #414141;
+    --ink: #fff;
+    --brand: #fff;
+    --hover: #ffffff12;
+    --selected: #ffffff12;
+    --wash: #393939;
+  }
+  .wg .rail :is(button, a):focus-visible {
+    outline-color: #86e3e0;
+  }
+  .wg .rail-primary:not(.previewing) .rail-row.current {
+    background: #383838;
+    color: white;
+  }
+  .wg .rail .previewing .current::before {
+    background: #86e3e0;
+  }
+  .wg .rail .rail-ink {
+    background: #101010;
+  }
+  .wg .rail .rail-row.target {
+    color: #fff;
+  }
+  .wg .previewing .rail-row.current:not(.target) {
+    color: white;
+  }
+  .wg .rail-flyout {
+    left: calc(var(--sidebar) + var(--edge) - 15px);
+    color: var(--ink);
+  }
+  .wg .rail .create-menu {
+    color: var(--ink);
+  }
+  .wg .rail-add {
+    border-radius: 13px;
+  }
+  .wg :is(.primary, .secondary):not(.review-action) {
+    border-radius: var(--radius-control);
+  }
+  :root:not(.dark) .wg .primary:not(.destructive) {
+    background: var(--cyan);
+    color: #132f30;
+    font-weight: 600;
+  }
+  :root:not(.dark) .wg .primary:not(.destructive):is(a, :enabled):hover {
+    background: var(--cyan-hover);
+  }
+  .wg .notebook-panel {
+    border-radius: 20px;
+  }
+  .wg .item .subject-icon i {
+    display: none;
+  }
+  .wg .item .subject-icon span {
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-size: 13px;
+    background: color-mix(in srgb, var(--cover) 53%, white);
+    color: #262620;
+  }
+  .dark .wg .item .subject-icon span {
+    background: color-mix(in srgb, var(--cover) 16%, var(--paper));
+    color: var(--cover);
+  }
+}
+@media (min-width: 961px) {
+  .wg.with-tutor .workspace {
+    --right: calc(var(--tutor-width) + 2 * var(--edge));
+  }
+  .wg aside#chat {
+    border: 0;
+    border-radius: 16px;
+  }
+  .wg aside#chat :is(.chat-drawer, .chat-title, .chat-context, #history) {
+    background: var(--bg);
+  }
+  .wg aside#chat :is(.chat-input, .prompt:not(:hover)) {
+    background: var(--paper);
+  }
+  .wg aside#chat .prompt {
+    border: 1px solid var(--rule);
+  }
+  .wg aside#chat .chat-context span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

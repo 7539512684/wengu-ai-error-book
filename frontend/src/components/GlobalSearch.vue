@@ -3,10 +3,12 @@ import { computed, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router';
 import { Search, ArrowRight, X, LoaderCircle, FileText } from 'lucide-vue-next';
 import { api, t, failure, subjectName } from '../state';
-import { subjectColor, type Summary } from '../model';
+import type { Summary } from '../model';
+import { useCovers } from '../stores/covers';
 
 const emit = defineEmits<{ close: [] }>();
 const router = useRouter();
+const covers = useCovers();
 const popup = ref<HTMLDialogElement>(),
   field = ref<HTMLInputElement>();
 const query = ref(''),
@@ -122,7 +124,7 @@ function key(e: KeyboardEvent) {
             @click="jump(i)"
             @pointermove="active = i"
           >
-            <FileText :style="{ color: subjectColor(r.subject) }" /><span
+            <FileText :style="{ color: covers.accent(r.subject) }" /><span
               ><b>{{ r.questionText }}</b
               ><small>{{ [subjectName(r.subject), ...r.knowledgePoints].join(' · ') }}</small></span
             ><ArrowRight />

@@ -5,7 +5,11 @@ import static cn.wengu.NoteForm.field;
 
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.*;
+import java.util.function.Consumer;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +38,12 @@ class TutorController {
     }
 
     private ObjectNode remote(String student, String action, boolean en, ObjectNode input, String image) {
+        return remote(student, action, en, input, image, null);
+    }
+
+    private ObjectNode remote(
+        String student, String action, boolean en, ObjectNode input, String image, Consumer<String> onText
+    ) {
         if (!ark.enabled()) throw new ApiError(503, "unconfigured");
         if (
             !Boolean.TRUE.equals(
@@ -41,7 +51,7 @@ class TutorController {
             )
         ) throw new ApiError(403, "consentNeeded");
         throttle.hit("ai" + student, 60);
-        return ark.ask(action, en, input, image);
+        return ark.ask(action, en, input, image, onText);
     }
 
     @PostMapping("/read")
@@ -99,7 +109,40 @@ class TutorController {
     }
 
     @PostMapping("/{id}/chat")
-    Object chat(@RequestAttribute String student, @PathVariable String id, @RequestBody JsonNode body) {
+    Object chat(
+        @RequestAttribute String student, @PathVariable String id, @RequestBody JsonNode body,
+        HttpServletResponse response
+    ) throws IOException {
+        if (!body.path("stream").asBoolean() || !ark.enabled()) return answer(student, id, body, null);
+        try {
+            var reply = answer(student, id, body, text -> event(response, "delta", text));
+            // Only a complete, persisted turn can expose an actionable suggestion.
+            event(response, "done", reply);
+        } catch (UncheckedIOException disconnected) {
+            throw disconnected.getCause();
+        } catch (RuntimeException error) {
+            if (!response.isCommitted()) throw error;
+            event(response, "error", error instanceof ApiError ? error.getMessage() : "aiError");
+        }
+        return null;
+    }
+
+    private void event(HttpServletResponse response, String type, Object value) {
+        try {
+            if (!response.isCommitted()) {
+                response.setContentType("application/x-ndjson;charset=UTF-8");
+                response.setHeader("X-Accel-Buffering", "no");
+            }
+            var out = response.getOutputStream();
+            out.write(mapper.writeValueAsBytes(Map.of(type, value)));
+            out.write('\n');
+            out.flush();
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+
+    private ObjectNode answer(String student, String id, JsonNode body, Consumer<String> onText) {
         String message = field(body, "message", 4000);
         require(!message.isEmpty());
         boolean en = body.path("lang").asText().equals("en");
@@ -131,7 +174,8 @@ class TutorController {
                 "chat",
                 en,
                 input.put("message", message),
-                note.get("originalImageUrl").asText()
+                note.get("originalImageUrl").asText(),
+                onText
             );
             String content = field(result, "content", 50000);
             if (content.isBlank()) throw new ApiError(502, "aiError");

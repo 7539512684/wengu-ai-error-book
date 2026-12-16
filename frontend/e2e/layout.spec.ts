@@ -165,6 +165,51 @@ test('五门学科在侧栏宽度变化时都保留在筛选栏内', async ({ pa
   }
 });
 
+test('书本悬停只展开纸页，独立换色并保留科目和状态筛选', async ({ page }) => {
+  const calls: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/notes?')) calls.push(request.url());
+  });
+  await page.goto('/#/notebooks?status=review');
+  const volume = page.locator('.volume').first();
+  const book = volume.locator('.shelf-book');
+  const cover = volume.locator('.jacket');
+  const sheet = volume.locator('.rear');
+  const badge = page.locator('.subject-nav i').first();
+  await expect(cover).toBeVisible();
+  await expect(badge).toHaveCSS('background-color', 'rgb(255, 202, 152)');
+  const ready = calls.length;
+  const list = await page.locator('.notebook-panel').boundingBox();
+  await book.hover();
+  await expect(cover).not.toHaveCSS('transform', 'none');
+  await expect(sheet).not.toHaveCSS('transform', 'none');
+  expect(await page.locator('.notebook-panel').boundingBox()).toEqual(list);
+  await volume.locator('.paint-cover').click();
+  await page.getByRole('button', { name: '雾蓝' }).click();
+  await expect(badge).toHaveCSS('background-color', 'rgb(203, 216, 255)');
+  await expect(book).toHaveAttribute('aria-pressed', 'false');
+  expect(calls).toHaveLength(ready);
+  await book.click();
+  await expect(book).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => new URL(calls.at(-1)!).searchParams.get('subject')).toBe('数学');
+  await page.mouse.move(0, 0);
+  await expect(sheet).toHaveCSS('transform', 'none');
+  await page.reload();
+  await expect(badge).toHaveCSS('background-color', 'rgb(203, 216, 255)');
+  await expect(book).toHaveAttribute('aria-pressed', 'true');
+  await book.click();
+  await expect(page).toHaveURL(/#\/notebooks\?status=review$/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await book.hover();
+  await expect(sheet).toHaveCSS('transform', 'none');
+  await book.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.cover-picker')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cover-picker')).toHaveCount(0);
+  await expect(volume.locator('.paint-cover')).toBeFocused();
+});
+
 test('手机分页、组合筛选与范围校验', async ({ page }) => {
   const records = Array.from({ length: 11 }, (_, i) => ({
     ...blank,

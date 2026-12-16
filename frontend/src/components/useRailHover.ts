@@ -1,6 +1,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { chatOpen, dialog } from '../state';
+import { dialog } from '../state';
 import { confirmation } from '../confirm';
 
 // Highlight immediately, but only open a panel after the pointer settles.
@@ -17,7 +17,7 @@ export function useRailHover(mini: () => boolean) {
     pinned = ref(false),
     top = ref(0);
   const inkRow = computed<number>((last) => (highlight.value < 0 ? (last ?? 0) : highlight.value));
-  const blocked = computed(() => !!dialog.value || chatOpen.value || !!confirmation.value);
+  const blocked = computed(() => !!dialog.value || !!confirmation.value);
   let job: number | undefined;
   let lastX = 0;
 

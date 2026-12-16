@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ask } from './confirm';
+import { confirmation } from './confirm';
 import { ref, watch, nextTick, onMounted, onBeforeUnmount, computed } from 'vue';
 import {
   BookOpen,
@@ -16,7 +16,22 @@ import {
   BookPlus,
   CircleCheck,
 } from 'lucide-vue-next';
-import { t, lang, current, tutorId, authorize, api, chatOpen, user, open, failure, notify } from './state';
+import {
+  t,
+  lang,
+  current,
+  tutorId,
+  tutorDrafts,
+  authorize,
+  api,
+  chatOpen,
+  user,
+  open,
+  failure,
+  notify,
+} from './state';
+import { askTutor, createReplyPlayer } from './tutorReply';
+import { useSmallScreen } from './useNotes';
 import type { Message, Note, Suggestion } from './model';
 import Content from './Content.vue';
 import TutorAvatar from './components/TutorAvatar.vue';
@@ -31,30 +46,53 @@ const prompts = [
   ['similar', BookPlus],
   ['verify', CircleCheck],
 ] as const;
-const panel = ref<HTMLDialogElement>(),
+const compact = useSmallScreen(960);
+const panel = ref<HTMLElement>(),
   box = ref<HTMLElement>(),
   input = ref<HTMLTextAreaElement>();
 const note = ref(current.value);
 const target = note.value?.id || tutorId.value;
 const history = ref<Message[]>([]),
   selected = ref<Record<number, Key[]>>({});
-const text = ref(''),
+const owner = user.value?.id;
+const text = ref(tutorDrafts.get(target) || ''),
   error = ref(''),
-  typing = ref(''),
-  revealing = ref(false),
+  received = ref(false),
   sending = ref(''),
   adopting = ref(false),
   loading = ref(false);
 const busy = computed(() => !!sending.value || loading.value || adopting.value);
 const ctrl = new AbortController();
+const player = createReplyPlayer(ctrl.signal);
+const typing = player.visible;
+watch(current, (value) => {
+  if (value?.id === target) note.value = value;
+});
 const canClose = useUnsaved(
   () => !!text.value.trim(),
   () => adopting.value,
   () => t.value.unsent,
 );
-let frame = 0;
+let discarded = false;
 async function close() {
-  if (await canClose()) chatOpen.value = false;
+  if (!(await canClose()) || ctrl.signal.aborted) return;
+  discarded = true;
+  chatOpen.value = false;
+  await nextTick();
+  document.querySelector<HTMLButtonElement>('.tutor-button')?.focus({ preventScroll: true });
+}
+function escape(event: KeyboardEvent) {
+  if (
+    event.key !== 'Escape' ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    compact.value ||
+    confirmation.value ||
+    document.querySelector('dialog[open], .rail-flyout')
+  )
+    return;
+  event.preventDefault();
+  void close();
 }
 function show(messages: Message[]) {
   history.value = messages;
@@ -86,69 +124,63 @@ async function load() {
     loading.value = false;
   }
 }
+watch(
+  panel,
+  (el) => {
+    if (el instanceof HTMLDialogElement && !el.open) el.showModal();
+  },
+  { flush: 'post' },
+);
 onMounted(async () => {
-  panel.value?.showModal();
+  document.addEventListener('keydown', escape, { signal: ctrl.signal });
   await load();
-  if (window.matchMedia('(min-width:761px)').matches) input.value?.focus();
+  if (!compact.value && !ctrl.signal.aborted && document.activeElement === document.body)
+    input.value?.focus({ preventScroll: true });
 });
 onBeforeUnmount(() => {
+  if (target && owner === user.value?.id) {
+    if (!discarded && text.value.trim()) tutorDrafts.set(target, text.value);
+    else tutorDrafts.delete(target);
+  }
   ctrl.abort();
-  cancelAnimationFrame(frame);
-  panel.value?.close();
+  if (panel.value instanceof HTMLDialogElement) panel.value.close();
 });
 async function bottom() {
   await nextTick();
   if (box.value) box.value.scrollTop = box.value.scrollHeight;
 }
-watch([busy, history], bottom);
-function finish() {
-  cancelAnimationFrame(frame);
-  revealing.value = false;
-  typing.value = '';
-  void bottom();
-}
-function reveal(value: string) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  revealing.value = true;
-  const letters = Array.from(value);
-  const started = performance.now(),
-    duration = Math.min(3800, letters.length * 29);
-  function next(now: number) {
-    if (now - started >= duration) {
-      finish();
-      return;
-    }
-    const atBottom = box.value && box.value.scrollHeight - box.value.clientHeight - box.value.scrollTop < 65;
-    typing.value = letters.slice(0, Math.ceil(((now - started) * letters.length) / duration)).join('');
-    if (atBottom) void bottom();
-    frame = requestAnimationFrame(next);
-  }
-  frame = requestAnimationFrame(next);
-}
+watch([typing, history, received], () => {
+  const el = box.value;
+  if (!el || el.scrollHeight - el.clientHeight - el.scrollTop < 65) void bottom();
+});
 async function send(message: string, quick = false) {
   const n = note.value;
   if (!n || busy.value || !message.trim()) return;
-  if (revealing.value) finish();
   error.value = '';
-  sending.value = message.trim();
+  const submitted = message.trim();
+  sending.value = submitted;
+  void bottom();
   try {
     if (!(await authorize()) || ctrl.signal.aborted) return;
-    const answer = await api<Message>(
-      '/tutor/' + n.id + '/chat',
-      'POST',
-      { version: n.version, message: sending.value, lang: lang.value },
+    const answer = await askTutor(
+      n.id,
+      { version: n.version, message: submitted, lang: lang.value },
       ctrl.signal,
+      player.append,
     );
     if (ctrl.signal.aborted || note.value?.id !== n.id) return;
-    show([...history.value, { role: 'user', content: sending.value }, answer]);
+    received.value = true;
     if (!quick) text.value = '';
-    reveal(answer.content);
+    await player.finish(answer.content);
+    if (!ctrl.signal.aborted) show([...history.value, { role: 'user', content: submitted }, answer]);
   } catch (e) {
     if (!ctrl.signal.aborted) error.value = failure(e);
   } finally {
+    player.reset();
+    received.value = false;
     sending.value = '';
     await nextTick();
-    if (!quick) input.value?.focus();
+    if (!quick && document.activeElement === document.body) input.value?.focus({ preventScroll: true });
   }
 }
 function enter(e: KeyboardEvent) {
@@ -186,7 +218,14 @@ async function adopt(index: number) {
 }
 </script>
 <template>
-  <dialog id="chat" ref="panel" :aria-label="t.tutor" @cancel.prevent="close" @click.self="close">
+  <component
+    :is="compact ? 'dialog' : 'aside'"
+    id="chat"
+    ref="panel"
+    :aria-label="t.tutor"
+    @cancel.prevent="close"
+    @click.self="close"
+  >
     <div class="chat-drawer">
       <header class="line chat-title">
         <div class="row">
@@ -199,11 +238,17 @@ async function adopt(index: number) {
         <button :aria-label="t.close" class="iconbtn" :disabled="adopting" @click="close"><X /></button>
       </header>
       <div v-if="note" class="chat-context row">
-        <BookOpen /><span>{{ note.questionText }}</span>
+        <BookOpen /><span :title="note.questionText">{{ note.questionText }}</span>
       </div>
       <div id="history" ref="box" role="log" aria-live="polite">
-        <div class="bubble hello-bubble">
-          {{ loading && !note ? t.loading : !note ? t.chooseQ : user?.configured ? t.greeting : t.localChat }}
+        <div v-if="!history.length && !sending" class="chat-welcome">
+          <div class="tutor-portrait"><TutorAvatar /></div>
+          <h3>{{ lang === 'zh' ? '这题想从哪儿开始？' : 'Where should we start?' }}</h3>
+          <p>
+            {{
+              loading && !note ? t.loading : !note ? t.chooseQ : user?.configured ? t.greeting : t.localChat
+            }}
+          </p>
         </div>
         <div class="start-chat stack" v-if="!note">
           <div v-if="error" role="alert" class="line mini-hint danger">
@@ -215,43 +260,44 @@ async function adopt(index: number) {
         <template v-else>
           <small v-if="loading" role="status">{{ t.loading }}</small>
           <div v-for="(m, i) in history" :key="i" class="bubble" :class="{ me: m.role === 'user' }">
-            <template v-if="revealing && i === history.length - 1">
-              <div class="typing-copy">{{ typing }}</div>
-              <button class="link finish" @click="finish"><SkipForward />{{ t.finishReply }}</button>
-            </template>
-            <template v-else>
-              <Content :value="m.content" />
-              <div class="suggestion" v-if="m.suggestion">
-                <strong class="row"><MessageCircleQuestion />{{ t.suggestion }}</strong>
-                <template v-for="key in keys" :key="key">
-                  <section v-if="m.suggestion[key]" class="patch-choice">
-                    <label class="row">
-                      <input
-                        type="checkbox"
-                        v-if="m.baseVersion === note.version"
-                        :value="key"
-                        v-model="selected[i]"
-                      />
-                      {{ t[titles[key]] }}
-                    </label>
-                    <Content :value="m.suggestion[key] || ''" />
-                  </section>
-                </template>
-                <template v-if="m.baseVersion === note.version">
-                  <small v-if="!note.draft">{{ t.savedSuggest }}</small>
-                  <button class="primary" :disabled="busy || !selected[i]?.length" @click="adopt(i)">
-                    <Check />{{ note.draft ? t.adopt : t.accept }}
-                  </button>
-                </template>
-                <small v-else>{{ t.oldSuggestion }}</small>
-              </div>
-            </template>
+            <Content :value="m.content" />
+            <div class="suggestion" v-if="m.suggestion">
+              <strong class="row"><MessageCircleQuestion />{{ t.suggestion }}</strong>
+              <template v-for="key in keys" :key="key">
+                <section v-if="m.suggestion[key]" class="patch-choice">
+                  <label class="row">
+                    <input
+                      type="checkbox"
+                      v-if="m.baseVersion === note.version"
+                      :value="key"
+                      v-model="selected[i]"
+                    />
+                    {{ t[titles[key]] }}
+                  </label>
+                  <Content :value="m.suggestion[key] || ''" />
+                </section>
+              </template>
+              <template v-if="m.baseVersion === note.version">
+                <small v-if="!note.draft">{{ t.savedSuggest }}</small>
+                <button class="primary" :disabled="busy || !selected[i]?.length" @click="adopt(i)">
+                  <Check />{{ note.draft ? t.adopt : t.accept }}
+                </button>
+              </template>
+              <small v-else>{{ t.oldSuggestion }}</small>
+            </div>
           </div>
-          <template v-if="sending"
-            ><div class="bubble me typing-copy">{{ sending }}</div>
-            <div class="bubble thinking row" role="status">
-              {{ t.thinking }}<span><i></i><i></i><i></i></span></div
-          ></template>
+          <template v-if="sending">
+            <div class="bubble me typing-copy">{{ sending }}</div>
+            <div v-if="typing" class="bubble live-reply" aria-live="off">
+              <Content class="typing-copy" :value="typing" />
+              <button v-if="received" class="link finish" @click="player.skip">
+                <SkipForward />{{ t.finishReply }}
+              </button>
+            </div>
+            <div v-else class="bubble thinking row" role="status">
+              {{ t.thinking }}<span><i></i><i></i><i></i></span>
+            </div>
+          </template>
         </template>
       </div>
       <div v-if="note" class="chat-compose">
@@ -287,5 +333,5 @@ async function adopt(index: number) {
         <small>{{ t.sendHint }}</small>
       </div>
     </div>
-  </dialog>
+  </component>
 </template>

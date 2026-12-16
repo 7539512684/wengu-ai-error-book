@@ -363,6 +363,7 @@ export const learnEn = {
   similar: 'Give me a similar question',
   oldSuggestion: 'The question has changed. This suggestion is for reference only.',
   finishReply: 'Show full reply',
+  replyInterrupted: 'The reply was interrupted. Please try again. Incomplete answers are not saved.',
   askShort: 'Ask',
   goToQuestion: 'View question',
   unsent: 'Discard the unsent message?',

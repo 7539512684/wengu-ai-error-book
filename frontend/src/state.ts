@@ -18,6 +18,9 @@ watchEffect(() => {
 });
 export const current = shallowRef<Note | null>(null);
 export const chatOpen = ref(false);
+// A docked conversation can change questions while a message is being typed.
+// Keep unfinished input per question in memory only, scoped to this account.
+export const tutorDrafts = new Map<string, string>();
 // Only fetch the full note when the drawer opens. Browsing previews must not download solutions.
 export const tutorId = ref('');
 watch(current, (note) => {
@@ -27,6 +30,7 @@ watch(
   () => user.value?.id,
   () => {
     tutorId.value = '';
+    tutorDrafts.clear();
     chatOpen.value = false;
   },
 );
@@ -48,20 +52,20 @@ export function failure(error: unknown) {
   const value = t.value[key as keyof typeof learnZh];
   return typeof value === 'string' ? value : t.value.failed;
 }
-export async function api<T = void>(
+export async function request(
   path: string,
   method = 'GET',
   body?: unknown,
   signal?: AbortSignal,
-): Promise<T> {
+): Promise<Response> {
   const response = await fetch('/api' + path, {
     method,
     signal,
     headers: { 'X-Wengu': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = await response.json().catch(() => null);
   if (!response.ok) {
+    const data = await response.json().catch(() => null);
     if (response.status === 401 && user.value) {
       user.value = null;
       current.value = null;
@@ -70,7 +74,16 @@ export async function api<T = void>(
     }
     throw Error(data?.code || 'failed');
   }
-  return data as T;
+  return response;
+}
+export async function api<T = void>(
+  path: string,
+  method = 'GET',
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  const response = await request(path, method, body, signal);
+  return response.json().catch(() => null);
 }
 // The API replaces the entire profile. Always merge with the most recent saved version.
 let updates = Promise.resolve();

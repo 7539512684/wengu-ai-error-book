@@ -2,7 +2,8 @@
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { ArrowRight, ArrowLeft, Camera } from 'lucide-vue-next';
 import { t, lang, open, subjectName, tutorId, notify, failure, api, chatOpen, dialog } from '../state';
-import { subjectColor, type Entry, type Overview, type ReviewPreview, type Summary } from '../model';
+import type { Entry, Overview, ReviewPreview, Summary } from '../model';
+import { useCovers } from '../stores/covers';
 import { useSmallScreen } from '../useNotes';
 import { useLayoutStore } from '../stores/layout';
 import StartReview from './StartReview.vue';
@@ -10,6 +11,7 @@ import TodayFigure from './TodayFigure.vue';
 
 const small = useSmallScreen();
 const layout = useLayoutStore();
+const covers = useCovers();
 const Content = defineAsyncComponent(() => import('../Content.vue'));
 const props = defineProps<{ info: Overview; preview?: ReviewPreview }>();
 const emit = defineEmits<{ refresh: []; focusNote: [id: string] }>();
@@ -150,7 +152,7 @@ onBeforeUnmount(() => {
           <div :key="noteId" class="printed-copy">
             <div class="row review-label">
               <template v-if="question">
-                <i :style="{ background: subjectColor(question.subject) }"></i
+                <i :style="{ background: covers.accent(question.subject) }"></i
                 >{{ subjectName(question.subject) }}
                 <span class="label-separator" aria-hidden="true">/</span>
                 <span v-if="preview?.round && preview.finished && !position" class="round-progress"

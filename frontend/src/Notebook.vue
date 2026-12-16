@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { t, lang, subjectName } from './state';
+import { t, lang, subjectName, tutorId } from './state';
 import { useNotes, useSmallScreen } from './useNotes';
 import { useLayoutStore } from './stores/layout';
 import StartReview from './components/StartReview.vue';
@@ -49,6 +49,7 @@ async function pick(n: number) {
     panel.value.scrollIntoView({ block: 'start' });
 }
 watch(data, (value) => {
+  if (value) tutorId.value = value.items[0]?.id || '';
   // The last record of a page may have been deleted or marked as mastered in detail.
   if (value && page.value > 1 && !value.items.length)
     change({}, Math.max(1, Math.ceil(value.total / pageSize.value)));

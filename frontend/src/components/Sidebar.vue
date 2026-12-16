@@ -10,7 +10,7 @@ import {
   Settings2,
 } from 'lucide-vue-next';
 import { t, lang, subjectName } from '../state';
-import { subjectColor } from '../model';
+import { useCovers } from '../stores/covers';
 import { useLayoutStore } from '../stores/layout';
 import AppBrand from './AppBrand.vue';
 import CreateMenu from './CreateMenu.vue';
@@ -20,6 +20,7 @@ import { useRailHover } from './useRailHover';
 
 const route = useRoute(),
   layout = useLayoutStore();
+const covers = useCovers();
 const props = defineProps<{ mini: boolean; autoMini: boolean }>();
 const emit = defineEmits<{ toggle: [] }>();
 const {
@@ -177,7 +178,7 @@ const links = computed(
             :aria-label="subjectName(s.name)"
             :title="subjectName(s.name)"
             :aria-current="section === s.name ? 'page' : undefined"
-            ><i :style="{ background: subjectColor(s.name) }" /><span>{{ subjectName(s.name) }}</span
+            ><i :style="{ background: covers.tone(s.name) }" /><span>{{ subjectName(s.name) }}</span
             ><small>{{ s.count }}</small></a
           >
         </RouterLink>

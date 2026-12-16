@@ -360,6 +360,7 @@ export const learnZh = {
   similar: '出一道类似题',
   oldSuggestion: '题目已更新，这条建议仅供参考。',
   finishReply: '显示全文',
+  replyInterrupted: '回复传输中断，请重试。未完成的回答不会写入错题。',
   askShort: '追问',
   goToQuestion: '查看这道题',
   unsent: '放弃还没发送的消息吗？',

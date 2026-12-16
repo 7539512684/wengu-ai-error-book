@@ -32,12 +32,14 @@ import {
   tutorId,
   localDate,
 } from './state';
-import { type Note, subjectColor } from './model';
+import type { Note } from './model';
+import { useCovers } from './stores/covers';
 import SolutionSteps from './components/SolutionSteps.vue';
 import SubjectIcon from './components/SubjectIcon.vue';
 import TutorAvatar from './components/TutorAvatar.vue';
 import Content from './Content.vue';
 const viewer = ref<HTMLDialogElement>();
+const covers = useCovers();
 const route = useRoute(),
   router = useRouter();
 const id = String(route.params.id),
@@ -117,7 +119,7 @@ async function change(remove = false) {
   <div v-else-if="!note" class="page-skeleton" role="status" :aria-label="t.loading">
     <i v-for="n in 5" :key="n"></i>
   </div>
-  <div v-else class="work" :style="{ '--subject': subjectColor(note.subject) }">
+  <div v-else class="work" :style="{ '--subject': covers.accent(note.subject) }">
     <section class="panel task-card">
       <div class="line wrap">
         <h2 class="row">

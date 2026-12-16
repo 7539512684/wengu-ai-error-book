@@ -6,7 +6,7 @@ import Account from './Account.vue';
 import Home from './Home.vue';
 import Notebook from './Notebook.vue';
 import type { Student } from './model';
-import { api, user, current, chatOpen, dialog } from './state';
+import { api, user, current, chatOpen, dialog, tutorId } from './state';
 import './styles/theme.css';
 import './app.css';
 import './styles/shell.css';
@@ -22,6 +22,7 @@ import './styles/chat.css';
 import './styles/stats.css';
 import './styles/review.css';
 import './styles/controls.css';
+import './styles/paper.css';
 import './styles/motion.css';
 
 const router = createRouter({
@@ -66,10 +67,14 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: to.path === '/' ? {} : { next: to.fullPath } };
   if (user.value && to.meta.guest && to.name !== 'reset') return '/';
 });
-router.afterEach((_to, _from, failure) => {
+router.afterEach((to, from, failure) => {
   if (failure) return;
   current.value = null;
-  chatOpen.value = false;
+  const reading = (name: typeof to.name) => name === 'home' || name === 'book' || name === 'detail';
+  if (to.name === 'detail') tutorId.value = String(to.params.id);
+  else if (reading(to.name) && to.name !== from.name) tutorId.value = '';
+  if (!reading(to.name) || !reading(from.name) || !matchMedia('(min-width:961px)').matches)
+    chatOpen.value = false;
   dialog.value = null;
 });
 createApp(App)

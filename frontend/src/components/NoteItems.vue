@@ -2,7 +2,8 @@
 import { computed, defineAsyncComponent } from 'vue';
 import { useRoute } from 'vue-router';
 import { ChevronRight, Clock3, CircleCheck } from 'lucide-vue-next';
-import { subjectColor, type Entry } from '../model';
+import type { Entry } from '../model';
+import { useCovers } from '../stores/covers';
 import { causeName, lang, subjectName, t } from '../state';
 
 const Content = defineAsyncComponent(() => import('../Content.vue'));
@@ -14,6 +15,7 @@ const props = defineProps<{
   cards?: boolean;
 }>();
 const route = useRoute();
+const covers = useCovers();
 const yesterday = computed(() => new Date(Date.parse(props.today) - 86400000).toISOString().slice(0, 10));
 function dateLabel(item: Entry) {
   if (item.date === props.today) return props.recent ? item.time : t.value.today + ' ' + item.time;
@@ -32,14 +34,14 @@ function dateLabel(item: Entry) {
       v-for="item in items"
       :key="item.id"
       class="item"
-      :style="{ '--subject': subjectColor(item.subject) }"
+      :style="{ '--subject': covers.accent(item.subject), '--cover': covers.tone(item.subject) }"
       :to="{ path: '/notes/' + item.id, query: { from: route.fullPath } }"
     >
       <span class="subject-icon"
         ><i></i><span>{{ subjectName(item.subject) }}</span></span
       >
 
-      <div class="note-copy" :title="recent ? item.questionText : undefined">
+      <div class="note-copy" :title="item.questionText">
         <template v-if="recent && item.knowledgePoints.length">
           <div class="note-name">{{ item.knowledgePoints.slice(0, 2).join(' · ') }}</div>
           <div class="recent-subtitle">

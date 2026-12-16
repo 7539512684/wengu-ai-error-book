@@ -82,6 +82,39 @@ async function install(page: Page, theme = 'light', lang = 'zh', total = 23) {
 const row = (page: Page, i: number) => page.locator('.rail-row .rail-link').nth(i);
 const panel = (page: Page) => page.locator('#rail-shortcuts');
 
+test('六科书架与侧栏同色，小温展开后书本和换色面板仍在主区内', async ({ page }) => {
+  await install(page);
+  await page.goto('/#/notebooks');
+  const books = page.locator('.volumes .volume');
+  await expect(books).toHaveCount(6);
+  await expect(page.locator('.workspace-body')).toHaveCSS('background-color', 'rgb(247, 246, 239)');
+  await expect(page.locator('.rail')).toHaveCSS('background-color', 'rgb(41, 41, 41)');
+  const colors = await books
+    .locator('.jacket path:first-child')
+    .evaluateAll((paths) => paths.map((path) => getComputedStyle(path).fill));
+  expect(new Set(colors).size).toBe(6);
+  expect(
+    await page
+      .locator('.subject-nav i')
+      .evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).backgroundColor)),
+  ).toEqual(colors);
+  await page.route('**/api/notes/0', (route) => route.fulfill({ json: { ...notes[0], version: 1 } }));
+  await page.route('**/api/notes/0/messages', (route) => route.fulfill({ json: [] }));
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await page.locator('.tutor-button').click();
+  await expect(page.locator('aside#chat')).toBeVisible();
+  await books.last().hover();
+  await books.last().locator('.paint-cover').click();
+  const picker = await page.locator('.cover-picker').boundingBox();
+  const chat = await page.locator('aside#chat').boundingBox();
+  expect(picker!.x + picker!.width).toBeLessThan(chat!.x);
+  const rowTops = await books.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+  expect(new Set(rowTops).size).toBe(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cover-picker')).toHaveCount(0);
+  await expect(page.locator('aside#chat')).toBeVisible();
+});
+
 test('连续悬停、斜穿留白、移开保持题目与路由，预览不请求接口', async ({ page }) => {
   const calls = await install(page);
   const count = calls.length;

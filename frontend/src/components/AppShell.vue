@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { lang, t, localDate, api, user, current } from '../state';
+import { chatOpen, lang, t, localDate, api, user, current } from '../state';
+import { useSmallScreen } from '../useNotes';
 import { useLayoutStore } from '../stores/layout';
 import type { Summary } from '../model';
 import Sidebar from './Sidebar.vue';
@@ -11,10 +12,10 @@ import TutorLauncher from './TutorLauncher.vue';
 const layout = useLayoutStore(),
   route = useRoute(),
   main = ref<HTMLElement>();
-const media = matchMedia('(max-width:1060px)'),
-  mobile = matchMedia('(max-width:760px)');
-const mini = ref(media.matches),
-  small = ref(mobile.matches),
+const narrow = useSmallScreen(1060),
+  tight = useSmallScreen(1190),
+  mini = computed(() => narrow.value || (chatOpen.value && tight.value)),
+  small = useSmallScreen(),
   day = computed(() => layout.today);
 const dayLabel = computed(() =>
   new Intl.DateTimeFormat(lang.value === 'zh' ? 'zh-CN' : 'en-US', {
@@ -26,10 +27,6 @@ const dayLabel = computed(() =>
     .format(new Date(day.value))
     .replace('星期', '\u2002星期'),
 );
-function resize() {
-  mini.value = media.matches;
-  small.value = mobile.matches;
-}
 function toggle() {
   layout.collapsed = !layout.collapsed;
 }
@@ -58,20 +55,19 @@ const clock = window.setInterval(refreshDay, 60000);
 onMounted(() => {
   refreshDay();
   document.addEventListener('visibilitychange', refreshDay);
-  media.addEventListener('change', resize);
-  mobile.addEventListener('change', resize);
 });
 onBeforeUnmount(() => {
   window.clearInterval(clock);
   document.removeEventListener('visibilitychange', refreshDay);
-  media.removeEventListener('change', resize);
-  mobile.removeEventListener('change', resize);
 });
 </script>
 <template>
   <div
     class="workspace"
-    :class="{ 'is-collapsed': layout.collapsed, 'home-workspace': route.name === 'home' }"
+    :class="{
+      'is-collapsed': layout.collapsed || (mini && chatOpen),
+      'home-workspace': route.name === 'home',
+    }"
   >
     <a href="#main-content" class="skip-link" @click.prevent="main?.focus()">{{ t.skipToContent }}</a>
     <Sidebar v-if="!small" :mini="mini || layout.collapsed" :auto-mini="mini" @toggle="toggle" />
@@ -92,6 +88,6 @@ onBeforeUnmount(() => {
       </main>
     </div>
     <MobileNav v-if="small" />
-    <TutorLauncher v-else />
+    <TutorLauncher v-else v-show="!chatOpen && route.name != null" />
   </div>
 </template>
