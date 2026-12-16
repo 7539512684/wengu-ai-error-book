@@ -1,0 +1,353 @@
+/* The tutor stays in a native dialog so keyboard focus stays in the drawer. */
+.wg #chat[open] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(465px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  border-radius: 22px 0 0 22px;
+  box-shadow: -16px 0 58px #0002;
+}
+.wg #chat::backdrop {
+  background: #10101240;
+  backdrop-filter: none;
+}
+.wg .chat-drawer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--paper);
+}
+.wg .chat-title {
+  flex: none;
+  padding: 20px 22px 17px;
+  background: linear-gradient(125deg, var(--wash), var(--paper));
+}
+.wg .chat-title h2 {
+  font-size: 18px;
+}
+.wg .chat-title .tutorface {
+  height: 54px;
+  width: 54px;
+  background: none;
+  border: 0;
+}
+.wg .chat-title small {
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.wg .chat-title i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2cbc94;
+}
+.wg .chat-context {
+  padding: 13px 24px;
+  gap: 8px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  font-weight: 550;
+  font-size: 14px;
+}
+.wg .chat-context .lucide {
+  width: 17px;
+  color: var(--brand);
+}
+.wg .chat-context span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg #history {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  align-items: flex-start;
+  background: var(--bg);
+  padding: 22px 19px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wg #history > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+.wg .start-chat {
+  gap: 10px;
+  width: 100%;
+}
+.wg .start-chat .secondary {
+  justify-content: flex-start;
+  min-height: 52px;
+}
+.wg .start-chat .secondary svg {
+  color: var(--brand);
+}
+.wg .start-chat .secondary svg:last-child {
+  margin-left: auto;
+}
+.wg .bubble {
+  max-width: 94%;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 13px 16px;
+  border-radius: 5px 17px 17px 17px;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow);
+}
+.wg .bubble.me {
+  align-self: flex-end;
+  max-width: 88%;
+  background: var(--action);
+  color: white;
+  border-radius: 17px 5px 17px 17px;
+  border-color: transparent;
+}
+.wg .bubble .article {
+  line-height: 1.77;
+}
+.wg .bubble.hello-bubble {
+  background: var(--wash);
+  border: 0;
+}
+.wg .bubble .typing-copy,
+.wg .typing-copy {
+  white-space: pre-wrap;
+}
+.wg .bubble .finish {
+  font-size: 12px;
+  margin-top: 9px;
+}
+.wg .thinking {
+  font-size: 13px;
+  color: var(--soft);
+}
+.wg .thinking span {
+  display: flex;
+  gap: 4px;
+}
+.wg .thinking i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.wg .suggestion {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wg .suggestion strong {
+  color: var(--brand);
+  font-size: 15px;
+}
+.wg .patch-choice {
+  border: 1px solid var(--rule);
+  padding: 10px 13px;
+  border-radius: 13px;
+}
+.wg .patch-choice:has(:checked) {
+  background: color-mix(in srgb, var(--wash) 66%, var(--paper));
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--paper));
+}
+.wg .patch-choice label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--brand);
+  gap: 7px;
+  margin-bottom: 6px;
+}
+.wg .patch-choice label:has(input) {
+  cursor: pointer;
+}
+.wg .patch-choice .article {
+  font-size: 13px;
+  line-height: 1.72;
+}
+.wg .suggestion .primary {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.wg .chat-compose {
+  border-top: 1px solid var(--rule);
+  padding: 14px 18px 15px;
+  display: grid;
+  gap: 11px;
+  grid-template-columns: minmax(0, 1fr);
+  flex: none;
+}
+.wg .chat-compose .mini-hint .link {
+  flex: none;
+}
+.wg .chat-prompts {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.wg .chat-prompts .prompt {
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 15px;
+  background: var(--shade);
+  color: var(--ink);
+  gap: 5px;
+  min-height: 32px;
+  padding: 6px 11px;
+}
+.wg .chat-prompts .prompt:hover {
+  color: var(--brand);
+  background: var(--wash);
+}
+.wg .chat-prompts .prompt .lucide {
+  color: var(--brand);
+  height: 14px;
+  width: 14px;
+}
+.wg .chat-input {
+  border: 1px solid var(--rule);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  border-radius: 16px;
+  background: var(--shade);
+  padding: 10px;
+}
+.wg .chat-input textarea {
+  padding: 2px 4px;
+  resize: none;
+  border: 0;
+  background: none;
+  line-height: 1.6;
+  outline: 0;
+}
+.wg .chat-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+.wg .chat-input .primary {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex: none;
+}
+.wg .chat-compose > small {
+  font-size: 11px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wg #chat[open] {
+    animation: wg-slide var(--motion) cubic-bezier(0.25, 0.8, 0.32, 1) both;
+  }
+  .wg .thinking i {
+    animation: wg-think 0.9s ease-in-out infinite alternate;
+  }
+  .wg .thinking i:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .wg .thinking i:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+}
+@keyframes wg-slide {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes wg-think {
+  from {
+    opacity: 0.4;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 760px) {
+  .wg #chat[open] {
+    width: 100vw;
+    border: none;
+    border-radius: 0;
+  }
+  .wg .chat-title {
+    padding: 14px 15px;
+  }
+  .wg .chat-title .tutorface {
+    width: 44px;
+    height: 44px;
+  }
+  .wg .chat-context {
+    padding: 11px 17px;
+  }
+  .wg #history {
+    padding: 16px 13px;
+    gap: 13px;
+  }
+  .wg .bubble {
+    padding: 12px 14px;
+  }
+  .wg .chat-compose {
+    padding: 11px 13px calc(12px + env(safe-area-inset-bottom));
+  }
+  .wg .chat-compose > small {
+    display: none;
+  }
+  .wg .chat-prompts .prompt {
+    padding: 6px 9px;
+  }
+}
+@media (max-height: 600px) {
+  .wg .chat-title {
+    padding-block: 6px;
+  }
+  .wg .chat-title .tutorface {
+    width: 36px;
+    height: 36px;
+  }
+  .wg .chat-context,
+  .wg .chat-compose > small {
+    display: none;
+  }
+  .wg .chat-prompts {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .wg .chat-prompts .prompt {
+    flex: none;
+  }
+  .wg .chat-input textarea {
+    height: 34px;
+  }
+  .wg .chat-compose {
+    padding-block: 7px;
+  }
+}
+.wg #chat[open] {
+  animation: chat-enter 280ms cubic-bezier(0.2, 0.72, 0.18, 1);
+}
+@keyframes chat-enter {
+  from {
+    opacity: 0.35;
+    transform: translateX(60px);
+  }
+}

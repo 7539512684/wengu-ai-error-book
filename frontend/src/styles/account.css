@@ -1,0 +1,70 @@
+.wg.account-bg {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 76px 24px;
+}
+.wg .guest-theme {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+}
+.wg.account-bg main {
+  width: min(100%, 368px);
+  min-width: 0;
+}
+.wg .login-art,
+.wg .account-heading {
+  text-align: center;
+}
+.wg .login-art {
+  margin-bottom: 24px;
+}
+.wg .login-art .brand {
+  flex-direction: column;
+  gap: 13px;
+}
+.wg .login-art .mark {
+  width: 60px;
+  height: 60px;
+}
+.wg .login-art .brand-name {
+  font-size: 23px;
+  letter-spacing: 0.08em;
+}
+.wg .account-heading h1 {
+  font-size: 28px;
+}
+.wg .account-heading p {
+  font-size: 14px;
+  margin: 5px 0 11px;
+}
+.wg .account-form {
+  gap: 18px;
+}
+.wg .account-form .primary {
+  min-height: 49px;
+  font-size: 16px;
+}
+.wg .account-form .link,
+.wg .account-form .small {
+  font-size: 14px;
+}
+.wg .account-form .line {
+  flex-wrap: wrap;
+}
+.wg .account-form .input-wrap {
+  background: var(--paper);
+}
+@media (max-width: 760px) {
+  .wg .guest-theme {
+    top: 9px;
+    right: 10px;
+  }
+  .wg .account-heading h1 {
+    font-size: 24px;
+  }
+  .wg .account-form {
+    gap: 16px;
+  }
+}

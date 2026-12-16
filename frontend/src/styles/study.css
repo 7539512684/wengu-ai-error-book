@@ -1,0 +1,803 @@
+/* Shared tools for question input, the notebook editor and the answer view */
+.wg .title-icon {
+  display: inline-grid;
+  place-items: center;
+  background: var(--wash);
+  color: var(--brand);
+  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.wg .title-icon .lucide {
+  width: 21px;
+  height: 21px;
+}
+.wg .article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.8;
+}
+.wg .article .katex {
+  white-space: normal;
+  max-width: 100%;
+}
+.wg .article .katex-display,
+.wg .article > span:has(.katex) {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  padding-block: 2px;
+}
+.wg .article .katex-display {
+  margin: 0;
+}
+.wg .article > span:has(.katex-display) {
+  display: block;
+  text-align: center;
+}
+.wg .article .katex svg {
+  display: inline-block;
+}
+.wg .study-modal[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(680px, 94vw);
+  max-width: none;
+  max-height: 93dvh;
+}
+.wg .study-modal .dialoghdr,
+.wg .study-modal .dialogfoot {
+  position: static;
+  flex: none;
+  padding: 15px 22px;
+}
+.wg .study-modal .dialoghdr h2 {
+  font-size: 20px;
+}
+.wg .study-modal .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, 1fr);
+  scroll-padding-block: 20px;
+}
+.wg .study-modal .iconbtn:hover {
+  background: var(--wash);
+}
+.wg .study-modal .modal-body .link {
+  font-size: 13px;
+}
+.wg .study-modal :is(input:not([type='file']), textarea, select) {
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 10px 12px;
+}
+.wg .study-modal textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+.wg .study-modal :is(input, textarea, select):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+.wg .study-modal .dialogfoot .primary {
+  margin-left: auto;
+}
+.wg .capture-modal.proofing {
+  width: min(960px, 95vw);
+}
+.wg .capture-grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.wg .capture-grid.split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+.wg .read-phases {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  color: var(--soft);
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+.wg .read-phases > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wg .read-phases > div + div:before {
+  content: '';
+  width: clamp(24px, 5vw, 72px);
+  margin-right: 14px;
+  border-top: 1px solid var(--rule);
+}
+.wg .read-phases span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--shade);
+  width: 23px;
+  height: 23px;
+  font-size: 12px;
+  font-weight: 650;
+  flex: none;
+}
+.wg .read-phases .active {
+  color: var(--brand);
+  font-weight: 600;
+}
+.wg .read-phases .active span {
+  background: var(--action);
+  color: white;
+}
+.wg .photo-stack,
+.wg .text-question {
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wg .drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 218px;
+  padding: 28px 16px;
+  border-radius: 17px;
+  gap: 10px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, var(--paper));
+  background: linear-gradient(125deg, var(--wash), var(--shade));
+  text-align: center;
+}
+.wg .drop-zone > * {
+  pointer-events: none;
+}
+.wg .drop-zone strong {
+  font-size: 17px;
+}
+.wg .drop-zone:hover,
+.wg .drop-zone.dragging,
+.wg .image-stage.dragging {
+  border-color: var(--brand);
+  background: var(--wash);
+  box-shadow: inset 0 0 0 2px var(--glow);
+}
+.wg .drop-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 16px var(--glow);
+  margin-bottom: 5px;
+}
+.wg .drop-icon svg {
+  height: 31px;
+  width: 31px;
+}
+.wg .image-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--shade);
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+}
+.wg .image-stage img {
+  max-width: 100%;
+  max-height: clamp(156px, 34vh, 390px);
+  object-fit: contain;
+  min-width: 0;
+}
+.wg .capture-modal .image-stage {
+  min-height: 180px;
+}
+.wg .study-modal .image-remove,
+.wg .enlarge span {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--soft);
+  width: 34px;
+  height: 34px;
+  box-shadow: var(--shadow);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+.wg .image-tools .link {
+  min-height: 32px;
+}
+.wg .image-stage.scanning:after {
+  position: absolute;
+  content: '';
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 22px 6px var(--glow);
+}
+.wg .crop-area {
+  height: min(52dvh, 440px);
+  overflow: hidden;
+  min-width: 0;
+  background: var(--shade);
+  border-radius: 12px;
+}
+.wg .crop-area img {
+  max-width: 100%;
+}
+.wg .field-heading {
+  font-weight: 600;
+  font-size: 14px;
+}
+.wg .field-heading em {
+  font-style: normal;
+  color: var(--danger);
+}
+.wg .text-question .formula-hint {
+  font-size: 12px;
+  margin-top: -6px;
+}
+.wg .formula-preview {
+  padding: 10px 14px;
+  background: var(--wash);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  border-radius: 11px;
+}
+.wg .formula-preview .row {
+  gap: 4px;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+}
+.wg .formula-preview svg.lucide {
+  width: 15px;
+}
+.wg .reading-status {
+  padding: 10px 14px;
+  background: var(--wash);
+  border-radius: 12px;
+  color: var(--brand);
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wg .spinning {
+    animation: wg-spin 1s linear infinite;
+  }
+  .wg .image-stage.scanning:after {
+    animation: wg-scan 1.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes wg-scan {
+  from {
+    top: 1%;
+  }
+  to {
+    top: 99%;
+  }
+}
+@keyframes wg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wg .editor-modal[open] {
+  width: min(1030px, 96vw);
+}
+.wg .editor-modal .modal-body {
+  background: var(--bg);
+  padding: 16px 20px 20px;
+  gap: 13px;
+}
+.wg .edit-toolbar {
+  padding-inline: 3px;
+}
+.wg .edit-toolbar > .row {
+  column-gap: 17px;
+}
+.wg #note-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.wg .edit-column {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.wg .edit-block {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 18px 20px 21px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+.wg .edit-block h3 {
+  font-size: 16px;
+  gap: 8px;
+}
+.wg .edit-block h3 svg {
+  color: var(--brand);
+}
+.wg .edit-block .image-stage img {
+  max-height: 170px;
+}
+.wg .edit-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.wg .edit-block .field {
+  min-width: 0;
+  font-size: 13px;
+  gap: 6px;
+  font-weight: 600;
+}
+.wg .edit-block textarea {
+  padding-block: 8px;
+}
+.wg .edit-block textarea[name='answerText'] {
+  background: color-mix(in srgb, var(--ok) 32%, var(--paper));
+}
+.wg .edit-block .tag-choices {
+  gap: 6px;
+}
+.wg .edit-block .tag {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.wg .edit-block .tag:hover {
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.wg .editor-modal .dialogfoot .line {
+  justify-content: flex-end;
+}
+.wg .editor-modal .unsaved-hint {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wg .unsaved-hint:before {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  background: var(--pending);
+  border-radius: 50%;
+}
+.wg .editor-modal .dialogfoot .primary {
+  margin: 0;
+}
+.wg .detail-tools {
+  margin: 0 0 18px;
+}
+.wg .detail-tools .back {
+  min-height: 38px;
+  color: var(--soft);
+  padding-right: 8px;
+}
+.wg .detail-tools .back:hover {
+  color: var(--brand);
+}
+.wg .detail-tools .secondary {
+  min-height: 40px;
+  padding-block: 8px;
+}
+.wg .work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr);
+  gap: var(--gutter);
+  align-items: start;
+}
+.wg .work .task-card,
+.wg .work .solution-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 21px;
+  padding: clamp(18px, 1.9vw, 28px);
+}
+.wg .task-card .tag {
+  overflow-wrap: anywhere;
+  display: inline-flex;
+}
+.wg .task-card .title-icon {
+  color: var(--brand);
+}
+.wg .task-card .subject-badge {
+  color: color-mix(in srgb, var(--subject) 74%, var(--ink));
+  background: color-mix(in srgb, var(--subject) 14%, var(--paper));
+  gap: 6px;
+  font-size: 13px;
+  padding: 6px 11px;
+}
+.wg .task-card .subject-badge .lucide {
+  width: 16px;
+  height: 16px;
+}
+.wg .task-card .task-question {
+  font-size: 18px;
+  font-weight: 550;
+}
+.wg .task-card .enlarge {
+  cursor: zoom-in;
+}
+.wg .original-viewer {
+  max-width: 95vw;
+  max-height: 95dvh;
+  width: auto;
+  overflow: auto;
+}
+.wg .original-viewer .iconbtn {
+  position: fixed;
+  right: 3%;
+  top: 3%;
+  background: var(--paper);
+  box-shadow: 0 3px 16px #1113;
+  z-index: 1;
+}
+.wg .original-viewer img {
+  max-width: 92vw;
+  max-height: 91dvh;
+  object-fit: contain;
+}
+.wg .attempt-box,
+.wg .reason-box,
+.wg .answer-box {
+  border-radius: 15px;
+  padding: 16px 19px;
+}
+.wg .attempt-box {
+  background: light-dark(#fff1f1, #452e3e);
+}
+.wg .attempt-box h3 {
+  color: light-dark(#b13c4f, #ffacb4);
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.wg .knowledge-area {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wg .knowledge-area h3 {
+  color: var(--soft);
+  font-size: 14px;
+  gap: 7px;
+}
+.wg .knowledge-area .lucide,
+.wg .task-footer .lucide {
+  width: 16px;
+  height: 16px;
+}
+.wg .task-source {
+  color: var(--soft);
+  font-size: 14px;
+  white-space: pre-line;
+}
+.wg .task-footer {
+  padding-top: 15px;
+  border-top: 1px solid var(--rule);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wg .task-footer .row {
+  gap: 7px;
+}
+.wg .task-footer button {
+  font-size: 13px;
+  min-height: 32px;
+}
+.wg .solution-head {
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--shade);
+  padding: 13px 24px;
+}
+.wg .solution-head .tutorface {
+  height: 50px;
+  width: 50px;
+  background: none;
+  border: 0;
+}
+.wg .solution-head .saved-label {
+  font-size: 13px;
+  gap: 4px;
+  color: var(--teal);
+}
+.wg .solution-head .saved-label svg {
+  width: 15px;
+}
+.wg .work .solution-inner {
+  padding-block: 22px;
+}
+.wg .answer-box {
+  background: var(--ok);
+  color: var(--teal);
+}
+.wg .answer-box h3,
+.wg .reason-box h3 {
+  font-size: 14px;
+  gap: 7px;
+}
+.wg .answer-box .article {
+  font-size: 20px;
+  font-weight: 650;
+  margin-top: 5px;
+  line-height: 1.55;
+}
+.wg .solution-method h3 {
+  gap: 7px;
+  font-size: 17px;
+}
+.wg .solution-method h3 svg {
+  color: var(--brand);
+}
+.wg .solution-steps {
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wg .solution-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.wg .solution-steps li:not(:last-child) {
+  padding-bottom: 14px;
+}
+.wg .solution-steps li:not(:last-child):before {
+  position: absolute;
+  top: 29px;
+  left: 12px;
+  bottom: 3px;
+  content: '';
+  border-left: 2px dotted color-mix(in srgb, var(--accent) 27%, var(--paper));
+}
+.wg .solution-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--brand);
+  background: var(--wash);
+  font-size: 13px;
+  font-weight: 650;
+}
+.wg .work .reason-box {
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  padding: 18px 0 0;
+}
+.wg .reason-box h3 {
+  color: var(--pending);
+}
+.wg .reason-box .article {
+  margin-top: 7px;
+  font-size: 14px;
+}
+.wg .review-hint {
+  margin-top: -9px;
+}
+.wg .solution-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  padding: 16px 24px;
+}
+.wg .solution-actions button {
+  flex: 1;
+  white-space: nowrap;
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .wg .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wg .solution-actions button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .wg .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wg .work .task-card,
+  .wg .work .solution-inner {
+    padding: 16px;
+    gap: 16px;
+  }
+  .wg .detail-tools {
+    margin-bottom: 12px;
+  }
+  .wg .detail-tools .secondary {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .wg .detail-tools .row {
+    gap: 5px;
+  }
+  .wg .detail-tools .back {
+    font-size: 13px;
+  }
+  .wg .work h2 {
+    font-size: 17px;
+  }
+  .wg .task-card .task-question {
+    font-size: 16px;
+  }
+  .wg .attempt-box,
+  .wg .answer-box,
+  .wg .reason-box {
+    padding: 13px 15px;
+  }
+  .wg .solution-head {
+    padding: 10px 15px;
+  }
+  .wg .solution-head .tutorface {
+    width: 40px;
+    height: 40px;
+  }
+  .wg .solution-actions {
+    position: sticky;
+    bottom: var(--nav-height);
+    padding: 12px;
+    gap: 8px;
+    z-index: 3;
+    box-shadow: 0 -5px 18px #15134d05;
+  }
+  .wg .solution-actions button {
+    padding: 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .wg .solution-actions svg {
+    width: 17px;
+  }
+  .wg .study-modal[open] {
+    width: 96vw;
+    max-height: 96dvh;
+  }
+  .wg .study-modal .dialoghdr,
+  .wg .study-modal .dialogfoot {
+    padding: 10px 15px;
+  }
+  .wg .study-modal .dialogfoot {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .wg .study-modal .dialoghdr h2 {
+    font-size: 17px;
+  }
+  .wg .study-modal .modal-body {
+    padding: 14px;
+    gap: 14px;
+  }
+  .wg .capture-grid.split,
+  .wg #note-editor {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .wg .capture-modal .image-stage {
+    min-height: 110px;
+  }
+  .wg .capture-modal .image-stage img {
+    max-height: 27dvh;
+  }
+  .wg .drop-zone {
+    min-height: 186px;
+  }
+  .wg .drop-zone strong {
+    font-size: 15px;
+  }
+  .wg .read-phases {
+    font-size: 12px;
+    gap: 9px;
+  }
+  .wg .read-phases > div {
+    gap: 5px;
+  }
+  .wg .read-phases > div + div:before {
+    width: 12px;
+    margin-right: 4px;
+  }
+  .wg .read-phases span {
+    width: 20px;
+    height: 20px;
+  }
+  .wg .capture-modal .dialogfoot .link {
+    font-size: 12px;
+  }
+  .wg .capture-modal .dialogfoot .line {
+    gap: 9px;
+  }
+  .wg .capture-modal .dialogfoot .primary {
+    font-size: 13px;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .wg .edit-toolbar {
+    padding: 0;
+    gap: 8px;
+  }
+  .wg .edit-toolbar .row {
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .wg .edit-block {
+    padding: 14px;
+    gap: 12px;
+  }
+  .wg .edit-column {
+    gap: 12px;
+  }
+  .wg .editor-modal .unsaved-hint {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .wg .study-modal :is(input:not([type='file']), textarea, select) {
+    font-size: 16px;
+  }
+  .wg .study-modal .field {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .wg .editor-modal .dialogfoot .line {
+    gap: 7px;
+  }
+  .wg .editor-modal .dialogfoot :is(.primary, .secondary) {
+    padding-inline: 10px;
+  }
+  .wg .editor-modal .unsaved-hint {
+    flex: 1 1 70px;
+  }
+  .wg .edit-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wg .solution-actions button {
+    padding-inline: 7px;
+  }
+  .wg .capture-modal .dialogfoot .link svg {
+    display: none;
+  }
+  .wg .capture-modal .dialogfoot .line {
+    gap: 6px;
+  }
+  .wg .read-phases > div + div:before {
+    display: none;
+  }
+}

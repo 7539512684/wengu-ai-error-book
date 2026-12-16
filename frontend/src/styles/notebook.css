@@ -1,0 +1,570 @@
+.wg .book-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter);
+}
+.wg .shelf-heading {
+  margin-bottom: 15px;
+}
+.wg .shelf-heading .primary {
+  flex: none;
+}
+.wg .shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wg .shelf-book {
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 10px 15px;
+  background: var(--shade);
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+}
+.wg .shelf-book:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: var(--subject);
+  border-radius: 50%;
+  flex: none;
+}
+.wg .shelf-book strong {
+  font-weight: 500;
+}
+.wg .shelf-book span {
+  color: var(--soft);
+  font-size: 13px;
+}
+.wg .shelf-book[aria-pressed='true'] {
+  color: var(--brand);
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
+.wg .shelf-book:hover {
+  background: var(--selected);
+}
+.wg .all-book {
+  display: none;
+}
+.wg .all-book:before {
+  background: var(--soft);
+}
+.wg .shelf-empty {
+  padding: 28px 20px;
+}
+.wg .notebook-panel {
+  padding: 21px 26px 14px;
+  scroll-margin-top: calc(var(--bar) + 14px);
+}
+.wg .book-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.wg .book-search {
+  display: flex;
+  align-items: center;
+  min-width: 210px;
+  flex: 1;
+  gap: 4px;
+  border-radius: 13px;
+  background: var(--shade);
+  max-width: 350px;
+  margin-right: auto;
+  padding: 2px 6px;
+  color: var(--soft);
+}
+.wg .book-search button {
+  width: 36px;
+  height: 40px;
+  flex: none;
+}
+.wg .book-search button:hover,
+.wg .book-search button.active {
+  color: var(--brand);
+}
+.wg .book-search:focus-within {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.wg .book-search input {
+  width: 0;
+  flex: 1;
+  background: none;
+  outline: none;
+  border: 0;
+  padding: 6px 0;
+  color: var(--ink);
+}
+.wg .book-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.wg .book-toolbar .segments {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--shade);
+  color: var(--soft);
+}
+.wg .segments button {
+  padding: 7px 14px;
+  min-height: 34px;
+  font-size: 14px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.wg .segments button[aria-pressed='true'] {
+  color: var(--brand);
+  font-weight: 650;
+  background: var(--paper);
+  box-shadow: 0 2px 5px #0001;
+}
+.wg .segments button:hover,
+.wg .sort-notes:hover {
+  color: var(--brand);
+}
+.wg .book-display {
+  gap: 16px;
+}
+.wg .book-display:before {
+  content: '';
+  display: block;
+  height: 26px;
+  border-left: 1px solid var(--rule);
+}
+.wg .book-display .sort-notes {
+  font-size: 14px;
+  min-height: 40px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.wg .book-display .sort-notes:hover {
+  color: var(--brand);
+}
+.wg .book-display .view-options button {
+  min-width: 35px;
+  padding: 6px 8px;
+}
+.wg .book-display svg.lucide {
+  width: 17px;
+  height: 17px;
+}
+.wg .advanced-options,
+.wg .active-filters {
+  margin-top: 14px;
+}
+.wg .advanced-options {
+  padding: 15px;
+  background: var(--shade);
+  border-radius: 14px;
+  align-items: flex-end;
+}
+.wg .advanced-options .field {
+  min-width: 124px;
+}
+.wg .advanced-options input,
+.wg .advanced-options select {
+  min-height: 44px;
+}
+.wg .active-filters .tag {
+  overflow-wrap: anywhere;
+}
+.wg .active-filters .tag:hover {
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.wg .book-result {
+  margin: 21px 0 6px;
+  flex-wrap: wrap;
+}
+.wg .book-result .link {
+  margin-left: auto;
+  font-size: 13px;
+}
+.wg .notebook-panel[aria-busy='true'] .items {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.wg .items {
+  min-width: 0;
+}
+.wg .item {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) minmax(80px, 12%) 88px minmax(103px, 15%) 15px;
+  gap: 14px;
+  min-height: 67px;
+  align-items: center;
+  padding: 11px 0;
+}
+.wg .items:not(.note-cards) .item + .item {
+  border-top: 1px solid var(--rule);
+}
+.wg .item .subject-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+  color: var(--soft);
+}
+.wg .subject-icon i {
+  background: var(--subject);
+}
+.wg .subject-icon span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg .note-copy {
+  min-width: 0;
+}
+.wg .note-name,
+.wg .note-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg .note-name {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: color var(--quick);
+}
+.wg .note-copy small {
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.wg .item:hover .note-name,
+.wg .page-buttons button:enabled:hover {
+  color: var(--brand);
+}
+.wg .item .note-cause {
+  color: var(--soft);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.wg .item time {
+  font-size: 13px;
+  text-align: right;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.wg .item .chev {
+  color: var(--soft);
+  width: 16px;
+  height: 16px;
+  justify-self: end;
+}
+.wg .item .tag {
+  justify-self: center;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.wg .note-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 10px 0 18px;
+}
+.wg .note-cards .item {
+  position: relative;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: 40px 1fr auto;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 17px;
+  gap: 12px;
+  background: var(--paper);
+}
+.wg .note-cards .item:hover {
+  border-color: var(--subject);
+  box-shadow: var(--shadow);
+}
+.wg .note-cards .note-copy {
+  grid-column: 1/-1;
+  align-self: start;
+}
+.wg .note-cards .note-name {
+  display: -webkit-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  min-height: 4.5em;
+}
+.wg .note-cards .note-copy small {
+  margin-top: 6px;
+}
+.wg .note-cards .tag {
+  grid-column: 2/-1;
+  grid-row: 1;
+  justify-self: end;
+}
+.wg .note-cards .note-cause {
+  grid-column: 1/3;
+  font-size: 13px;
+}
+.wg .note-cards .chev {
+  display: none;
+}
+.wg .book-footer {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  min-height: 48px;
+}
+.wg .page-buttons {
+  gap: 4px;
+}
+.wg .page-buttons button {
+  color: var(--soft);
+  height: 34px;
+  min-width: 34px;
+  padding-inline: 4px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.wg .page-buttons button[aria-current='page'] {
+  background: var(--wash);
+  color: var(--brand);
+  font-weight: 700;
+}
+.wg .page-buttons svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 1220px) {
+  .wg .notebook-panel {
+    padding: 20px;
+  }
+  .wg .book-toolbar,
+  .wg .book-display {
+    gap: 11px;
+  }
+  .wg .segments button {
+    padding-inline: 11px;
+  }
+  .wg .note-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 761px) and (max-width: 950px) {
+  .wg .book-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .wg .book-display {
+    margin-left: auto;
+  }
+  .wg .book-display:before {
+    display: none;
+  }
+  .wg .item {
+    grid-template-columns: 76px minmax(0, 1fr) auto 85px 92px 14px;
+    gap: 9px;
+  }
+}
+@media (max-width: 760px) {
+  .wg .book-content {
+    gap: 12px;
+  }
+  .wg .shelf-heading {
+    display: none;
+  }
+  .wg #page-actions .primary {
+    min-height: 44px;
+    padding: 7px 13px;
+    font-size: 13px;
+    border-radius: 20px;
+    gap: 6px;
+  }
+  .wg #page-actions svg.lucide {
+    width: 15px;
+    height: 15px;
+  }
+  .wg .book-display:before,
+  .wg .book-display .view-options {
+    display: none;
+  }
+  .wg .shelf {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .wg .shelf-book {
+    padding: 10px 5px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+  .wg .shelf-book span {
+    font-size: 12px;
+  }
+  .wg .shelf-book strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .wg .shelf-book:before {
+    width: 7px;
+    height: 7px;
+  }
+  html:lang(en) .wg .shelf-book {
+    flex-wrap: wrap;
+    gap: 2px 5px;
+  }
+  html:lang(en) .wg .shelf-book span {
+    flex-basis: 100%;
+  }
+  .wg .all-book {
+    display: flex;
+  }
+  .wg .notebook-panel {
+    padding: 13px 13px 10px;
+  }
+  .wg .book-toolbar {
+    justify-content: space-between;
+    gap: 10px 4px;
+  }
+  .wg .book-search {
+    max-width: none;
+    flex-basis: 100%;
+    border-radius: 11px;
+    padding: 0 3px;
+  }
+  .wg .book-search input {
+    font-size: 14px;
+  }
+  .wg .book-search button {
+    width: 32px;
+  }
+  .wg .book-search button svg {
+    width: 17px;
+  }
+  .wg .book-toolbar .segments {
+    padding: 3px;
+  }
+  .wg .segments button {
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .wg .book-display .sort-notes {
+    font-size: 12px;
+    gap: 5px;
+    min-height: 35px;
+  }
+  .wg .book-display .sort-notes svg {
+    width: 15px;
+  }
+  .wg .advanced-options {
+    gap: 10px;
+    padding: 10px;
+  }
+  .wg .advanced-options .field {
+    flex: 1;
+    min-width: calc(50% - 6px);
+  }
+  .wg .advanced-options .field:first-child {
+    min-width: 100%;
+  }
+  .wg .advanced-options input {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .wg .advanced-options select {
+    font-size: 14px;
+  }
+  .wg .book-result {
+    margin: 10px 0 4px;
+  }
+  .wg .book-result h3 {
+    font-size: 14px;
+  }
+  .wg .book-result small {
+    font-size: 12px;
+  }
+  .wg .item {
+    grid-template-columns: 9px minmax(0, 1fr) auto;
+    min-height: 59px;
+    gap: 8px;
+    padding: 6px 0;
+  }
+  .wg .item .chev,
+  .wg .item time,
+  .wg .item .note-cause {
+    display: none;
+  }
+  .wg .item .subject-icon span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .wg .note-name {
+    font-size: 14px;
+  }
+  .wg .items:not(.recent-items) .note-name {
+    white-space: normal;
+    line-height: 1.36;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  .wg .notebook-panel .item {
+    padding-block: 5px;
+  }
+  .wg .notebook-panel .note-copy small {
+    line-height: 1.3;
+  }
+  .wg .note-copy small {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  .wg .item .tag {
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+  .wg .book-footer {
+    gap: 4px;
+    flex-wrap: wrap;
+    min-height: 40px;
+    padding-top: 7px;
+  }
+  .wg .book-footer small {
+    font-size: 11px;
+  }
+  .wg .page-buttons {
+    gap: 2px;
+    margin-left: auto;
+  }
+  .wg .page-buttons button {
+    height: 36px;
+    min-width: 31px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .wg .shelf-book {
+    padding-inline: 3px;
+    gap: 4px;
+  }
+  .wg .shelf-book strong {
+    font-size: 13px;
+  }
+  .wg .segments button {
+    padding-inline: 6px;
+  }
+  .wg .page-buttons button {
+    min-width: 24px;
+  }
+  .wg .notebook-panel {
+    padding-inline: 10px;
+  }
+}

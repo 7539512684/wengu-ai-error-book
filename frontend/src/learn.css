@@ -1,0 +1,76 @@
+.wg .settings .row > div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.wg .setting .tip {
+  flex: 1;
+  min-width: min(240px, 100%);
+}
+.wg .tip {
+  font-size: 13px;
+  color: var(--soft);
+  line-height: 1.65;
+}
+.wg .settings {
+  width: 100%;
+}
+.wg .setting {
+  padding: 19px 0;
+  border-bottom: 1px solid var(--rule);
+  gap: 12px;
+}
+.wg .setting:last-child {
+  border: none;
+}
+.wg .setting select {
+  width: auto;
+}
+.wg .setting .lucide {
+  color: var(--soft);
+}
+.wg .draft a:hover,
+.wg a.line:hover {
+  color: var(--brand);
+}
+.wg .draft {
+  padding: 14px 0;
+}
+.wg .draft + .draft {
+  border-top: 1px solid var(--rule);
+}
+.wg .draft a {
+  min-width: 0;
+  word-break: break-word;
+}
+.wg .draft .tag {
+  min-width: max-content;
+}
+
+.wg .settings .setting.wrap {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+}
+.wg .settings .setting.wrap small {
+  display: block;
+  margin-top: 4px;
+}
+.wg .settings .setting.wrap h3 {
+  font-size: 15px;
+}
+.wg .settings .setting.wrap .tip {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .wg .setting {
+    flex-wrap: wrap;
+  }
+  .wg .setting select {
+    font-size: 14px;
+  }
+}
+@media (max-width: 410px) {
+  .wg .settings .line {
+    gap: 14px;
+  }
+}

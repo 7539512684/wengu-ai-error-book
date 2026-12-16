@@ -1,0 +1,35 @@
+{
+  "name": "wengu-vue",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/ocr.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && vue-tsc --noEmit && vite build",
+    "check": "vue-tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "cropperjs": "1.6.2",
+    "echarts": "^5.6.0",
+    "katex": "^0.16.22",
+    "lucide-vue-next": "^0.468.0",
+    "pinia": "^3.0.4",
+    "tesseract.js": "7.0.0",
+    "three": "^0.180.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/katex": "^0.16.7",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "vue-tsc": "^3.1.0"
+  }
+}

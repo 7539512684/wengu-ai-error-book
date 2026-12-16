@@ -1,0 +1,100 @@
+.wg .create-menu {
+  inset: calc(var(--bar) - 4px) var(--anchor, 14px) auto auto;
+  margin: 0;
+  width: min(300px, 94vw);
+  max-height: calc(100dvh - var(--bar) - 12px);
+  box-shadow: 0 10px 40px #0002;
+  transform-origin: top right;
+}
+.wg .create-menu::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.wg .create-menu > div {
+  padding: 7px;
+}
+.wg .create-menu h2 {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 9px 12px 6px;
+}
+.wg .omni {
+  margin: min(14dvh, 120px) auto auto;
+  width: min(600px, 94vw);
+  max-height: 82dvh;
+}
+.wg .omni-field {
+  padding: 5px 12px 5px 21px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--soft);
+}
+.wg .omni input {
+  outline: none;
+  border: none;
+  padding: 12px 3px;
+  color: var(--ink);
+  font-size: 17px;
+}
+.wg .omni .show-results {
+  width: 100%;
+  padding: 13px 22px;
+  color: var(--brand);
+  font-size: 14px;
+  border-top: 1px solid var(--rule);
+}
+.wg .omni .show-results:hover {
+  background: var(--shade);
+}
+.wg .omni .show-results .lucide {
+  width: 16px;
+}
+.wg .omni-results {
+  padding: 9px;
+  max-height: calc(81dvh - 116px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wg .omni-results > small {
+  display: flex;
+  padding: 4px 13px 9px;
+}
+.wg :is(.create-menu, .omni-results) button {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 10px;
+  gap: 14px;
+}
+.wg :is(.create-menu, .omni-results) button > span {
+  flex: 1;
+  min-width: 0;
+}
+.wg :is(.create-menu, .omni-results) :is(b, button small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg :is(.create-menu, .omni-results) b {
+  font-weight: 500;
+}
+.wg .create-menu .lucide:first-child {
+  color: var(--brand);
+}
+.wg :is(.create-menu, .omni-results) .lucide:last-child {
+  color: var(--soft);
+  width: 15px;
+}
+.wg .create-menu button:hover,
+.wg .omni [aria-selected='true'] {
+  background: var(--shade);
+}
+@media (max-width: 760px) {
+  .wg .omni {
+    margin-top: 10px;
+    max-height: 95dvh;
+  }
+  .wg .omni-results {
+    max-height: calc(95dvh - 130px);
+  }
+}

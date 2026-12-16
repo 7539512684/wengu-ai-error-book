@@ -1,0 +1,231 @@
+import { expect, test, type Page } from '@playwright/test';
+import { blank, type Note } from '../src/model';
+
+// These tests use synthetic questions and a mock model. No student data or network AI is needed.
+const question = '解方程 $x^{2}-5x+6=0$';
+const note: Note = {
+  ...blank,
+  id: 'q',
+  version: 1,
+  createdAt: Date.UTC(2026, 0, 1),
+  masteryLevel: 0,
+  draft: true,
+  local: false,
+  subject: '数学',
+  questionText: question,
+  wrongAnswerText: 'x = -2',
+  answerText: '2，3',
+  analysis: '先看系数。\n\n$$x^2-5x+6=0$$\n\n解得两个根。',
+  knowledgePoints: ['一元二次方程'],
+};
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).first();
+const noOverflow = async (page: Page) => {
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [
+          document.documentElement,
+          ...document.querySelectorAll<HTMLElement>(
+            'dialog[open], .modal-body, .chat-drawer, .solution-panel',
+          ),
+        ].every((el) => el.scrollWidth <= el.clientWidth + 1),
+      ),
+    )
+    .toBeTruthy();
+};
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/api/**', async (route) => {
+    const req = route.request(),
+      path = new URL(req.url()).pathname;
+    if (path === '/api/me')
+      return route.fulfill({
+        json: {
+          name: '林小满',
+          id: 'test',
+          email: 'student@example.test',
+          stage: '高中',
+          theme: 'dark',
+          lang: 'zh',
+          configured: true,
+          aiConsent: true,
+        },
+      });
+    if (path === '/api/notes')
+      return route.fulfill({
+        json: {
+          items: [],
+          drafts: [],
+          total: 0,
+          today: '2026-01-01',
+          overview: { total: 0, mastered: 0, addedToday: 0, subjects: [] },
+        },
+      });
+    if (path === '/api/tutor/read')
+      return route.fulfill({ json: { questionText: '2x + 8 = 2O', wrongAnswerText: '7' } });
+    if (path === '/api/tutor/solve') return route.fulfill({ json: note });
+    if (path === '/api/notes/q/messages') return route.fulfill({ json: [] });
+    if (path === '/api/tutor/q/chat')
+      return route.fulfill({
+        json: {
+          baseVersion: note.version,
+          role: 'assistant',
+          content: '可以用因式分解。先考虑把多项式写成两个一次因式的乘积，再利用零乘积性质。',
+          suggestion: { analysis: '用因式分解法。', answerText: 'x = 2 或 x = 3' },
+        },
+      });
+    if (path === '/api/notes/q') {
+      if (req.method() === 'PATCH')
+        return route.fulfill({ json: { ...note, ...req.postDataJSON(), version: 2 } });
+      return route.fulfill({ json: note });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+});
+
+test('手动输入预览公式，取消离开时保留输入，转为手动录入时带入已填内容', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.rail-add').click();
+  await page.getByText('手动输题', { exact: true }).first().click();
+  const field = page.locator('#question-text');
+  await field.fill(question);
+  await expect(page.locator('.formula-preview .katex')).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = '/notebooks';
+  });
+  await expect(page.getByRole('alertdialog')).toContainText('未保存');
+  await page.locator('.confirm-dialog .secondary').click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(field).toHaveValue(question);
+  await button(page, '改为手动填写').click();
+  await expect(page.locator('[name=questionText]')).toHaveValue(question);
+  await expect(page.locator('.edit-block')).toHaveCount(4);
+  await expect(button(page, '确认保存')).toBeDisabled();
+  await page.locator('[name=subject]').selectOption('数学');
+  await page.locator('[name=tags]').fill('代数、代数，移项');
+  await expect(page.locator('.tag-choices button')).toHaveCount(2);
+  await button(page, '删除 移项').click();
+  await expect(page.locator('[name=tags]')).toHaveValue('代数');
+  await page.keyboard.press('Escape');
+  await page.locator('.confirm-dialog .secondary').click();
+  await expect(page.locator('[name=questionText]')).toHaveValue(question);
+  await button(page, '取消').click();
+  await page.locator('.confirm-dialog .confirm-accept').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
+
+test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await page.getByText('拍照识题', { exact: true }).first().click();
+  const data = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer(),
+      canvas = document.createElement('canvas');
+    canvas.width = 500;
+    canvas.height = 250;
+    const ctx = canvas.getContext('2d')!;
+    ctx.font = '42px sans-serif';
+    ctx.fillText('2x + 8 = 20', 80, 120);
+    const bytes = Uint8Array.from(atob(canvas.toDataURL().split(',')[1]), (c) => c.charCodeAt(0));
+    transfer.items.add(new File([bytes], 'equation.png', { type: 'image/png' }));
+    return transfer;
+  });
+  await expect(page.locator('input[capture]')).toHaveAttribute('capture', 'environment');
+  await page.locator('.drop-zone').dispatchEvent('drop', { dataTransfer: data });
+  await button(page, '裁剪与旋转').click();
+  await button(page, '向右旋转 90°').click();
+  await button(page, '应用').click();
+  const rotated = page.locator('.image-stage img');
+  await expect(rotated).toBeVisible();
+  const ratio = await rotated.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    return img.naturalHeight / img.naturalWidth;
+  });
+  expect(ratio).toBeCloseTo(2, 1);
+  await button(page, '移除图片').click();
+  await page.locator('.drop-zone').evaluate((el, clipboardData) => {
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  }, data);
+  await button(page, '识别题目').click();
+  const field = page.locator('#question-text');
+  await expect(field).toHaveValue('2x + 8 = 2O');
+  await field.fill('2x + 8 = 20');
+  await button(page, '重新识别').click();
+  await page.locator('.confirm-dialog .secondary').click();
+  await expect(field).toHaveValue('2x + 8 = 20');
+  await noOverflow(page);
+  const submit = page.waitForRequest('**/api/tutor/solve');
+  await button(page, '开始解析').click();
+  expect((await submit).postDataJSON()).toMatchObject({
+    questionText: '2x + 8 = 20',
+    wrongAnswerText: '7',
+    originalImageUrl: expect.stringMatching(/^data:image\/jpeg/),
+  });
+  await expect(page.locator('.solution-panel')).toBeVisible();
+  await noOverflow(page);
+});
+
+test('解析分步显示，聊天可跳过逐字效果，草稿仅更新勾选的字段', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/notes/q');
+  await expect(page.locator('.solution-steps li')).toHaveCount(3);
+  await expect(page.locator('.solution-steps .katex-display')).toBeVisible();
+  await button(page, '继续追问').click();
+  await expect(page.locator('#chat .prompt')).toHaveCount(5);
+  await button(page, '换一种解法').click();
+  await button(page, '显示全文').click();
+  await page.locator('.patch-choice input[value=answerText]').uncheck();
+  await page.locator('.patch-choice input[value=analysis]').uncheck();
+  await expect(button(page, '采纳建议')).toBeDisabled();
+  await page.locator('.patch-choice input[value=analysis]').check();
+  const patch = page.waitForRequest((req) => req.method() === 'PATCH');
+  await button(page, '采纳建议').click();
+  expect((await patch).postDataJSON()).toEqual({ version: 1, analysis: '用因式分解法。' });
+  await expect(page.locator('.solution-steps')).toContainText('用因式分解法。');
+  await expect(page.locator('.answer-box')).toContainText(note.answerText);
+});
+
+test('已入本的题目会先带入表单，能恢复原文和保留未发消息', async ({ page }) => {
+  await page.route('**/api/notes/q', (r) => r.fulfill({ json: { ...note, draft: false } }));
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/#/notes/q');
+  await button(page, '继续追问').click();
+  const field = page.locator('#chat textarea');
+  await field.fill('先保留这条问题');
+  await page.keyboard.press('Escape');
+  await page.locator('.confirm-dialog .secondary').click();
+  await expect(field).toHaveValue('先保留这条问题');
+  await field.fill('');
+  await button(page, '换一种解法').click();
+  await noOverflow(page);
+  await button(page, '带入编辑表单').click();
+  const analysis = page.locator('[name=analysis]');
+  await expect(analysis).toHaveValue('用因式分解法。');
+  await expect(page.locator('.unsaved-hint')).toBeVisible();
+  await noOverflow(page);
+  await button(page, '恢复原内容').click();
+  await page.locator('.confirm-dialog .confirm-accept').click();
+  await expect(analysis).toHaveValue(note.analysis);
+  await expect(page.locator('.unsaved-hint')).toHaveCount(0);
+  await button(page, '取消').click();
+  await expect(page.locator('.solution-steps')).toContainText('先看系数');
+});
+
+test('过期建议只供参考，旧消息不可覆盖新版解析', async ({ page }) => {
+  await page.route('**/api/notes/q/messages', (r) =>
+    r.fulfill({
+      json: [
+        {
+          role: 'assistant',
+          baseVersion: 0,
+          content: '试试另一种方法。',
+          suggestion: { analysis: '旧版步骤' },
+        },
+      ],
+    }),
+  );
+  await page.goto('/#/notes/q');
+  await button(page, '继续追问').click();
+  await expect(page.locator('.suggestion')).toContainText('仅供参考');
+  await expect(page.locator('.suggestion :is(button,input)')).toHaveCount(0);
+});

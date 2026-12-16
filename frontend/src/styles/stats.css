@@ -1,0 +1,528 @@
+.wg .stats-page {
+  display: grid;
+  gap: var(--gutter);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wg .stats-heading .row {
+  gap: 12px;
+}
+.wg .stats-heading h2 {
+  font-size: 19px;
+}
+.wg .period-tabs {
+  background: var(--shade);
+  padding: 4px;
+  gap: 2px;
+  border-radius: 12px;
+}
+.wg .period-tabs .tab.on {
+  background: var(--paper);
+  box-shadow: 0 2px 5px #0001;
+}
+.wg .period-tabs .tab {
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 35px;
+  padding: 7px 15px;
+  gap: 5px;
+}
+.wg .period-tabs .lucide {
+  width: 16px;
+}
+.wg .period-form {
+  justify-content: flex-end;
+  align-items: end;
+}
+.wg .period-form input {
+  max-width: 180px;
+  min-height: 44px;
+}
+.wg .stats,
+.wg .metric-grid,
+.wg .stats-loading {
+  display: grid;
+  gap: var(--gutter);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+.wg .metric-grid,
+.wg .stats-loading {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.wg .metric-grid {
+  gap: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+  padding: 8px;
+}
+.wg .metric-grid .metric {
+  border: none;
+  position: relative;
+  background: transparent;
+  border-radius: 10px;
+}
+.wg .metric-grid .metric + .metric::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 56%;
+  border-left: 1px solid var(--rule);
+}
+.wg .metric {
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px clamp(14px, 1.6vw, 26px);
+  transition:
+    border-color var(--quick),
+    transform var(--quick);
+}
+.wg .metric-grid a.metric:hover {
+  background: var(--shade);
+  color: var(--brand);
+}
+.wg .metric-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--brand);
+  background: var(--wash);
+  flex: none;
+}
+.wg .metric-icon .lucide {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.7;
+}
+.wg .metric small {
+  font-size: 14px;
+}
+.wg .metric strong {
+  display: block;
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+.wg .metric strong span {
+  font-size: 19px;
+  margin-left: 3px;
+}
+.wg .stat-block {
+  padding: 22px 25px;
+}
+.wg .stat-block h2,
+.wg .review-advice h2 {
+  font-size: 18px;
+}
+.wg .stat-block h2 small {
+  font-weight: 400;
+  margin-left: 6px;
+}
+.wg .graph {
+  min-width: 0;
+  height: 224px;
+  width: 100%;
+  margin-top: 12px;
+}
+.wg .dist {
+  display: grid;
+  grid-template-columns: minmax(108px, 40%) minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 42px);
+  align-items: center;
+  margin-top: 12px;
+  min-height: 174px;
+}
+.wg .ring {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 194px;
+  justify-self: center;
+  min-width: 0;
+}
+.wg .ring .graph {
+  height: 100%;
+  margin-top: 0;
+}
+.wg .ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  pointer-events: none;
+}
+.wg .ring-label strong {
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.wg .legend {
+  font-size: 14px;
+}
+.wg .legend a,
+.wg .metric-list a {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  min-height: 35px;
+  line-height: 1.35;
+}
+.wg .legend a {
+  grid-template-columns: 11px minmax(0, 1fr) auto 51px;
+}
+.wg .legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.wg .legend small,
+.wg .mastery-row small,
+.wg .mastery-row b {
+  text-align: right;
+  white-space: nowrap;
+}
+.wg .legend a:hover,
+.wg .metric-list a:hover {
+  color: var(--brand);
+}
+.wg .metric-list {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.wg .metric-list .mastery-row {
+  grid-template-columns: minmax(58px, 20%) minmax(30px, 1fr) minmax(55px, auto) 42px;
+  min-height: 39px;
+}
+.wg .mastery-track {
+  background: var(--shade);
+  border-radius: 10px;
+  height: 10px;
+  overflow: hidden;
+}
+.wg .mastery-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.wg .metric-list .topic-row {
+  grid-template-columns: 25px 1fr auto 18px;
+  min-height: 39px;
+}
+.wg .topic-row b {
+  border-radius: 7px;
+  line-height: 24px;
+  text-align: center;
+  font-size: 12px;
+  background: var(--shade);
+  color: var(--soft);
+}
+.wg .topic-row:nth-child(-n + 3) b {
+  color: var(--brand);
+  background: var(--wash);
+}
+.wg .topic-row .lucide {
+  color: var(--soft);
+  width: 16px;
+}
+.wg .review-advice,
+.wg .resume-review {
+  border-radius: var(--radius-panel);
+  padding: 18px 24px;
+  background: var(--shade);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.wg .review-advice .tutorface {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  object-fit: contain;
+}
+.wg .review-advice h2,
+.wg .resume-review {
+  color: var(--brand);
+}
+.wg .advice-copy {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.wg .advice-copy p {
+  font-size: 14px;
+  line-height: 1.75;
+  margin-top: 4px;
+}
+.wg .advice-actions {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.wg .advice-actions .link {
+  font-size: 13px;
+}
+.wg .resume-review {
+  font-weight: 600;
+  gap: 8px;
+  font-size: 14px;
+  padding: 13px 19px;
+}
+.wg .empty-stats {
+  padding: 64px 16px;
+}
+.wg .empty-stats .row {
+  justify-content: center;
+}
+.wg .stats-loading .panel {
+  height: 110px;
+}
+.wg .stats-loading .panel:nth-child(5) {
+  grid-column: 1/-1;
+  height: 300px;
+}
+.wg .stats-loading .panel:nth-child(n + 6) {
+  grid-column: span 2;
+  height: 245px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wg .stats-loading .panel {
+    background: linear-gradient(100deg, var(--paper) 33%, var(--shade) 50%, var(--paper) 67%);
+    background-size: 270% 100%;
+    animation: wg-stats-load 1.65s linear infinite;
+  }
+  @keyframes wg-stats-load {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+}
+@media (max-width: 1190px) {
+  .wg .metric {
+    gap: 11px;
+    min-height: 96px;
+    padding: 15px;
+  }
+  .wg .metric-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .wg .stat-block {
+    padding: 20px;
+  }
+  .wg .legend a {
+    gap: 6px;
+    grid-template-columns: 10px minmax(0, 1fr) auto 46px;
+  }
+  .wg .dist {
+    gap: 12px;
+  }
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  .wg .metric {
+    padding: 12px;
+    gap: 8px;
+  }
+  .wg .metric-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .wg .metric-icon .lucide {
+    width: 19px;
+    height: 19px;
+  }
+  .wg .metric strong {
+    font-size: 23px;
+  }
+  .wg .metric small {
+    font-size: 12px;
+  }
+  .wg .dist {
+    grid-template-columns: 1fr;
+  }
+  .wg .ring {
+    width: 140px;
+  }
+  .wg .stat-block {
+    padding: 17px;
+  }
+  .wg .review-advice {
+    gap: 10px;
+    padding: 15px;
+  }
+}
+@media (max-width: 760px) {
+  .wg .stats-heading {
+    gap: 12px;
+  }
+  .wg .stats-heading .row {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .wg .stats-heading h2 {
+    font-size: 17px;
+  }
+  .wg .period-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .wg .period-tabs .tab {
+    flex: 1;
+    padding: 6px 4px;
+    font-size: 13px;
+  }
+  .wg .period-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .wg .period-form input {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  .wg .period-form .field {
+    min-width: 0;
+  }
+  .wg .period-form :is(button, small) {
+    grid-column: 1/-1;
+  }
+  .wg .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wg .metric-grid,
+  .wg .stats-loading {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .wg .metric {
+    min-height: 84px;
+    padding: 11px;
+    gap: 10px;
+  }
+  .wg .metric-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .wg .metric-icon .lucide {
+    width: 20px;
+    height: 20px;
+  }
+  .wg .metric small {
+    font-size: 12px;
+  }
+  .wg .metric strong {
+    font-size: 23px;
+    margin-top: 2px;
+  }
+  .wg .metric strong span {
+    font-size: 15px;
+  }
+  .wg .stat-block {
+    padding: 16px;
+  }
+  .wg .stat-block :is(.line small, h2 small) {
+    font-size: 12px;
+    margin-left: 0;
+  }
+  .wg .stat-block h2,
+  .wg .review-advice h2 {
+    font-size: 16px;
+  }
+  .wg .graph {
+    height: 185px;
+    margin-top: 6px;
+  }
+  .wg .dist {
+    gap: 10px;
+    min-height: 130px;
+  }
+  .wg .legend a {
+    font-size: 13px;
+    min-height: 33px;
+    gap: 5px;
+    grid-template-columns: 9px minmax(0, 1fr) auto 43px;
+  }
+  .wg .legend i {
+    width: 8px;
+    height: 8px;
+  }
+  .wg .legend small,
+  .wg .ring-label small {
+    font-size: 12px;
+  }
+  .wg .ring-label strong {
+    font-size: 20px;
+  }
+  .wg .review-advice {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    gap: 13px;
+    padding: 14px;
+  }
+  .wg .review-advice .tutorface {
+    width: 54px;
+    height: 54px;
+  }
+  .wg .advice-actions {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .wg .advice-actions .primary {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .wg .advice-copy p {
+    font-size: 13px;
+  }
+  .wg .metric-list .mastery-row {
+    grid-template-columns: 64px minmax(30px, 1fr) minmax(44px, auto) 38px;
+    gap: 7px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .wg .metric {
+    gap: 6px;
+    padding: 10px;
+  }
+  .wg .dist {
+    grid-template-columns: 1fr;
+  }
+  .wg .ring {
+    width: 142px;
+  }
+  .wg .period-tabs .lucide {
+    display: none;
+  }
+  .wg .stat-block .line {
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) {
+  .wg .stats-page .metric-grid {
+    gap: 0;
+    padding: 4px;
+  }
+  .wg .metric-grid .metric:nth-child(odd)::before {
+    display: none;
+  }
+  .wg .legend a {
+    min-height: 38px;
+  }
+}

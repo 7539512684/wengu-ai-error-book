@@ -1,0 +1,14 @@
+/backend/target/
+/backend/.env
+/backend/.env.*
+!/backend/.env.example
+/frontend/node_modules/
+/frontend/dist/
+/frontend/test-results/
+/frontend/playwright-report/
+/frontend/public/ocr/
+/frontend/*.tsbuildinfo
+/.local/
+*.log
+.idea/
+*.iml

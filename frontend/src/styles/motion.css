@@ -1,0 +1,62 @@
+.wg,
+.wg :is(.panel, .shell-header, .welcome-banner, .mobile-nav, .input-wrap, input, textarea, select) {
+  transition-property: background-color, color, border-color;
+  transition-duration: var(--motion);
+}
+.wg #main-content > :not(.page-heading) {
+  animation: page-in 180ms ease-out;
+}
+.wg dialog[open] {
+  animation: enter-dialog 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.wg dialog[open]::backdrop,
+.wg .toast {
+  animation: page-in 180ms ease-out;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes enter-dialog {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.985);
+  }
+}
+.wg .page-skeleton i {
+  display: block;
+  border-radius: 10px;
+  width: 100%;
+  height: 43px;
+  margin-bottom: 16px;
+  background: var(--shade);
+  animation: pulse 1.3s ease-in-out infinite alternate;
+}
+.wg .page-skeleton i:first-child {
+  height: 135px;
+  border-radius: var(--radius-panel);
+}
+.wg .page-skeleton i:last-child {
+  width: 72%;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0s;
+    --motion: 0s;
+  }
+  .wg,
+  .wg *,
+  .wg *::before,
+  .wg *::after,
+  .wg dialog[open]::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

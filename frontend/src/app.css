@@ -1,0 +1,445 @@
+/* Shared text, surfaces, fields and interaction states for all routes. */
+.wg {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+.wg,
+.wg *,
+.wg *::before,
+.wg *::after {
+  box-sizing: border-box;
+}
+.wg :is(img, svg) {
+  display: block;
+}
+.wg :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.wg :is(h1, h2, h3) {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.wg h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  letter-spacing: -0.7px;
+}
+.wg h2 {
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+.wg h3 {
+  font-size: 17px;
+}
+.wg :is(small, .small) {
+  font-size: 13px;
+}
+.wg :is(.muted, small) {
+  color: var(--soft);
+}
+.wg :is(b, strong) {
+  font-weight: 600;
+}
+.wg :is(button, input, select, textarea) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.wg :is(label, button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+.wg a {
+  color: inherit;
+  text-decoration: none;
+}
+.wg :is(button, a, label.camera, label.link, select, input[type='checkbox']) {
+  cursor: pointer;
+}
+.wg a.primary,
+.wg a.secondary {
+  transition:
+    background-color var(--quick),
+    color var(--quick),
+    transform var(--quick);
+}
+.wg a:is(.primary, .secondary):active {
+  transform: scale(0.98);
+  transition-duration: 100ms;
+}
+.wg button {
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  background: none;
+  transition:
+    color var(--quick),
+    background-color var(--quick),
+    box-shadow var(--quick),
+    transform var(--quick);
+}
+.wg :is(a, button, input, textarea, select):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.wg :is(button, select):disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.wg button:active:not(:disabled) {
+  transform: scale(0.98);
+  transition-duration: 100ms;
+}
+.wg svg.lucide {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.7;
+  flex: none;
+}
+.wg :is(.row, .line, .primary, .secondary, .tag) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wg :is(.row, .line, .field) {
+  min-width: 0;
+}
+.wg .line {
+  justify-content: space-between;
+}
+.wg .wrap {
+  flex-wrap: wrap;
+}
+.wg .stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.wg .center {
+  text-align: center;
+}
+.wg .wide {
+  grid-column: 1/-1;
+}
+.wg .full {
+  width: 100%;
+}
+.wg .panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wg .padded {
+  padding: 24px;
+}
+.wg .empty {
+  padding: 46px 12px;
+  text-align: center;
+  color: var(--soft);
+  justify-items: center;
+}
+.wg .avatar {
+  background: var(--wash);
+  color: var(--brand);
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  width: 39px;
+  height: 39px;
+  overflow: hidden;
+  border-radius: 50%;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.wg .avatar.big {
+  font-size: 24px;
+  width: 62px;
+  height: 62px;
+}
+.wg .avatar img {
+  width: 100%;
+  height: 100%;
+}
+.wg .primary,
+.wg .secondary {
+  padding: 9px 19px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 14px;
+  min-height: 44px;
+  justify-content: center;
+}
+.wg .primary {
+  background: var(--action);
+  color: white;
+}
+.wg a.primary:hover,
+.wg .primary:enabled:hover {
+  background: var(--action-hover);
+}
+.wg .secondary {
+  background: var(--shade);
+}
+.wg .secondary:hover,
+.wg .tab:hover,
+.wg .iconbtn:hover {
+  background: var(--selected);
+  color: var(--ink);
+}
+.wg .link,
+.wg .more {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand);
+  font-weight: 500;
+  font-size: 14px;
+  gap: 4px;
+}
+.wg .link:hover,
+.wg .more:hover {
+  text-decoration: underline;
+}
+.wg .link .lucide,
+.wg .more .lucide {
+  width: 16px;
+}
+.wg .iconbtn {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--radius-control);
+  color: var(--soft);
+}
+.wg .tag {
+  width: max-content;
+  max-width: 100%;
+  border-radius: 7px;
+  padding: 3px 8px;
+  background: var(--wash);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+}
+.wg .tag.ok {
+  background: var(--ok);
+  color: var(--teal);
+}
+.wg .tag.gray {
+  background: var(--shade);
+  color: var(--soft);
+}
+.wg .tag.review {
+  background: var(--pending-bg);
+  color: var(--pending);
+}
+.wg .tag .lucide {
+  width: 14px;
+  height: 14px;
+}
+.wg .tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wg .tab {
+  padding: 9px 14px;
+  border-radius: 10px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.wg .tab.on {
+  background: var(--wash);
+  color: var(--brand);
+  font-weight: 600;
+}
+.wg .mini-hint {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--shade);
+  font-size: 13px;
+  color: var(--soft);
+}
+.wg .danger,
+.wg .secondary.danger:hover {
+  color: var(--danger);
+}
+.wg :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-control);
+  padding: 11px 13px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.wg textarea {
+  resize: vertical;
+  display: block;
+}
+.wg :is(input, textarea)::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.wg input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--action);
+  flex: none;
+}
+.wg .input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-control);
+  padding: 0 9px 0 15px;
+  color: var(--soft);
+  font-weight: 400;
+}
+.wg .input-wrap:focus-within {
+  box-shadow: 0 0 0 3px var(--glow);
+  border-color: var(--accent);
+}
+.wg .input-wrap input {
+  border: none;
+  padding: 0;
+  min-height: 48px;
+  color: var(--ink);
+  outline: none;
+}
+.wg .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.wg label.field {
+  display: grid;
+  font-weight: 600;
+  font-size: 14px;
+  gap: 7px;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.wg dialog {
+  padding: 0;
+  inset: 0;
+  margin: auto;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 16px 80px #00000021;
+  width: min(650px, 94vw);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+.wg dialog::backdrop {
+  background: #1010124d;
+  backdrop-filter: blur(3px);
+}
+body:has(.wg dialog[open]) {
+  overflow: hidden;
+}
+.wg .dialoghdr,
+.wg .dialogfoot {
+  position: sticky;
+  top: 0;
+  padding: 18px 24px;
+  background: var(--paper);
+  z-index: 1;
+  border-bottom: 1px solid var(--rule);
+}
+.wg .dialogfoot {
+  top: auto;
+  bottom: 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--rule);
+  padding-block: 16px;
+  gap: 10px;
+}
+.wg .dialogfoot .primary {
+  margin-left: auto;
+}
+.wg .dialoghdr h2 {
+  font-size: 19px;
+}
+.wg .toast {
+  position: fixed;
+  z-index: 90;
+  background: #27272bec;
+  color: white;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 4px 16px #0002;
+  padding: 9px 18px;
+  border-radius: 24px;
+  font-size: 14px;
+  max-width: 94vw;
+  width: max-content;
+  pointer-events: none;
+}
+
+@media (max-width: 1060px) {
+  .wg .padded {
+    padding: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .wg h2 {
+    font-size: 18px;
+  }
+  .wg .padded {
+    padding: 16px;
+  }
+  .wg .primary,
+  .wg .secondary {
+    padding: 10px 13px;
+  }
+  .wg .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+  .wg .tab {
+    padding: 8px 10px;
+  }
+  .wg .dialogfoot,
+  .wg .dialoghdr {
+    padding: 12px 15px;
+  }
+  .wg .dialogfoot button {
+    padding-inline: 12px;
+  }
+  .wg .fields {
+    gap: 12px;
+  }
+  .wg :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .wg .toast {
+    top: 70px;
+  }
+}
+@media (max-width: 520px) {
+  .wg .fields label:has(input[name='tags']),
+  .wg .fields label:has(input[name='wrong']) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 390px) {
+  .wg .dialogfoot button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .wg .fields {
+    grid-template-columns: 1fr;
+  }
+}

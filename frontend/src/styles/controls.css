@@ -1,0 +1,73 @@
+.wg input.preference-switch {
+  appearance: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border-radius: 20px;
+  border: none;
+  background: var(--field-edge);
+}
+.wg input.preference-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px #0003;
+  transition: transform var(--quick);
+}
+.wg input.preference-switch:checked {
+  background: var(--action);
+}
+.wg input.preference-switch:checked::after {
+  transform: translateX(18px);
+}
+.wg input.preference-switch:disabled {
+  opacity: 0.6;
+}
+.wg .confirm-dialog {
+  width: min(380px, 92vw);
+  padding: 26px;
+  overflow-wrap: anywhere;
+}
+.wg .confirm-dialog h2 {
+  font-size: 17px;
+  line-height: 1.65;
+}
+.wg .confirm-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.wg .confirm-dialog .destructive {
+  background: #c0322c;
+}
+.wg .confirm-dialog .destructive:enabled:hover {
+  background: #ab231f;
+}
+.wg .confirm-actions button {
+  min-width: 86px;
+}
+.wg .iconbtn:enabled:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.wg .primary:disabled {
+  opacity: 0.48;
+}
+.dark .wg .toast {
+  background: #eeeef0;
+  color: #1d1d1f;
+}
+.wg :is(button, a, input, textarea, select) {
+  scroll-margin-block: 80px calc(var(--nav-height) + 16px);
+}
+@media (max-width: 760px) {
+  .wg .confirm-dialog {
+    padding: 22px;
+  }
+}
