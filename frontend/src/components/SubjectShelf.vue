@@ -48,7 +48,7 @@ watch(
           {{ lang === 'en' && info.subjects.length === 1 ? 'subject' : t.shelfCount }}</small
         >
         <button v-if="selected" class="link all-subjects" @click="$emit('select', '')">
-          {{ t.listAll }}
+          <X />{{ t.listAll }}
         </button>
       </div>
       <Teleport to="#page-actions" :disabled="!small"
@@ -91,10 +91,9 @@ watch(
                 d="M1 2Q5 .7 10 3Q15 .7 19 2V16Q15 14.8 10 17Q5 14.8 1 16ZM10 3V17M3.6 5.8L7.5 6.4M3.6 8.8L6.6 9.3M12.6 6.4L16.5 5.8M12.7 9.4L16.2 8.8M12.6 12.3L15 11.8"
               />
             </svg>
+            <span class="cover-tick"><Check /></span>
           </span>
-          <strong
-            ><Check v-if="selected === book.name" aria-hidden="true" />{{ subjectName(book.name) }}</strong
-          >
+          <strong>{{ subjectName(book.name) }}</strong>
           <small>{{ book.count }} {{ lang === 'en' && book.count === 1 ? 'note' : t.problemCount }}</small>
         </button>
         <button

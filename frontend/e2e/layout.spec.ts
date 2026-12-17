@@ -193,12 +193,17 @@ test('书本悬停只展开纸页，独立换色并保留科目和状态筛选',
   await expect(book).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => new URL(calls.at(-1)!).searchParams.get('subject')).toBe('数学');
   await page.mouse.move(0, 0);
-  await expect(sheet).toHaveCSS('transform', 'none');
+  await expect(sheet).not.toHaveCSS('transform', 'none');
+  await expect(volume.locator('.cover-tick')).toBeVisible();
+  await expect(cover).toHaveCSS('transform', /^matrix3d/);
   await page.reload();
   await expect(badge).toHaveCSS('background-color', 'rgb(203, 216, 255)');
   await expect(book).toHaveAttribute('aria-pressed', 'true');
   await book.click();
   await expect(page).toHaveURL(/#\/notebooks\?status=review$/);
+  await page.mouse.move(0, 0);
+  await expect(sheet).toHaveCSS('transform', 'none');
+  await expect(cover).toHaveCSS('transform', 'none');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await book.hover();
   await expect(sheet).toHaveCSS('transform', 'none');

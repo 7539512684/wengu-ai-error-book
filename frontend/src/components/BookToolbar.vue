@@ -10,9 +10,13 @@ import {
   X,
 } from 'lucide-vue-next';
 import { causes } from '../model';
-import { t, causeName, subjectName } from '../state';
+import { t, causeName } from '../state';
 const props = defineProps<{ filters: Record<string, string>; cards: boolean }>();
-const emit = defineEmits<{ change: [filters: Record<string, string>]; reset: []; toggleView: [cards: boolean] }>();
+const emit = defineEmits<{
+  change: [filters: Record<string, string>];
+  reset: [];
+  toggleView: [cards: boolean];
+}>();
 const term = ref(props.filters.q);
 const extra = ref(false);
 const advanced = ref({ cause: '', from: '', to: '' });
@@ -53,9 +57,8 @@ function reset() {
 }
 const invalidDates = computed(() => advanced.value.to && advanced.value.from > advanced.value.to);
 const chips = computed(() => {
-  const { subject, tag, cause, from, to } = props.filters;
+  const { tag, cause, from, to } = props.filters;
   return [
-    { key: 'subject', label: subjectName(subject) },
     { key: 'tag', label: tag },
     { key: 'cause', label: causeName(cause) },
     { key: 'from', label: from ? t.value.start + ' ' + from : '' },

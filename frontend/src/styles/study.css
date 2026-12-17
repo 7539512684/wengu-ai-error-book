@@ -528,14 +528,6 @@
   background: none;
   border: 0;
 }
-.wg .solution-head .saved-label {
-  font-size: 13px;
-  gap: 4px;
-  color: var(--teal);
-}
-.wg .solution-head .saved-label svg {
-  width: 15px;
-}
 .wg .work .solution-inner {
   padding-block: 22px;
 }

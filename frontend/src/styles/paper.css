@@ -79,7 +79,8 @@
     background: #86e3e0;
   }
   .wg .rail .rail-ink {
-    background: #101010;
+    background: #131619;
+    box-shadow: inset 0 0 0 1px #ffffff26;
   }
   .wg .rail .rail-row.target {
     color: #fff;
@@ -94,8 +95,9 @@
   .wg .rail .create-menu {
     color: var(--ink);
   }
-  .wg .rail-add {
-    border-radius: 13px;
+  .wg .rail .rail-add {
+    --cyan: #01d4e5;
+    --cyan-hover: #60deec;
   }
   .wg :is(.primary, .secondary):not(.review-action) {
     border-radius: var(--radius-control);

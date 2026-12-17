@@ -17,6 +17,7 @@ const narrow = useSmallScreen(1060),
   mini = computed(() => narrow.value || (chatOpen.value && tight.value)),
   small = useSmallScreen(),
   day = computed(() => layout.today);
+const titleInBar = computed(() => !small.value && ['home', 'book', 'detail'].includes(String(route.name)));
 const dayLabel = computed(() =>
   new Intl.DateTimeFormat(lang.value === 'zh' ? 'zh-CN' : 'en-US', {
     weekday: small.value && lang.value === 'en' ? undefined : 'long',
@@ -73,14 +74,14 @@ onBeforeUnmount(() => {
     <Sidebar v-if="!small" :mini="mini || layout.collapsed" :auto-mini="mini" @toggle="toggle" />
     <div class="workspace-body">
       <Toolbar :small="small">
-        <div class="page-heading" v-if="route.name === 'home' && !small">
+        <div class="page-heading" v-if="titleInBar">
           <h1>{{ layout.pageTitle }}</h1>
-          <time :datetime="day">{{ dayLabel }}</time>
+          <time v-if="route.name === 'home'" :datetime="day">{{ dayLabel }}</time>
         </div>
       </Toolbar>
       <main id="main-content" ref="main" tabindex="-1">
-        <div v-if="route.name !== 'home' || small" class="page-heading">
-          <h1>{{ layout.pageTitle }}</h1>
+        <div v-if="route.name !== 'home' || small" v-show="!titleInBar" class="page-heading">
+          <h1 v-if="!titleInBar">{{ layout.pageTitle }}</h1>
           <time v-if="route.name === 'home'" :datetime="day">{{ dayLabel }}</time>
           <div id="page-actions"></div>
         </div>

@@ -1,0 +1,341 @@
+/* Saved questions use a single reading column. The AI draft keeps its split editor. */
+.wg #main-content:has(.saved-sheet) {
+  --max: 1020px;
+  padding-top: 10px;
+}
+.wg .saved-sheet {
+  container: sheet / inline-size;
+  --line: color-mix(in srgb, var(--rule) 75%, transparent);
+  --section-gap: clamp(10px, 1.4vh, 16px);
+}
+.wg .saved-sheet .detail-tools {
+  margin-bottom: 14px;
+}
+.wg .question-position small {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.wg .question-position b {
+  color: var(--ink);
+  font-size: 15px;
+}
+.wg .question-position button {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  height: 34px;
+  width: 34px;
+  background: var(--paper);
+}
+.wg .question-position button:enabled:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.wg .saved-sheet .lucide {
+  width: 17px;
+  height: 17px;
+}
+.wg .question-sheet {
+  padding: clamp(20px, 2.8cqw, 30px) clamp(20px, 3.4cqw, 36px);
+  border-radius: 20px;
+  box-shadow:
+    0 5px 24px #37250708,
+    0 2px 5px #37250704;
+}
+.wg .sheet-subject {
+  color: light-dark(#282422, var(--cover));
+  background: color-mix(in srgb, var(--cover) 53%, var(--paper));
+  border-radius: 7px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.dark .wg .sheet-subject {
+  background: color-mix(in srgb, var(--cover) 16%, var(--paper));
+}
+.wg .sheet-status {
+  font-size: 14px;
+  gap: 6px;
+  color: var(--pending);
+}
+.wg .sheet-status.mastered {
+  color: var(--teal);
+}
+.wg .sheet-prompt {
+  display: flex;
+  align-items: start;
+  gap: 18px;
+  margin: 14px 0 19px;
+}
+.wg .sheet-text {
+  flex: 1;
+  min-width: 0;
+}
+.wg .sheet-prompt h2 {
+  font-size: clamp(22px, 3cqw, 28px);
+  margin-bottom: 8px;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+}
+.wg .sheet-text .task-question {
+  font-size: clamp(16px, 2cqw, 18px);
+}
+.wg .sheet-photo {
+  cursor: zoom-in;
+  padding: 6px;
+  min-height: 42px;
+  width: clamp(104px, 17cqw, 146px);
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--soft);
+  font-size: 12px;
+  gap: 5px;
+  border-radius: 13px;
+  transform: rotate(1deg);
+}
+.wg .sheet-photo:hover {
+  transform: rotate(0deg);
+  color: var(--brand);
+}
+.wg .sheet-photo img {
+  width: 100%;
+  height: clamp(64px, 9cqw, 78px);
+  object-fit: contain;
+}
+.wg .sheet-photo span {
+  gap: 5px;
+}
+.wg .sheet-blocks {
+  display: grid;
+  gap: var(--section-gap);
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.45fr);
+  outline: 0;
+}
+.wg .sheet-block {
+  min-width: 0;
+  padding: clamp(13px, 1.6cqw, 16px) clamp(15px, 2cqw, 22px);
+  border-radius: 14px;
+  background: var(--block);
+}
+.wg .sheet-block h3 {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--tone);
+  gap: 7px;
+}
+.wg .sheet-wrong {
+  --block: light-dark(#fff0ef, #402c32);
+  --tone: light-dark(#ac3832, #ffaca8);
+}
+.wg .sheet-reason {
+  --block: light-dark(#fff4e4, #3f3327);
+  --tone: var(--pending);
+}
+.wg .sheet-reason small {
+  color: var(--pending);
+}
+.wg .sheet-block > :is(.article, small) {
+  display: block;
+  margin-top: 7px;
+}
+.wg .sheet-block > .article {
+  line-height: 1.68;
+}
+.wg .sheet-wrong > .article,
+.wg .sheet-answer > .article {
+  font-size: 17px;
+  font-weight: 600;
+}
+.wg .sheet-tags {
+  --block: light-dark(#f6f0ff, #342d43);
+  --tone: light-dark(#7441b1, #cfaaff);
+  padding-block: 12px;
+  gap: 14px;
+}
+.wg .sheet-tags .row {
+  gap: 7px;
+}
+.wg .sheet-tags span {
+  font-size: 13px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+}
+.wg .sheet-method {
+  --block: light-dark(#e8f8f8, #203b3d);
+  --tone: var(--brand);
+}
+.wg .sheet-method button {
+  gap: 7px;
+}
+.wg .sheet-method .lucide-chevron-down {
+  transition: transform 190ms ease;
+}
+.wg .sheet-method [aria-expanded='true'] .lucide:last-child {
+  transform: rotate(180deg);
+}
+.wg .sheet-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms ease;
+}
+.wg .sheet-fold.expanded {
+  grid-template-rows: 1fr;
+}
+.wg .sheet-fold > div {
+  overflow: hidden;
+}
+.wg .sheet-fold .solution-steps {
+  margin-top: 12px;
+}
+.wg .sheet-fold .solution-steps li {
+  grid-template-columns: 23px minmax(0, 1fr);
+  gap: 10px;
+}
+.wg .sheet-fold .solution-steps li:not(:last-child) {
+  padding-bottom: 10px;
+}
+.wg .sheet-fold .solution-steps li:not(:last-child)::before {
+  display: none;
+}
+.wg .sheet-fold .solution-steps li > span {
+  width: 23px;
+  height: 23px;
+  margin-top: 2px;
+  background: var(--paper);
+}
+.wg .sheet-answer {
+  --block: light-dark(#edf8e9, #253b2c);
+  --tone: var(--teal);
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.wg .sheet-answer h3 {
+  flex-shrink: 0;
+}
+.wg .sheet-answer > .article,
+.wg .sheet-answer > small,
+.wg .sheet-tags > small {
+  margin: 0;
+}
+.wg .my-response {
+  --block: var(--bg);
+  --tone: var(--soft);
+}
+.wg .sheet-source {
+  display: block;
+  margin-top: 15px;
+  white-space: pre-line;
+}
+.wg .sheet-actions {
+  margin-block: 20px 4px;
+  gap: 12px;
+}
+.wg .sheet-actions button {
+  min-height: 40px;
+  padding: 7px 15px;
+  gap: 7px;
+}
+.wg .sheet-actions .delete-note {
+  padding: 8px;
+  min-width: 36px;
+  color: var(--soft);
+  border-radius: 10px;
+}
+.wg .sheet-actions .delete-note:hover {
+  color: var(--danger);
+  background: var(--hover);
+}
+.wg .sheet-actions .ask-tutor {
+  color: var(--soft);
+  font-size: 14px;
+  border-radius: 12px;
+}
+.wg .sheet-actions .ask-tutor:hover {
+  background: var(--shade);
+  color: var(--ink);
+}
+.wg .sheet-actions .push {
+  margin-left: auto;
+}
+.wg .sheet-actions .mastery-button.marked .lucide {
+  animation: mark-tick 300ms ease-out;
+}
+@keyframes mark-tick {
+  from {
+    transform: scale(0.45);
+  }
+  65% {
+    transform: scale(1.2);
+  }
+}
+.wg .answer-field {
+  padding-bottom: 14px;
+  gap: 10px;
+}
+.wg .answer-field textarea {
+  min-height: 170px;
+  line-height: 1.7;
+  resize: vertical;
+}
+@container sheet (max-width: 620px) {
+  .wg .sheet-blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wg .sheet-prompt {
+    flex-wrap: wrap;
+  }
+  .wg .sheet-prompt .sheet-text {
+    flex-basis: 100%;
+  }
+  .wg .question-sheet {
+    padding: 16px 14px;
+  }
+  .wg .sheet-answer {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .wg .sheet-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .wg .sheet-actions button {
+    margin: 0;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .wg .sheet-actions .push {
+    margin: 0;
+  }
+  .wg .sheet-actions:has(.delete-note) {
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .wg .sheet-actions .delete-note {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .wg .sheet-actions .mastery-button {
+    grid-column: 2/-1;
+  }
+}
+@media (max-height: 850px) {
+  .wg .question-sheet {
+    padding-block: 18px;
+  }
+  .wg .sheet-prompt {
+    margin-block: 10px 14px;
+  }
+  .wg .sheet-block {
+    padding-block: 11px;
+  }
+  .wg .sheet-fold .solution-steps li:not(:last-child) {
+    padding-bottom: 6px;
+  }
+  .wg .saved-sheet .detail-tools {
+    margin-bottom: 8px;
+  }
+  .wg .sheet-actions {
+    margin-top: 14px;
+  }
+}

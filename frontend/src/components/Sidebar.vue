@@ -93,7 +93,10 @@ const links = computed(
           v-for="(link, i) in links"
           :key="link.id"
           class="rail-row"
-          :class="{ target: highlight === i, current: section === link.id }"
+          :class="{
+            target: highlight === i,
+            current: section === link.id || (route.name === 'book' && link.id === 'book'),
+          }"
           @pointerenter="enter(i, $event)"
           @keydown.right.stop.prevent="expand(i, true)"
         >

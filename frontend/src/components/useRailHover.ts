@@ -96,7 +96,10 @@ export function useRailHover(mini: () => boolean) {
       row?.querySelector<HTMLElement>(mini() ? '.rail-link' : '.rail-more')?.focus({ preventScroll: true });
   }
   function escape(e: KeyboardEvent) {
-    if (e.key === 'Escape' && highlight.value >= 0) back();
+    if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && highlight.value >= 0) {
+      e.preventDefault();
+      back();
+    }
   }
   function outside(e: Event) {
     if (e.target instanceof Node && !group.value?.contains(e.target)) close();

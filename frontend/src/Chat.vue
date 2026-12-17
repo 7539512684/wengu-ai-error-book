@@ -88,7 +88,7 @@ function escape(event: KeyboardEvent) {
     event.isComposing ||
     compact.value ||
     confirmation.value ||
-    document.querySelector('dialog[open], .rail-flyout')
+    document.querySelector('dialog[open], .rail-flyout:not(.rail-pop-leave-active)')
   )
     return;
   event.preventDefault();

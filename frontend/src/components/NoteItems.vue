@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent } from 'vue';
 import { useRoute } from 'vue-router';
 import { ChevronRight, Clock3, CircleCheck } from 'lucide-vue-next';
 import type { Entry } from '../model';
+import { noteTitle } from '../notebookScope';
 import { useCovers } from '../stores/covers';
 import { causeName, lang, subjectName, t } from '../state';
 
@@ -41,8 +42,24 @@ function dateLabel(item: Entry) {
         ><i></i><span>{{ subjectName(item.subject) }}</span></span
       >
 
-      <div class="note-copy" :title="item.questionText">
-        <template v-if="recent && item.knowledgePoints.length">
+      <div
+        class="note-copy"
+        :title="
+          recent
+            ? item.questionText
+            : [item.questionText, item.knowledgePoints.join('、'), causeName(item.errorType), item.date]
+                .filter(Boolean)
+                .join('\n')
+        "
+      >
+        <template v-if="!recent">
+          <div v-if="noteTitle(item)" class="note-name">{{ noteTitle(item) }}</div>
+          <div class="note-excerpt">
+            <Content v-if="item.questionText.includes('$')" :value="item.questionText" />
+            <template v-else>{{ item.questionText }}</template>
+          </div>
+        </template>
+        <template v-else-if="item.knowledgePoints.length">
           <div class="note-name">{{ item.knowledgePoints.slice(0, 2).join(' · ') }}</div>
           <div class="recent-subtitle">
             <template v-if="item.id === previewId && item.errorType !== '待确认'">{{
@@ -54,7 +71,7 @@ function dateLabel(item: Entry) {
         </template>
         <template v-else>
           <div class="note-name">
-            <Content v-if="recent && item.questionText.includes('$')" :value="item.questionText" />
+            <Content v-if="item.questionText.includes('$')" :value="item.questionText" />
             <template v-else>{{ item.questionText }}</template>
           </div>
           <small>{{
@@ -64,12 +81,7 @@ function dateLabel(item: Entry) {
       </div>
       <span v-if="!recent" class="note-cause">{{ causeName(item.errorType) }}</span>
       <span :class="[recent ? 'recent-state' : 'tag', item.masteryLevel === 2 ? 'ok' : 'review']">
-        <template v-if="recent">
-          <CircleCheck v-if="item.masteryLevel === 2" aria-hidden="true" /><Clock3
-            v-else
-            aria-hidden="true"
-          />
-        </template>
+        <CircleCheck v-if="item.masteryLevel === 2" aria-hidden="true" /><Clock3 v-else aria-hidden="true" />
         {{ item.masteryLevel === 2 ? t.mastered : item.masteryLevel === 1 ? t.practice.grades[1] : t.review }}
       </span>
       <time :datetime="item.date" :title="item.date + ' ' + item.time">{{ dateLabel(item) }}</time>
