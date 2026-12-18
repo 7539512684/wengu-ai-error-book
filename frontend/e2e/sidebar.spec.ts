@@ -56,6 +56,11 @@ async function install(page: Page, theme = 'light', lang = 'zh', total = 23) {
         json: {
           total: url.searchParams.get('status') === 'review' ? total - overview.mastered : total,
           items: total ? notes : [],
+          folders: Array.from({ length: 6 }, (_, i) => ({
+            name: i === 5 ? '' : '知识点' + i,
+            count: i === 5 ? 0 : 1,
+            mastered: 0,
+          })),
           drafts: [],
           today: day,
           overview,
@@ -82,33 +87,108 @@ async function install(page: Page, theme = 'light', lang = 'zh', total = 23) {
 const row = (page: Page, i: number) => page.locator('.rail-row .rail-link').nth(i);
 const panel = (page: Page) => page.locator('#rail-shortcuts');
 
-test('六科书架与侧栏同色，小温展开后书本和换色面板仍在主区内', async ({ page }) => {
+test('开合书时列表宽度变化，封面和三张内页仍会翻转', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1320, height: 950 });
   await install(page);
   await page.goto('/#/notebooks');
-  const books = page.locator('.volumes .volume');
-  await expect(books).toHaveCount(6);
+  // A shorter subject list can remove the window scrollbar during the route change.
+  // Reproduce that width change even on browsers that overlay their scrollbars.
+  await page.addStyleTag({ content: '.book-content:has(.wb-inside) { margin-right: 16px; }' });
+  const stage = page.locator('.wb-stage');
+  const front = page.locator('.wb-slot[aria-pressed=true]');
+  const turning = async (opening: boolean) => {
+    await page.waitForFunction((inside) => {
+      if (!!document.querySelector('.wb-inside') !== inside) return false;
+      const leaves = [...document.querySelectorAll<HTMLElement>('.wb-turnpage')];
+      const board = document.querySelector<HTMLElement>('.wb-board');
+      if (!board || leaves.length !== 3 || board.getBoundingClientRect().height < 100) return false;
+      const angle = (el: HTMLElement) => new DOMMatrix(getComputedStyle(el).transform).m11;
+      return angle(board) < 0 && leaves.some((leaf) => Math.abs(angle(leaf)) < 0.95);
+    }, opening, { timeout: 2500 });
+  };
+  await front.click();
+  await turning(true);
+  await expect(stage).toHaveCount(0);
+  await expect(page.locator('.wb-mini')).toBeVisible();
+  await page.locator('.wb-return').click();
+  await turning(false);
+  await expect(stage).toHaveCount(0);
+  await expect(front).toBeVisible();
+});
+
+test('暂停首页插画后仍可主动翻书，按 Esc 跳过，系统减少动态效果仍生效', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await install(page);
+  await page.locator('.pause-scene').click();
+  await page.goto('/#/notebooks');
+  await page.locator('.wb-name').click();
+  await expect(page.locator('.wb-stage')).toBeVisible({ timeout: 1500 });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.wb-stage')).toHaveCount(0);
+  await expect(page.locator('.wb-title')).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.wb-return').click();
+  await expect(page.locator('.wb-slot[aria-pressed=true]')).toBeVisible();
+  await expect(page.locator('.wb-stage')).toHaveCount(0);
+});
+
+test('拖动和键盘选书只做预览，打开后按学科筛选，合书回到原位置', async ({ page }) => {
+  const calls = await install(page);
+  await page.goto('/#/notebooks');
+  const front = page.locator('.wb-slot[aria-pressed=true]');
+  await expect(front).toHaveAccessibleName('打开数学错题本');
+  const before = calls.length;
+  const r = (await front.boundingBox())!;
+  const x = r.x + r.width / 2,
+    y = r.y + r.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 100, y, { steps: 8 });
+  await page.mouse.up();
+  await expect(front).toHaveAccessibleName('打开英语错题本');
+  await page.keyboard.press('ArrowRight');
+  await expect(front).toHaveAccessibleName('打开物理错题本');
+  await expect(page.locator('.wb-rolling')).toHaveCount(0);
+  expect(calls).toHaveLength(before);
+  await front.click();
+  await expect(page.locator('.wb-board')).toBeVisible();
+  await expect(page.locator('.wb-stage')).toHaveCount(0);
+  await expect(page.locator('.wb-title')).toContainText('物理错题本');
+  await page.locator('.wb-return').click();
+  await expect(page.locator('.wb-stage')).toHaveCount(0);
+  await expect(front).toHaveAccessibleName('打开物理错题本');
+  await expect(page).toHaveURL(/#\/notebooks$/);
+});
+
+test('六科学科书架和侧栏，新书打开后小温与文件夹换色面板互不遮挡', async ({ page }) => {
+  await install(page);
+  await page.goto('/#/notebooks');
+  const books = page.locator('.wb-rack .wb-slot');
+  await expect.poll(()=>books.count()).toBeGreaterThan(6);
+  await expect(page.locator('.wb-slot[aria-pressed=true]')).toHaveCount(1);
   await expect(page.locator('.workspace-body')).toHaveCSS('background-color', 'rgb(247, 246, 239)');
   await expect(page.locator('.rail')).toHaveCSS('background-color', 'rgb(41, 41, 41)');
   const colors = await books
-    .locator('.jacket path:first-child')
-    .evaluateAll((paths) => paths.map((path) => getComputedStyle(path).fill));
+    .locator('.wb-spine')
+    .evaluateAll((spines) => spines.map((spine) => getComputedStyle(spine).backgroundColor));
   expect(new Set(colors).size).toBe(6);
-  expect(
-    await page
-      .locator('.subject-nav i')
-      .evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).backgroundColor)),
-  ).toEqual(colors);
+  await expect(page.locator('.subject-nav i')).toHaveCount(6);
+  await page.locator('.wb-slot[aria-pressed=true]').click();
+  await expect(page.locator('.wb-stage')).toHaveCount(0);
+  const folders = page.locator('.volumes .volume');
+  await expect(folders).toHaveCount(6);
   await page.route('**/api/notes/0', (route) => route.fulfill({ json: { ...notes[0], version: 1 } }));
   await page.route('**/api/notes/0/messages', (route) => route.fulfill({ json: [] }));
   await page.setViewportSize({ width: 1024, height: 720 });
   await page.locator('.tutor-button').click();
   await expect(page.locator('aside#chat')).toBeVisible();
-  await books.last().hover();
-  await books.last().locator('.paint-cover').click();
+  await folders.last().hover();
+  await folders.last().locator('.paint-cover').click();
   const picker = await page.locator('.cover-picker').boundingBox();
   const chat = await page.locator('aside#chat').boundingBox();
   expect(picker!.x + picker!.width).toBeLessThan(chat!.x);
-  const rowTops = await books.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+  const rowTops = await folders.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
   expect(new Set(rowTops).size).toBe(1);
   await page.keyboard.press('Escape');
   await expect(page.locator('.cover-picker')).toHaveCount(0);

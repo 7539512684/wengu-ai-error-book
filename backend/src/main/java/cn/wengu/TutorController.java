@@ -104,6 +104,11 @@ class TutorController {
             input.path("answerText").asText().isBlank() ||
             !NoteForm.SUBJECTS.contains(input.path("subject").asText())
         ) throw new ApiError(502, "aiError");
+        // An explicit destination chosen before capture takes priority over the model suggestion.
+        if (body.hasNonNull("subject") && !field(body,"subject",40).isBlank()) {
+            input.put("subject",field(body,"subject",40));
+            if(body.has("folder"))input.set("folder",body.get("folder"));
+        }
         input.put("originalImageUrl", image);
         return store.create(student, input, true, !ark.enabled());
     }

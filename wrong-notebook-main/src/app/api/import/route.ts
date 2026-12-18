@@ -69,6 +69,7 @@ export const POST = withUser(async (req: Request, { user, session }: Authenticat
         if (!parsed.success) {
             return badRequest("Invalid import data format");
         }
+        // 仅恢复已保存题目的对话，重置凭证和未确认的草稿不随备份迁移。
         const body = parsed.data;
 
         // 非管理员模式：导出数据属于当前用户，或显式要求合并其他账号的备份

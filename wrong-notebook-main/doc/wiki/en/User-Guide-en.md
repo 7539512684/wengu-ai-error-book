@@ -1,5 +1,16 @@
 # User Guide
 
+## Wengu student workspace
+
+1. Sign in with your email and password. Use the registration link when enabled. Reset links expire after 15 minutes or their first use.
+2. Choose a photo, paste a screenshot, crop it or use the camera on mobile. Verify the question and your answer, especially symbols and exponents. You can also type a question.
+3. Request a solution and ask Wen to check the answer or use another method. Select the proposed fields to apply. With no model configured, the local mode handles printed text and a subset of equations with integer roots.
+4. Open the prefilled note, edit individual fields, clear the form or restore the solution. For a blank note, choose direct entry on the home page. Select a subject and enter a question before saving.
+5. Filter by subject, dates, cause or keyword in the notebook. Open a note to edit, delete, ask follow-up questions or update mastery. Select a date, subject, cause or topic on Insights to see the matching notes.
+6. Manage your profile, password, theme, language and AI data consent under Profile. The original tools are linked at the bottom.
+
+The following sections describe the original workspace.
+
 ## Create a notebook
 
 When creating a notebook, choose its school stage (primary, junior high, senior high or university) and subject. They decide which knowledge-point library the AI uses and cannot be changed later, so keep separate notebooks per stage and subject.

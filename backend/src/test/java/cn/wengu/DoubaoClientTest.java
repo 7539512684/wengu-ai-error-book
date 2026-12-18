@@ -21,7 +21,7 @@ class DoubaoClientTest {
     @Test
     void visionTextAndFollowUp() throws Exception {
         String image = "data:image/png;base64,aGVsbG8=";
-        for (String action : List.of("read", "solve", "chat")) {
+        for (String action : List.of("read", "solve", "chat", "organize")) {
             var input = json.createObjectNode().put("questionText", "3+2");
             if (action.equals("chat")) input.put("message", "验算一下");
             var expect = server

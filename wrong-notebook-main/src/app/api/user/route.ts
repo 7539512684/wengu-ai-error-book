@@ -163,6 +163,9 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
         }
 
         const updatedUser = await runSerializedTransaction(async (tx) => {
+            if (emailChanged || updateData.password) {
+                await tx.passwordResetToken.deleteMany({ where: { userId: user.id } });
+            }
             const updated = await tx.user.update({
                 where: { id: user.id },
                 data: updateData,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ask } from './confirm';
-import { computed, ref, reactive, nextTick } from 'vue';
+import { computed, ref, reactive, nextTick, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import {
   Check,
@@ -15,14 +15,51 @@ import {
   BookCheck,
   Bookmark,
 } from 'lucide-vue-next';
-import { t, api, current, dialog, causeName, subjectName, failure, notify } from './state';
-import { blank, subjects, causes, type Note, type Fields } from './model';
+import { t, api, current, dialog, causeName, subjectName, failure, notify, lang } from './state';
+import { blank, subjects, causes, type Note, type Fields, type Summary } from './model';
+import { useLayoutStore } from './stores/layout';
 import { photo } from './image';
 import Modal from './Modal.vue';
 import { useUnsaved } from './useUnsaved';
 import FormulaPreview from './components/FormulaPreview.vue';
 const { initial } = defineProps<{ initial: Fields & Partial<Note> }>();
 const note = reactive({ ...initial });
+const layout = useLayoutStore();
+const options = computed(() => [
+  ...new Set(
+    [...subjects, ...(layout.overview?.subjects.map((b) => b.name) ?? []), initial.subject].filter(Boolean),
+  ),
+]);
+const savedFolders = ref<string[]>([]);
+const addingFolder = ref(false),
+  newFolder = ref('');
+const folderChoices = computed(() => [
+  ...new Set([...savedFolders.value, ...(note.folder ? [note.folder] : [])]),
+]);
+watch(
+  () => note.subject,
+  async (subject, _, cleanup) => {
+    savedFolders.value = [];
+    addingFolder.value = false;
+    newFolder.value = '';
+    if (!subject) return;
+    const controller = new AbortController();
+    cleanup(() => controller.abort());
+    try {
+      const data = await api<Summary>(
+        '/notes?sections=1&limit=1&subject=' + encodeURIComponent(subject),
+        'GET',
+        undefined,
+        controller.signal,
+      );
+      if (!controller.signal.aborted)
+        savedFolders.value = (data.folders || []).map((f) => f.name).filter(Boolean);
+    } catch {
+      /* A saved folder remains selectable if loading the other choices fails. */
+    }
+  },
+  { immediate: true },
+);
 const router = useRouter(),
   route = useRoute();
 const tags = ref(note.knowledgePoints.join('、'));
@@ -40,7 +77,9 @@ const original = old && current.value && current.value.id === initial.id ? curre
 const fields = (Object.keys(blank) as (keyof Fields)[]).filter((key) => key !== 'knowledgePoints');
 const dirty = computed(
   () =>
-    tags.value !== original.knowledgePoints.join('、') || fields.some((key) => note[key] !== original[key]),
+    (addingFolder.value && !!newFolder.value.trim()) ||
+    tags.value !== original.knowledgePoints.join('、') ||
+    fields.some((key) => note[key] !== original[key]),
 );
 const busy = ref(false),
   error = ref(''),
@@ -62,6 +101,8 @@ async function reset(restore: boolean) {
     ))
   )
     return;
+  addingFolder.value = false;
+  newFolder.value = '';
   Object.assign(note, restore ? original : blank);
   tags.value = note.knowledgePoints.join('、');
   error.value = '';
@@ -90,15 +131,26 @@ async function save() {
   error.value = '';
   try {
     if (points.value.length > 50 || points.value.some((v) => v.length > 200)) throw Error('tooLong');
+    if (
+      addingFolder.value &&
+      (!newFolder.value.trim() ||
+        newFolder.value.trim() === '未分类' ||
+        folderChoices.value.includes(newFolder.value.trim()))
+    ) {
+      error.value = lang.value === 'zh' ? '请填写新的分类名称。' : 'Enter a new folder name.';
+      return;
+    }
     const result = await api<Note>(
       '/notes' + (initial.id ? '/' + initial.id : ''),
       initial.id ? 'PUT' : 'POST',
       {
         ...note,
+        folder: addingFolder.value ? newFolder.value.trim() : note.folder,
         knowledgePoints: points.value,
       },
     );
     dialog.value = null;
+    layout.revision++;
     if (route.params.id === result.id) current.value = result;
     else {
       const from = route.fullPath;
@@ -140,18 +192,58 @@ async function save() {
           <div class="edit-pair">
             <label class="field"
               >{{ t.subject }} *
-              <select required v-model="note.subject" name="subject">
+              <select required v-model="note.subject" name="subject" @change="note.folder = null">
                 <option value="">{{ t.choose }}</option>
-                <option v-for="s in subjects" :key="s" :value="s">{{ subjectName(s) }}</option>
+                <option v-for="s in options" :key="s" :value="s">
+                  {{ subjectName(s) }}
+                </option>
               </select>
             </label>
             <label class="field"
               >{{ t.category }}
               <select v-model="note.errorType" name="cause">
-                <option v-for="c in causes" :key="c" :value="c">{{ causeName(c) }}</option>
+                <option v-for="c in causes" :key="c" :value="c">
+                  {{ causeName(c) }}
+                </option>
               </select>
             </label>
           </div>
+          <label class="field"
+            >{{ t.folders }}
+            <input
+              v-if="addingFolder"
+              v-model="newFolder"
+              name="newFolder"
+              maxlength="40"
+              required
+              :placeholder="lang === 'zh' ? '保存错题时创建分类' : 'Create folder on save'"
+            />
+            <select v-else name="folder" v-model="note.folder" :disabled="!note.subject">
+              <option :value="null">
+                {{ lang === 'zh' ? '跟随第一个知识点' : 'Use the first knowledge point' }}
+              </option>
+              <option v-for="f in folderChoices" :key="f" :value="f">
+                {{ f }}
+              </option>
+              <option value="">{{ t.unfiled }}</option>
+            </select>
+          </label>
+          <button
+            v-if="note.subject"
+            type="button"
+            class="link studio-new-folder"
+            @click="addingFolder = !addingFolder"
+          >
+            {{
+              addingFolder
+                ? lang === 'zh'
+                  ? '选择已有分类'
+                  : 'Choose existing folder'
+                : lang === 'zh'
+                  ? '＋ 新建分类'
+                  : '+ New folder'
+            }}
+          </button>
           <label class="field"
             >{{ t.source
             }}<input name="source" v-model="note.source" maxlength="512" :placeholder="t.sourceHint"
@@ -266,7 +358,9 @@ async function save() {
     </form>
     <template #foot>
       <small v-if="dirty" class="unsaved-hint">{{ t.dirtyLabel }}</small>
-      <button class="secondary" :disabled="busy" @click="dismiss">{{ t.cancel }}</button>
+      <button class="secondary" :disabled="busy" @click="dismiss">
+        {{ t.cancel }}
+      </button>
       <button
         class="primary"
         form="note-editor"

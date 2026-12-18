@@ -44,6 +44,10 @@ test.beforeEach(async ({ page }) => {
       return route.fulfill({
         json: {
           items: [note],
+          folders: [
+            { name: '因式分解', count: 1, mastered: 0 },
+            { name: '', count: 0, mastered: 0 },
+          ],
           drafts: [],
           total: 1,
           today: note.date,
@@ -158,19 +162,25 @@ test('五门学科在侧栏宽度变化时都保留在筛选栏内', async ({ pa
   );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/notebooks');
-  await expect(page.locator('.shelf-book:visible')).toHaveCount(5);
+  await expect(page.locator('.wb-index [aria-label]')).toHaveCount(6);
+  await expect(page.locator('.wb-slot[aria-pressed=true]')).toHaveCount(1);
+  await expect.poll(()=>page.locator('.wb-slot').count()).toBeGreaterThan(5);
   for (const width of [975, 1060, 1061, 1140, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await fitsScreen(page);
   }
 });
 
-test('书本悬停只展开纸页，独立换色并保留科目和状态筛选', async ({ page }) => {
+test('开书后保留状态筛选，知识点文件夹展开和独立换色，不改变侧栏色标', async ({ page }) => {
   const calls: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/api/notes?')) calls.push(request.url());
   });
   await page.goto('/#/notebooks?status=review');
+  await page.locator('.wb-slot[aria-pressed=true]').click();
+  await expect(page.locator('.wb-stage')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.wb-title')).toContainText('数学错题本');
   const volume = page.locator('.volume').first();
   const book = volume.locator('.shelf-book');
   const cover = volume.locator('.jacket');
@@ -186,7 +196,8 @@ test('书本悬停只展开纸页，独立换色并保留科目和状态筛选',
   expect(await page.locator('.notebook-panel').boundingBox()).toEqual(list);
   await volume.locator('.paint-cover').click();
   await page.getByRole('button', { name: '雾蓝' }).click();
-  await expect(badge).toHaveCSS('background-color', 'rgb(203, 216, 255)');
+  await expect(badge).toHaveCSS('background-color', 'rgb(255, 202, 152)');
+  await expect(cover.locator('path').first()).toHaveCSS('fill', 'rgb(203, 216, 255)');
   await expect(book).toHaveAttribute('aria-pressed', 'false');
   expect(calls).toHaveLength(ready);
   await book.click();
@@ -197,10 +208,10 @@ test('书本悬停只展开纸页，独立换色并保留科目和状态筛选',
   await expect(volume.locator('.cover-tick')).toBeVisible();
   await expect(cover).toHaveCSS('transform', /^matrix3d/);
   await page.reload();
-  await expect(badge).toHaveCSS('background-color', 'rgb(203, 216, 255)');
+  await expect(cover.locator('path').first()).toHaveCSS('fill', 'rgb(203, 216, 255)');
   await expect(book).toHaveAttribute('aria-pressed', 'true');
   await book.click();
-  await expect(page).toHaveURL(/#\/notebooks\?status=review$/);
+  await expect(page).toHaveURL(/#\/notebooks\?subject=.+&status=review$/);
   await page.mouse.move(0, 0);
   await expect(sheet).toHaveCSS('transform', 'none');
   await expect(cover).toHaveCSS('transform', 'none');
@@ -213,6 +224,9 @@ test('书本悬停只展开纸页，独立换色并保留科目和状态筛选',
   await page.keyboard.press('Escape');
   await expect(page.locator('.cover-picker')).toHaveCount(0);
   await expect(volume.locator('.paint-cover')).toBeFocused();
+  await page.locator('.wb-return').click();
+  await expect(page).toHaveURL(/#\/notebooks\?status=review$/);
+  await expect(page.locator('.wb-stage')).toHaveCount(0);
 });
 
 test('手机分页、组合筛选与范围校验', async ({ page }) => {
@@ -290,7 +304,8 @@ test('侧栏折叠后刷新、错题详情高亮及返回时保留筛选', async
   await expect(nav.locator('.rail-link span').first()).toBeHidden();
   await expand.click();
   await nav.getByRole('link', { name: '错题本' }).click();
-  await page.getByRole('button', { name: '数学', exact: true }).click();
+  await page.getByRole('button', { name: '打开数学错题本', exact: true }).click();
+  await expect(page.locator('.wb-stage')).toHaveCount(0);
   const search = page.getByRole('searchbox');
   await search.fill('方程');
   await search.press('Enter');
@@ -302,10 +317,8 @@ test('侧栏折叠后刷新、错题详情高亮及返回时保留筛选', async
   await page.getByRole('button', { name: '返回', exact: true }).click();
   await expect(page).toHaveURL(filtered);
   await expect(search).toHaveValue('方程');
-  await expect(page.getByRole('button', { name: '数学', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(page.locator('.wb-title h2')).toHaveText('数学错题本');
+  await expect(page.locator('.subject-nav a').first()).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: '收起侧栏' })).toHaveAttribute('aria-expanded', 'true');
 });
 
@@ -334,7 +347,8 @@ test('首页复习入口、书架、排序和视图选择会保留到详情返�
   await page.getByRole('link', { name: '待复习 1 道' }).click();
   await expect(page).toHaveURL(/status=review/);
   await expect(page.locator('.status-options button[aria-pressed=true]')).toHaveText('待复习');
-  await page.getByRole('button', { name: '数学', exact: true }).click();
+  await page.getByRole('button', { name: '打开数学错题本', exact: true }).click();
+  await expect(page.locator('.wb-stage')).toHaveCount(0);
   await page.getByRole('button', { name: '最新录入' }).click();
   await expect(page).toHaveURL(/order=oldest/);
   await page.getByRole('button', { name: '卡片视图' }).click();
@@ -479,8 +493,11 @@ test('统计概览、推荐范围与日期筛选保持一致，空数据也能�
   await page.getByRole('button', { name: '录入错题', exact: true }).click();
   await expect(page.locator('#note-editor')).toBeVisible();
 });
-test('学科数量、前进后退、键盘搜索和新建入口保留当前上下文', async ({ page }) => {
+test('我的错题本、浏览器历史、键盘搜索和新建入口保留当前上下文', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.subject-nav h3')).toHaveText('我的错题本');
+  const historyButtons = page.locator('.shell-header').getByRole('button', { name: /^(后退|前进)$/ });
+  await expect(historyButtons).toHaveCount(0);
   const math = page.locator('.subject-nav a').first();
   await expect(math.locator('small')).toHaveText('1');
   await math.click();
@@ -491,9 +508,10 @@ test('学科数量、前进后退、键盘搜索和新建入口保留当前上�
   await expect(page.locator('[name=subject]')).toHaveValue('数学');
   await page.keyboard.press('Escape');
   await expect(page.locator('.editor-modal')).toHaveCount(0);
-  await page.getByRole('button', { name: '后退', exact: true }).click();
+  await expect(historyButtons).toHaveCount(0);
+  await page.goBack();
   await expect(page).toHaveURL(/#\/$/);
-  await page.getByRole('button', { name: '前进', exact: true }).click();
+  await page.goForward();
   await expect(page).toHaveURL(/subject=/);
   await page.keyboard.press('Control+k');
   const field = page.locator('.omni input');

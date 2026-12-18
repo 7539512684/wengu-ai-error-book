@@ -2,7 +2,15 @@
   <img src="public/icons/icon.png" width="128" height="128" alt="PonyNote app icon">
 </p>
 
-# PonyNote (小马错题本)
+# Wengu AI Notebook
+
+The Wengu student workspace builds on PonyNote. Start with a photo, type a question, or write a note directly. Solutions and follow-up conversations stay in drafts until you confirm a note. Only saved notes appear in the notebook and charts.
+
+- [Local setup and Doubao](doc/WENGU.en.md) · [Student guide](doc/wiki/en/User-Guide-en.md)
+- After setup, run `npm run dev:local` and open [Wengu](http://localhost:3116) in Edge.
+- The release links and packages below refer to the upstream project. Run this repository from source to use the group’s changes.
+
+## PonyNote (小马错题本)
 
 [简体中文](README.md) | **English**
 

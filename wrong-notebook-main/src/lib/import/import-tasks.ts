@@ -299,6 +299,10 @@ async function saveTask(task: ImportTask, user: User, input: unknown): Promise<S
                     },
                 });
                 if (linked.count === 0) throw new Error('IMPORT_TASK_STATE_CHANGED');
+                await tx.tutorThread.updateMany({
+                    where: { taskId: task.id, userId: user.id },
+                    data: { taskId: null, errorItemId: saved.id },
+                });
             },
         })
         : {

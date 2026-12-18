@@ -39,7 +39,7 @@ export const useCovers = defineStore('covers', () => {
       if (!id) return;
       try {
         const stored = JSON.parse(localStorage.getItem(key()) || '{}');
-        for (const subject of Object.keys(defaults)) {
+        for (const subject of Object.keys(stored || {})) {
           const index = stored?.[subject];
           if (Number.isInteger(index) && swatches[index]) choices.value[subject] = index;
         }
@@ -50,8 +50,9 @@ export const useCovers = defineStore('covers', () => {
     { immediate: true },
   );
 
-  const swatch = (subject: string) => swatches[choices.value[subject] ?? defaults[subject]] ?? swatches[10];
-  const tone = (subject: string) => swatch(subject)[0];
+  const swatch = (subject: string, fallback = 10) =>
+    swatches[choices.value[subject] ?? defaults[subject]] ?? swatches[fallback];
+  const tone = (subject: string, fallback = 10) => swatch(subject, fallback)[0];
   // Small markers need more contrast against paper than a full-size cover.
   const accent = (subject: string) => swatch(subject)[3];
   function setTone(subject: string, index: number) {

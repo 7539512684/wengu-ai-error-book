@@ -38,6 +38,8 @@ import { MAX_GEOGEBRA_COMMANDS_LENGTH, MAX_ORIGINAL_IMAGE_URL_LENGTH, isValidOri
 const logger = createLogger('question-save');
 
 export const importSchema = z.object({
+    errorType: z.string().trim().max(100).nullish(),
+    userNotes: z.string().max(10000).nullish(),
     questionText: z.string().max(20000).nullish(),
     answerText: z.string().max(20000).nullish(),
     analysis: z.string().max(50000).nullish(),
@@ -280,6 +282,8 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
                     source: source?.trim() || null,
                     subQuestions,
                     masteryLevel: 0,
+                    errorType: body.errorType || null,
+                    userNotes: body.userNotes || null,
                     ...options.extraErrorItemData,
                     normalizedHash: fingerprint?.normalizedHash ?? null,
                     normalizedLength: fingerprint?.normalizedLength ?? null,

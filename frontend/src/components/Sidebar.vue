@@ -166,7 +166,7 @@ const links = computed(
         </Transition>
       </div>
       <div class="subject-nav">
-        <h3>{{ lang === 'zh' ? '我的学科' : t.shell.subjects }}</h3>
+        <h3>{{ t.shell.subjects }}</h3>
         <RouterLink
           v-for="s in all?.subjects"
           :key="s.name"

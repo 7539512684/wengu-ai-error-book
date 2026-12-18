@@ -40,9 +40,16 @@ const nextConfig: NextConfig = {
       '@wrong-notebook/app-shell-extension': appShellExtensionPath(),
     },
   },
-  serverExternalPackages: ['@prisma/client', 'bcryptjs', 'sharp'],
+  serverExternalPackages: ['@prisma/client', 'bcryptjs', 'sharp', 'tesseract.js', 'nodemailer'],
+  outputFileTracingIncludes: {
+    '/api/learn/tutor': [
+      './node_modules/tesseract.js/src/**/*',
+      './node_modules/tesseract.js-core/**/*',
+    ],
+  },
   // 禁止 next dev 自动向 AGENTS.md / CLAUDE.md 写入 agent-rules 段落
   agentRules: false,
+  devIndicators: false,
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

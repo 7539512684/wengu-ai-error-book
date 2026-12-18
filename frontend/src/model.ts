@@ -37,15 +37,26 @@ export const blank = {
   mistakeAnalysis: '',
   errorType: '待确认',
   subject: '',
+  folder: null as string | null,
   userNotes: '',
   knowledgePoints: [] as string[],
   originalImageUrl: '',
   source: '',
 };
-export type Focus = { key: 'subject' | 'cause' | 'tag'; value: string; count: number };
+export type Focus = {
+  key: 'subject' | 'cause' | 'tag';
+  value: string;
+  count: number;
+};
 export type Round = {
   id: string;
-  items: { noteId: string; subject: string; title: string; rating?: number | null; attempt?: string }[];
+  items: {
+    noteId: string;
+    subject: string;
+    title: string;
+    rating?: number | null;
+    attempt?: string;
+  }[];
   current?: Note;
 };
 export type Stats = {
@@ -73,7 +84,12 @@ export type Note = Fields & {
   lastReviewedAt?: number;
   createdAt: number;
 };
-export type Message = { role: string; content: string; suggestion?: Suggestion; baseVersion?: number };
+export type Message = {
+  role: string;
+  content: string;
+  suggestion?: Suggestion;
+  baseVersion?: number;
+};
 export type Student = {
   id: string;
   email: string;
@@ -84,10 +100,28 @@ export type Student = {
   aiConsent: boolean;
   configured: boolean;
 };
+export type LibraryNode = {
+  id?: string;
+  revision?: number;
+  tone?: number;
+  name: string;
+  count: number;
+  mastered: number;
+};
+export type Folder = LibraryNode;
+export type SubjectBook = LibraryNode & {
+  addedToday: number;
+  cloth?: number | null;
+  design?: 'auto' | 'geo' | 'photo';
+  pattern?: number;
+  archived?: boolean;
+};
 export type Entry = Pick<
   Note,
   'id' | 'questionText' | 'subject' | 'knowledgePoints' | 'masteryLevel' | 'errorType'
 > & {
+  folder?: string;
+  version?: number;
   date: string;
   time: string;
 };
@@ -95,7 +129,8 @@ export type Overview = {
   total: number;
   mastered: number;
   addedToday: number;
-  subjects: { name: string; count: number; mastered: number; addedToday: number }[];
+  subjects: SubjectBook[];
+  archived?: SubjectBook[];
 };
 export type ReviewPreview = Pick<Note, 'subject' | 'questionText' | 'knowledgePoints'> & {
   noteId: string;
@@ -104,6 +139,8 @@ export type ReviewPreview = Pick<Note, 'subject' | 'questionText' | 'knowledgePo
   total: number;
 };
 export type Summary = {
+  folders?: Folder[];
+  automaticCount?: number;
   reviewPreview?: ReviewPreview;
   reviewTotal?: number;
   overview: Overview;

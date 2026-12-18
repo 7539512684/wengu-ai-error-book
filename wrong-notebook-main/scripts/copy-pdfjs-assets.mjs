@@ -31,4 +31,12 @@ function copyAsset(name) {
 for (const name of ASSETS) {
     copyAsset(name);
 }
+// 同步本地识题所需的中英文语言包，让开发环境和独立部署使用同一路径。
+const ocrDir = path.join(ROOT, "public", "ocr");
+fs.mkdirSync(ocrDir, { recursive: true });
+for (const code of ["chi_sim", "eng"]) {
+    const name = code + ".traineddata.gz";
+    const src = path.join(ROOT, "node_modules", "@tesseract.js-data", code, "4.0.0_best_int", name);
+    fs.copyFileSync(src, path.join(ocrDir, name));
+}
 console.log("[copy-pdfjs-assets] 完成");

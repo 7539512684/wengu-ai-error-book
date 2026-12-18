@@ -142,7 +142,13 @@ function rotate() {
 function end(apply = false) {
   if (apply && cropper) {
     try {
-      image.value = toPhoto(cropper.getCroppedCanvas({ maxWidth: 2100, maxHeight: 2100, fillColor: '#fff' }));
+      image.value = toPhoto(
+        cropper.getCroppedCanvas({
+          maxWidth: 2100,
+          maxHeight: 2100,
+          fillColor: '#fff',
+        }),
+      );
     } catch (e) {
       error.value = failure(e);
       return;
@@ -165,7 +171,12 @@ async function sample() {
   error.value = '';
 }
 function fields() {
-  return { questionText: q.value.trim(), wrongAnswerText: wrong.value.trim(), originalImageUrl: image.value };
+  return {
+    ...(input.initial.subject ? { subject: input.initial.subject, folder: input.initial.folder } : {}),
+    questionText: q.value.trim(),
+    wrongAnswerText: wrong.value.trim(),
+    originalImageUrl: image.value,
+  };
 }
 async function submit(read = false) {
   if (busy.value || (read ? !image.value : !q.value.trim())) return;
@@ -217,7 +228,9 @@ async function submit(read = false) {
     <input ref="picker" hidden type="file" accept="image/*" @change="pick" />
     <input ref="camera" hidden type="file" accept="image/*" capture="environment" @change="pick" />
     <template v-if="crop">
-      <div class="crop-area"><img ref="original" :src="image" :alt="t.original" /></div>
+      <div class="crop-area">
+        <img ref="original" :src="image" :alt="t.original" />
+      </div>
       <div class="line wrap">
         <button class="link" :disabled="!cropReady" @click="rotate"><RotateCw />{{ t.rotate }}</button>
         <button class="link" :disabled="!cropReady" @click="cropper?.reset()">

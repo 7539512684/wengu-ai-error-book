@@ -158,6 +158,9 @@ beforeEach(async () => {
             tags: { connect: [{ id: 'tag-1' }, { id: 'sys-default' }] },
         },
     });
+    await database.tutorThread.create({
+        data: { userId: 'user-1', errorItemId: 'item-1', messages: { create: { role: 'user', content: '移项后为什么要变号？' } } },
+    });
     await database.errorItem.create({
         data: {
             id: 'item-2', shortId: 'XyZ789', userId: 'user-1', subjectId: 'math-cnm', originalImageUrl: 'data:image/png;base64,dGVzdA==',
@@ -279,7 +282,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
 
     it('导出文件使用第 33 版格式，包含 tagSet、小问、练习生成题、试卷配图、单题出题方式、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(33);
+        expect(backup.version).toBe(34);
         expect(backup.notebookShares).toEqual([]);
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.subQuestions)
             .toBe(JSON.stringify([
@@ -586,6 +589,8 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(item.tags.map((tag) => tag.name)).toEqual(['方程', '自定义标签']);
 
         // 课标体系的错题：tagSet 保留，系统标签按 tagSet 匹配
+        expect(await database.tutorMessage.findFirst({ where: { thread: { errorItemId: item.id, userId: 'user-1' } } }))
+            .toMatchObject({ content: '移项后为什么要变号？' });
         const itemCnm = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'XyZ789' }, include: { tags: true, subject: true } });
         expect(itemCnm.subject).toMatchObject({ name: '数学（课标）', tagSet: 'cn-math-taxonomy' });
         // 课标错题只应关联 cn-math-taxonomy 体系的"方程"标签，而非 default 体系的
@@ -1204,7 +1209,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(33);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(34);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

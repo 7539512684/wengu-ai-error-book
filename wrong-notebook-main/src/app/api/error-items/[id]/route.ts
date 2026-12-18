@@ -168,6 +168,10 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         }
         if (answerText !== undefined) updateData.answerText = answerText;
         if (analysis !== undefined) updateData.analysis = analysis;
+        const { userNotes, errorType, masteryLevel } = parsed.data;
+        if (userNotes !== undefined) updateData.userNotes = userNotes || null;
+        if (errorType !== undefined) updateData.errorType = errorType || null;
+        if (masteryLevel !== undefined) updateData.masteryLevel = masteryLevel;
         if (wrongAnswerText !== undefined) updateData.wrongAnswerText = wrongAnswerText || null;
         if (mistakeAnalysis !== undefined) updateData.mistakeAnalysis = mistakeAnalysis || null;
         if (subjectId !== undefined) {
@@ -209,7 +213,10 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             // 处理 knowledgePoints (标签)
             if (tagNames !== undefined) {
                 // 推断学科和标签体系
-                const { subjectKey, tagSet } = inferTagScope(errorItem.subject);
+                const destination = subjectId && subjectId !== errorItem.subjectId
+                    ? await tx.subject.findUnique({ where: { id: subjectId } })
+                    : errorItem.subject;
+                const { subjectKey, tagSet } = inferTagScope(destination);
 
                 // gradeSemester 上下文取法保持原逻辑：请求中提供的优先，否则用错题已有的
                 const contextGrade = gradeSemester !== undefined ? gradeSemester : errorItem.gradeSemester;

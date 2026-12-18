@@ -23,7 +23,17 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 33;
+export const BACKUP_VERSION = 34;
+
+const tutorThreadsSchema = z.array(z.object({
+    messages: z.array(z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().max(50000),
+        suggestion: z.string().max(200000).nullable(),
+        baseVersion: z.string().max(100).nullable(),
+        createdAt: z.string().datetime(),
+    })).max(10000),
+})).max(1000);
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -117,6 +127,7 @@ export interface BackupErrorItemTag {
 
 /** 备份文件中的错题 */
 export interface BackupErrorItem {
+    tutorThreads?: z.infer<typeof tutorThreadsSchema>;
     id: string;
     /** 旧版导出文件没有 */
     shortId?: string | null;
@@ -582,7 +593,7 @@ const backupQuestionBankSchema = backupIdObjectSchema.extend({
 const backupFileSchema = z.object({
     version: z.number(),
     user: z.record(z.string(), z.unknown()),
-    errorItems: z.array(backupIdObjectSchema).max(MAX_BACKUP_ERROR_ITEMS),
+    errorItems: z.array(backupIdObjectSchema.extend({ tutorThreads: tutorThreadsSchema.optional() })).max(MAX_BACKUP_ERROR_ITEMS),
     subjects: z.array(backupIdObjectSchema).max(MAX_BACKUP_TAGS).optional(),
     notebookShares: z.array(backupNotebookShareSchema).max(MAX_BACKUP_TAGS).optional(),
     systemTags: z.array(backupTagSchema).max(MAX_BACKUP_TAGS).optional(),

@@ -16,6 +16,7 @@ import './styles/entries.css';
 import './learn.css';
 import './styles/account.css';
 import './styles/notebook.css';
+import './styles/library.css';
 import './styles/home.css';
 import './styles/study.css';
 import './styles/chat.css';
@@ -24,6 +25,8 @@ import './styles/review.css';
 import './styles/controls.css';
 import './styles/paper.css';
 import './styles/motion.css';
+import './styles/studio.css';
+import './styles/organize.css';
 
 const router = createRouter({
   history: createWebHashHistory(),

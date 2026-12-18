@@ -83,7 +83,7 @@ test('筛选范围内练习、自评、续练、报告、再练与历史记录',
     await expect(page.locator('.review-row .katex').first()).toBeVisible();
     await expectFit(page);
     await page.locator('.review-row').first().click();
-    await expect(page.locator('.review-history')).toContainText('复习次数 · 1');
+    await expect(page.locator('.question-sheet header')).toContainText('复习次数 · 1');
     await button(page, '返回').click();
     await button(page, '再练未掌握的题').click();
     await expect(page.locator('.practice-head')).toContainText('0 / 2');

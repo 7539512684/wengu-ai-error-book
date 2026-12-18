@@ -65,7 +65,8 @@ async function fixture(page: Page, learned = false) {
     return note ? route.fulfill({ json: note }) : route.fulfill({ status: 404, json: {} });
   });
   await page.goto('/#/notebooks?subject=' + encodeURIComponent('数学') + '&order=oldest');
-  await expect(page.locator('.book-result')).toContainText('数学错题本');
+  await expect(page.locator('.wb-title h2')).toHaveText('数学错题本');
+  await expect(page.locator('.book-result')).toContainText('全部错题');
   return changes;
 }
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });

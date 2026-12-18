@@ -123,7 +123,7 @@ vi.mock("@/components/text-input-zone", () => ({
     TextInputZone: () => null,
 }));
 
-import Home from "@/app/page";
+import Home from "@/app/classic/page";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { translations } from "@/lib/translations";
 

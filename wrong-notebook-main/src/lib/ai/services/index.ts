@@ -36,6 +36,7 @@ export function createDomainServices(client: LLMClient): AIDomainServices {
 /** 将领域 Service 组合为统一的 AIService 门面 */
 export function createAIService(client: LLMClient, services: AIDomainServices = createDomainServices(client)): AIService {
     return {
+        tutorCompletion: request => client.run(request),
         analyzeImage: (...args) => services.question.analyzeImage(...args),
         recognizeGrade: (...args) => services.question.recognizeGrade(...args),
         generateSimilarQuestion: (...args) => services.question.generateSimilarQuestion(...args),

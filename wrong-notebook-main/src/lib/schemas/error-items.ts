@@ -20,6 +20,9 @@ export const errorItemTagListSchema = z.array(
 
 /** PUT /api/error-items/:id 请求体（所有字段可选，前端按需发送） */
 export const updateErrorItemSchema = z.object({
+    errorType: z.string().trim().max(100).nullish(),
+    userNotes: z.string().max(10000).nullish(),
+    masteryLevel: z.number().int().min(0).max(2).optional(),
     knowledgePoints: z.union([
         errorItemTagListSchema,
         z.string().max(MAX_ERROR_ITEM_TAGS_JSON_LENGTH),

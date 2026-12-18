@@ -1,12 +1,86 @@
 <script setup lang="ts">
-import { Check, PaintRoller, Plus, X } from 'lucide-vue-next';
-import { ref, nextTick, watch } from 'vue';
+import { Check, PaintRoller, Plus, X, Folders, Ellipsis } from 'lucide-vue-next';
+import { ref, computed, nextTick, watch } from 'vue';
 import { swatches, useCovers } from '../stores/covers';
 import { subjectName, open, t, lang } from '../state';
-import { subjectColor, type Overview } from '../model';
+import { updateNode } from './library';
+import { failure, notify } from '../state';
+import { subjectColor, type Overview, type Folder } from '../model';
 
-const props = defineProps<{ info: Overview; selected: string; small: boolean }>();
-defineEmits<{ select: [subject: string] }>();
+const props = defineProps<{
+  info: Overview;
+  selected: string;
+  small: boolean;
+  folder?: string;
+  folders?: Folder[];
+  changes?: Map<string, number>;
+}>();
+const emit = defineEmits<{
+  select: [subject: string];
+  classify: [name?: string];
+  create: [];
+  manage: [folder?: Folder];
+  reload: [];
+  reorder: [from: number, to: number];
+  drop: [folder: Folder];
+}>();
+const source = ref(-1),
+  target = ref(-1);
+function clear() {
+  source.value = target.value = -1;
+}
+function hover(e: DragEvent, i: number) {
+  if (source.value !== -1 && !groups.value[i].name) return;
+  if (source.value < 0 && !e.dataTransfer?.types.includes('application/x-wengu-note')) return;
+  e.preventDefault();
+  target.value = i;
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+}
+function dropped(e: DragEvent, i: number) {
+  if (target.value === i) {
+    if (source.value >= 0) emit('reorder', source.value, i);
+    else if (e.dataTransfer?.types.includes('application/x-wengu-note')) emit('drop', groups.value[i]);
+  }
+  clear();
+}
+function shade(book: Folder & { key: string; defaultTone: number }) {
+  return book.tone != null ? swatches[book.tone][0] : covers.tone(book.key, book.defaultTone);
+}
+async function paint(book: Folder & { key: string }, i: number) {
+  dismiss();
+  if (!book.id) {
+    covers.setTone(book.key, i);
+    return;
+  }
+  try {
+    await updateNode(book, 'update', { tone: i });
+    emit('reload');
+  } catch (e) {
+    notify(failure(e));
+  }
+}
+const groups = computed(() => {
+  const folders = [...(props.folders ?? [])];
+  for (const [name, count] of props.changes ?? []) {
+    if (count > 0 && !folders.some((f) => f.name === name))
+      folders.splice(
+        Math.max(
+          0,
+          folders.findIndex((f) => !f.name),
+        ),
+        0,
+        { name, count: 0, mastered: 0 },
+      );
+  }
+  return folders.map((f, i) => ({
+    ...f,
+    delta: props.changes?.get(f.name) ?? 0,
+    proposed: !!props.changes && !f.id,
+    key: JSON.stringify([props.selected, f.name]),
+    label: f.name || t.value.unfiled,
+    defaultTone: f.name ? i % 10 : 10,
+  }));
+});
 
 const covers = useCovers();
 const editing = ref('');
@@ -39,9 +113,36 @@ watch(
 );
 </script>
 <template>
-  <section class="shelf-section" aria-labelledby="shelf-heading">
+  <section class="shelf-section" :class="{ 'suggestion-shelf': !!changes }" aria-labelledby="shelf-heading">
     <div class="line shelf-heading">
-      <div class="row wrap">
+      <div v-if="!small" class="wb-heading">
+        <h2 id="shelf-heading">{{ t.folders }}</h2>
+        <small
+          >{{ groups.filter((f) => f.name && !f.proposed).length }}
+          {{ lang === 'zh' ? '个知识点' : 'topics' }}</small
+        >
+        <small v-if="groups.some((f) => f.proposed)" class="topic-new">
+          {{
+            lang === 'zh'
+              ? '建议新建 ' + groups.filter((f) => f.proposed).length + ' 个'
+              : groups.filter((f) => f.proposed).length + ' suggested'
+          }}
+        </small>
+        <button v-if="!changes" class="wb-create" @click="$emit('create')">
+          <Plus />{{ lang === 'zh' ? '新建分类' : 'New folder' }}
+        </button>
+        <button v-if="!changes" class="wb-create" @click="emit('manage')">
+          <Folders />{{ lang === 'zh' ? '管理分类' : 'Manage folders' }}
+        </button>
+      </div>
+      <button
+        v-if="!small && !changes && folder !== undefined"
+        class="link all-subjects"
+        @click="$emit('classify')"
+      >
+        <X />{{ lang === 'zh' ? '全部分类' : 'All topics' }}
+      </button>
+      <div v-if="small" class="row wrap">
         <h2 id="shelf-heading">{{ t.bookshelf }}</h2>
         <small v-if="info.subjects.length"
           >{{ info.subjects.length }}
@@ -51,27 +152,49 @@ watch(
           <X />{{ t.listAll }}
         </button>
       </div>
-      <Teleport to="#page-actions" :disabled="!small"
+      <Teleport to="#page-actions" v-if="small"
         ><button class="primary" @click="open('edit', { subject: selected })">
           <Plus />{{ t.add }}
         </button></Teleport
       >
     </div>
-    <div v-if="info.subjects.length && !small" class="shelf volumes">
+    <div v-if="!small" class="shelf volumes">
       <div
-        v-for="book in info.subjects"
-        :key="book.name"
+        v-for="(book, index) in groups"
+        :key="book.key"
         class="volume"
-        :style="{ '--cover': covers.tone(book.name) }"
+        :data-topic="book.name"
+        :class="{
+          'studio-receive': target === index && source === -1,
+          'studio-over': target === index && source !== -1,
+        }"
+        @dragover="hover($event, index)"
+        @dragleave="
+          !($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node | null) &&
+          (target = -1)
+        "
+        @drop.prevent="dropped($event, index)"
+        :style="{
+          '--cover': shade(book),
+          '--delay': Math.min(index, 6) * 25 + 'ms',
+        }"
         @focusout="leaveBook"
         @keydown.esc="escapePalette"
       >
         <button
           type="button"
+          :draggable="!changes && !!book.name"
+          :aria-disabled="!!changes"
+          @dragstart="
+            source = index;
+            $event.dataTransfer?.setData('text/plain', book.label);
+          "
+          @dragend="clear"
           class="shelf-book"
-          :aria-label="subjectName(book.name)"
-          :aria-pressed="selected === book.name"
-          @click="$emit('select', selected === book.name ? '' : book.name)"
+          :aria-label="book.label"
+          :title="book.label"
+          :aria-pressed="!changes && folder === book.name"
+          @click="!changes && $emit('classify', folder === book.name ? undefined : book.name)"
         >
           <span class="volume-cover" aria-hidden="true">
             <span class="leaf rear"></span><span class="leaf inner"></span>
@@ -93,29 +216,46 @@ watch(
             </svg>
             <span class="cover-tick"><Check /></span>
           </span>
-          <strong>{{ subjectName(book.name) }}</strong>
-          <small>{{ book.count }} {{ lang === 'en' && book.count === 1 ? 'note' : t.problemCount }}</small>
+          <strong>{{ book.label }}</strong>
+          <small>
+            <template v-if="book.proposed">{{ lang === 'zh' ? '新建' : 'New' }}</template>
+            <template v-else
+              >{{ book.count }} {{ lang === 'en' && book.count === 1 ? 'note' : t.problemCount }}</template
+            >
+            <b v-if="book.delta" class="topic-delta">{{ book.delta > 0 ? '+' : '' }}{{ book.delta }}</b>
+          </small>
         </button>
         <button
+          v-if="!changes"
           class="paint-cover"
           type="button"
-          :aria-expanded="editing === book.name"
+          :aria-expanded="editing === book.key"
           :aria-label="
-            lang === 'zh' ? '调整' + book.name + '封面颜色' : 'Change ' + subjectName(book.name) + ' cover'
+            lang === 'zh' ? '调整' + book.label + '文件夹颜色' : 'Change ' + book.label + ' folder color'
           "
-          @click="edit($event, book.name)"
+          @click="edit($event, book.key)"
         >
           <PaintRoller />
         </button>
+        <button
+          v-if="!changes && book.name"
+          class="studio-folder-edit"
+          :aria-label="(lang === 'zh' ? '管理' : 'Manage ') + book.label"
+          @click="emit('manage', book)"
+        >
+          <Ellipsis />
+        </button>
         <div
-          v-if="editing === book.name"
+          v-if="!changes && editing === book.key"
           class="cover-picker"
           role="group"
           :aria-label="lang === 'zh' ? '封面颜色' : 'Cover color'"
         >
           <div class="line">
-            <b>{{ subjectName(book.name) }}</b>
-            <button type="button" :aria-label="t.close" @click="dismiss"><X /></button>
+            <b>{{ book.label }}</b>
+            <button type="button" :aria-label="t.close" @click="dismiss">
+              <X />
+            </button>
           </div>
           <div class="line">
             <button
@@ -124,13 +264,10 @@ watch(
               type="button"
               :style="{ background: color }"
               :aria-label="lang === 'zh' ? zh : en"
-              :aria-pressed="covers.tone(book.name) === color"
-              @click="
-                covers.setTone(book.name, i);
-                dismiss();
-              "
+              :aria-pressed="shade(book) === color"
+              @click="paint(book, i)"
             >
-              <Check v-if="covers.tone(book.name) === color" />
+              <Check v-if="shade(book) === color" />
             </button>
           </div>
         </div>

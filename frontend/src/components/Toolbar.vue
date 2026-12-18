@@ -1,29 +1,17 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-vue-next';
+import { useRoute } from 'vue-router';
+import { Search } from 'lucide-vue-next';
 import { t, dialog, chatOpen, user } from '../state';
 import CreateMenu from './CreateMenu.vue';
 import ThemeSwitch from './ThemeSwitch.vue';
 import AppBrand from './AppBrand.vue';
 import GlobalSearch from './GlobalSearch.vue';
 defineProps<{ small: boolean }>();
-const route = useRoute(),
-  router = useRouter();
+const route = useRoute();
 const searching = ref(false);
 const initial = computed(() => Array.from(user.value?.name || user.value?.email || '')[0]?.toUpperCase());
 const ios = /Mac|iPhone|iPad/.test(navigator.platform);
-const canVisit = (where: 'back' | 'forward') =>
-  computed(() => {
-    const dest = router.options.history.state[where];
-    return (
-      !!route.fullPath &&
-      typeof dest === 'string' &&
-      /^\/(?:notebooks|notes\/[^/?]+|stats|profile|review\/[^/?]+)?(?:[?#]|$)/.test(dest)
-    );
-  });
-const back = canVisit('back'),
-  forward = canVisit('forward');
 function keys(e: KeyboardEvent) {
   if (
     e.isComposing ||
@@ -60,26 +48,6 @@ onBeforeUnmount(() => {
 <template>
   <header class="shell-header">
     <slot />
-    <div v-if="route.name !== 'home' || back || forward" class="desktop-tools row">
-      <button
-        class="iconbtn"
-        :disabled="!back"
-        :title="t.shell.previous"
-        :aria-label="t.shell.previous"
-        @click="router.back()"
-      >
-        <ChevronLeft />
-      </button>
-      <button
-        class="iconbtn"
-        :disabled="!forward"
-        :title="t.shell.forward"
-        :aria-label="t.shell.forward"
-        @click="router.forward()"
-      >
-        <ChevronRight />
-      </button>
-    </div>
     <RouterLink class="mobile-brand" to="/" :aria-label="t.brand"><AppBrand /></RouterLink>
     <div class="tool-actions row">
       <button

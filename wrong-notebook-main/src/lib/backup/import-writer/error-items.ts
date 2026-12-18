@@ -205,6 +205,19 @@ export async function importErrorItems(ctx: ImportContext): Promise<void> {
             },
         });
         errorItemIdMap.set(raw.id, created.id);
+        for (const thread of raw.tutorThreads ?? []) {
+            if (!thread.messages.length) continue;
+            await tx.tutorThread.create({
+                data: {
+                    userId: targetUserId,
+                    errorItemId: created.id,
+                    messages: { create: thread.messages.map(m => ({
+                        role: m.role, content: m.content, baseVersion: m.baseVersion,
+                        suggestion: m.suggestion, createdAt: new Date(m.createdAt),
+                    })) },
+                },
+            });
+        }
         candidateSet.candidates.push({
             id: created.id,
             questionText: created.questionText,

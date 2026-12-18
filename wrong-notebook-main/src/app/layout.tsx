@@ -26,8 +26,7 @@ export const viewport: Viewport = {
   themeColor: '#4f46e5',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  userScalable: true,
 };
 
 // 浏览器标题由各页面通过 usePageTitle 设置，这里的 <title> 只作首屏默认值；
@@ -37,14 +36,14 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: '小马错题本',
+    title: '温故错题本',
   },
   formatDetection: {
     telephone: false,
   },
   icons: {
     icon: [
-      { url: '/icons/icon.svg', type: 'image/svg+xml' },
+      { url: '/icons/wengu/logo.svg', type: 'image/svg+xml' },
       { url: '/icons/icon.png', type: 'image/png' },
     ],
     apple: '/icons/apple-touch-icon.png',
@@ -59,7 +58,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" translate="no" suppressHydrationWarning>
       <head>
-        <title>小马错题本</title>
+        <title>温故错题本</title>
         {/* 禁止浏览器（Chrome/Edge）自动整页翻译，避免英语等外语题目被机器翻译成中文 */}
         <meta name="google" content="notranslate" />
         {/* 旧内核（HarmonyOS ArkWeb / Chromium < 119）缺少 Promise.withResolvers，图片导入依赖该 API */}

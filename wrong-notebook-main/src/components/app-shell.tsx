@@ -32,7 +32,7 @@ import type { ManualCopySharePayload, WeChatShareGuidePayload } from "@/lib/shar
 import { cn } from "@/lib/utils";
 
 /** 全局导航外壳：桌面端顶部导航栏，移动端顶部标题栏 + 底部标签栏 */
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, selfNavigating = false }: { children: React.ReactNode; selfNavigating?: boolean }) {
     const pathname = usePathname() || "/";
     const { t } = useLanguage();
     const { adminOwnNotebookEnabled } = useNavigationPreferences();
@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ? <EulaUpgradeDialog status={eulaGate.status} onAccept={eulaGate.accept} />
         : null;
 
-    if (isBare || status === "unauthenticated") {
+    if (selfNavigating || isBare || status === "unauthenticated") {
         return <>{children}{gate}</>;
     }
 

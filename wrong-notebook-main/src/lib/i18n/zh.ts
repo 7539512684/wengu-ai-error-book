@@ -1,7 +1,9 @@
 import { AI_DAILY_LIMIT_MESSAGES, AI_QUOTA_INSUFFICIENT_MESSAGES } from '@/lib/ai-limit-message';
 
 /** 中文界面文案（从 src/lib/translations.ts 拆分而来，纯移动，勿改文案） */
+import { learnZh } from './learn-zh';
 export const zh = {
+        learn: learnZh,
         questionGrade: {
             label: "录入题目的年级识别规则",
             fixed: "固定年级",

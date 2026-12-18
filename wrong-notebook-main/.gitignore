@@ -19,6 +19,7 @@
 
 # pdfjs 静态资源（构建前由 scripts/copy-pdfjs-assets.mjs 从 pdfjs-dist 复制）
 /public/pdfjs/
+/public/ocr/
 
 # production
 /build
@@ -52,6 +53,7 @@ next-env.d.ts
 
 
 # App config (contains secrets)
+/config/setup-token
 /config/app-config.json
 /config/minimax-code.json
 /config/background-tasks.json
@@ -67,6 +69,8 @@ dist-scripts
 # Local Database
 *.db
 *.db-journal
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite-journal
 

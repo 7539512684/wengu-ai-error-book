@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
         update: vi.fn(),
         delete: vi.fn(),
     },
+    removeResetLinks: vi.fn(async () => ({ count: 1 })),
     mockPrismaErrorItem: {
         updateMany: vi.fn(async () => ({ count: 0 })),
     },
@@ -33,7 +34,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/prisma', () => ({
     prisma: {
         user: mocks.mockPrismaUser,
-        $transaction: vi.fn((fn: (tx: unknown) => unknown) => fn({ user: mocks.mockPrismaUser, errorItem: mocks.mockPrismaErrorItem })),
+        $transaction: vi.fn((fn: (tx: unknown) => unknown) => fn({
+            user: mocks.mockPrismaUser, errorItem: mocks.mockPrismaErrorItem,
+            passwordResetToken: { deleteMany: mocks.removeResetLinks },
+        })),
     },
 }));
 
@@ -497,6 +501,7 @@ describe('/api/user', () => {
             // 验证密码被哈希处理
             const updateCall = mocks.mockPrismaUser.update.mock.calls[0][0];
             expect(updateCall.data.password).toBe('hashed_newpassword123');
+            expect(mocks.removeResetLinks).toHaveBeenCalledWith({ where: { userId: updateCall.where.id } });
         });
 
         it('修改密码缺少当前密码时返回 400', async () => {

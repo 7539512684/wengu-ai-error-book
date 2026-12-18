@@ -45,6 +45,10 @@ export abstract class BaseAIProvider implements LLMClient, AIService {
         return this.aiServiceCache;
     }
 
+    tutorCompletion(request: CompletionRequest): Promise<string> {
+        return this.run(request);
+    }
+
     getProviderName(): string {
         return this.providerName;
     }

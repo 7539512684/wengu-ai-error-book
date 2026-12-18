@@ -164,6 +164,7 @@ export interface CandidateTags {
 }
 
 export interface AIService {
+    tutorCompletion?(request: import('./llm-client').CompletionRequest): Promise<string>;
     /** 只识别年级学期，用于直接录入或外部识别结果缺少年级的情况。 */
     recognizeGrade(questionText: string): Promise<string | null>;
     analyzeImage(imageBase64: string, mimeType?: string, language?: 'zh' | 'en', grade?: GradeLevel | null, subject?: string | null, gradeSemester?: string | null, candidateTags?: CandidateTags, referenceText?: string | null, customQuestionTypes?: readonly CustomQuestionTypeInfo[]): Promise<ParsedQuestionFromSchema>;

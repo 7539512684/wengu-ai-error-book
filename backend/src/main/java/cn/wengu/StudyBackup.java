@@ -24,15 +24,23 @@ class StudyBackup {
 
     @GetMapping("/api/backup")
     @Transactional(readOnly = true)
-    ResponseEntity<ObjectNode> export(@RequestAttribute String student) {
+    ResponseEntity<ObjectNode> export(@RequestAttribute String student, @RequestParam(defaultValue="") String subject) {
         var data = mapper.createObjectNode().put("version", 1).put("exportedAt", Instant.now().toString());
         var items = data.putArray("notes");
+        data.set("sections", mapper.valueToTree(db.queryForList(
+            "SELECT subject,name,cloth FROM notebook_sections WHERE student_id=? AND (?='' OR subject=?) ORDER BY created_at",
+            student,subject,subject)));
+        data.set("library", mapper.valueToTree(db.queryForList("""
+            SELECT id,subject,kind,name,rank_no,tone,design,pattern_no,photo,archived
+            FROM library_nodes WHERE student_id=? AND (?='' OR subject=?) ORDER BY rank_no
+            """,student,subject,subject)));
         for (String id : db.queryForList(
-            "SELECT id FROM notes WHERE student_id=? ORDER BY created_at",
-            String.class,
-            student
+            "SELECT id FROM notes WHERE student_id=? AND (?='' OR (subject=? AND draft=0)) ORDER BY created_at",
+            String.class, student,subject,subject
         )) {
             var note = store.get(student, id);
+            note.put("classificationSource",note.hasNonNull("folder")?"manual":"keyword");
+            note.put("category",note.path("folder").asText(note.at("/knowledgePoints/0").asText("")));
             note.set("messages", mapper.valueToTree(store.history(student, id, Integer.MAX_VALUE)));
             var reviews = db.query(
                 """

@@ -11,6 +11,43 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// 草稿确认时切换到正式错题，草稿与错题的对话按用户隔离。
+model TutorThread {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId String? @unique
+  task ImportTask? @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  errorItemId String?
+  errorItem ErrorItem? @relation(fields: [errorItemId], references: [id], onDelete: Cascade)
+  revision Int @default(0)
+  messages TutorMessage[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, errorItemId])
+}
+
+model TutorMessage {
+  id String @id @default(cuid())
+  threadId String
+  thread TutorThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role String
+  content String
+  suggestion String?
+  baseVersion String?
+  createdAt DateTime @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+model PasswordResetToken {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  digest String @unique
+  expiresAt DateTime
+}
+
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -38,6 +75,8 @@ model User {
   aiDataConsentAt DateTime? // 同意将题目等数据发送给第三方 AI 服务商的时间；为空表示尚未同意，AI 功能不可用
   errorItemSeq Int @default(999) // 已分配的最大错题流水号，新错题取 +1（第一题为 1000）；删除错题不回收
 
+  tutorThreads TutorThread[]
+  passwordReset PasswordResetToken?
   errorItems ErrorItem[]
   subjects   Subject[]
   practiceRecords PracticeRecord[]
@@ -224,6 +263,7 @@ model PaperGroup {
 }
 
 model ErrorItem {
+  tutorThreads TutorThread[]
   id             String   @id @default(cuid())
   shortId        String?  @unique // 6 位 base58 短 ID，创建后不变
   seqNo          Int?     // 用户内的错题流水号（从 1000 起），显示为 #1000，创建后不变
@@ -569,6 +609,7 @@ model ExternalAccount {
 
 // 拍照识别导入任务：上传后由服务端识别并保存结果，离开页面、锁屏或服务重启后仍可取回，不重复调用 AI
 model ImportTask {
+  tutorThread TutorThread?
   id              String    @id @default(cuid())
   userId          String
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)

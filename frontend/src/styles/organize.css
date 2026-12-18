@@ -1,0 +1,204 @@
+.wg .wb-title .wb-actions {
+  margin-left: auto;
+}
+.wg .wb-title .wb-organize {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--brand);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+.wg .wb-title .wb-organize:hover {
+  background: var(--wash);
+}
+.wg .wb-title .wb-organize .lucide {
+  width: 16px;
+  height: 16px;
+}
+.wg .volume .shelf-book[aria-disabled='true'] {
+  cursor: default;
+}
+.wg .wb-inside .suggestion-shelf .volumes {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 13px 10px;
+}
+.wg .wb-inside .suggestion-shelf .volume {
+  --book-size: min(76%, 72px);
+}
+.wg .wb-inside .suggestion-shelf .volume strong {
+  margin-top: 7px;
+}
+.wg .wb-inside .topic-new {
+  color: var(--brand);
+}
+.wg .wb-inside .suggestion-shelf .shelf-book small {
+  font-size: 12px;
+}
+.wg .volume .topic-delta {
+  font-size: 13px;
+  margin-left: 6px;
+  color: var(--brand);
+}
+.wg .organizer,
+.wg .organize-result {
+  margin-top: 24px;
+  scroll-margin-top: calc(var(--bar) + 24px);
+}
+.wg .organize-banner,
+.wg .organize-result {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--wash) 65%, var(--paper));
+  padding: 13px 18px;
+  color: var(--brand);
+}
+.wg #organize-title {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+.wg .organize-provider {
+  font-size: 12px;
+  padding: 3px 9px;
+  background: var(--paper);
+  color: var(--brand);
+  border-radius: 20px;
+}
+.wg .organize-close,
+.wg .organize-result .link,
+.wg .organize-head .link,
+.wg .organize-remote,
+.wg .organize-foot .primary {
+  margin-left: auto;
+}
+.wg .organize-controls {
+  gap: 8px;
+  padding: 14px 1px;
+}
+.wg .organize-controls button[aria-pressed] {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--soft);
+  border-radius: 10px;
+}
+.wg .organize-controls button[aria-pressed='true'] {
+  background: var(--shade);
+  color: var(--ink);
+  font-weight: 600;
+}
+.wg .organize-controls button[aria-pressed='false']:hover {
+  background: var(--hover);
+}
+.wg .organize-remote.link {
+  font-size: 14px;
+}
+.wg .organize-warning {
+  color: var(--danger);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.wg .organize-loading {
+  justify-content: center;
+  padding: 34px 10px;
+  color: var(--brand);
+}
+.wg .organizer .lucide-loader-circle {
+  animation: wg-organize-spin 1s linear infinite;
+}
+@keyframes wg-organize-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wg .organize-plan {
+  padding: 0 clamp(14px, 2cqw, 26px) 6px;
+  border-radius: 20px;
+}
+.wg .organize-head {
+  padding: 13px 0;
+}
+.wg .organize-head strong {
+  font-size: 17px;
+}
+.wg .organize-plan .primary {
+  min-height: 36px;
+  padding: 7px 14px;
+  font-size: 14px;
+}
+.wg .organize-row {
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) clamp(156px, 22%, 250px);
+  gap: 14px;
+  align-items: center;
+  min-height: 68px;
+  padding: 11px 0;
+}
+.wg .organize-detail {
+  min-width: 0;
+}
+.wg .organize-detail button {
+  display: block;
+  font-weight: 600;
+  text-align: left;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  line-height: 1.5;
+}
+.wg .organize-detail button:hover {
+  color: var(--brand);
+}
+.wg .organize-detail button.expanded {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wg .organize-detail small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.wg .organize-detail small span {
+  color: var(--brand);
+}
+.wg .organize-dest {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.wg .organize-dest :is(input, select) {
+  padding: 8px 10px;
+  font-size: 14px;
+  border-color: var(--rule);
+}
+.wg .organize-dest small {
+  color: var(--danger);
+}
+.wg .organize-foot {
+  padding: 14px 0 9px;
+  border-top: 1px solid var(--rule);
+}
+.organize-slip {
+  opacity: 0;
+}
+@container library (max-width:560px) {
+  .wg .organize-row {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .wg .organize-dest {
+    grid-column: 2;
+  }
+  .wg .organize-controls .organize-remote {
+    margin-left: 0;
+  }
+  .wg .organize-head .primary {
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg .organizer .lucide-loader-circle {
+    animation: none;
+  }
+}

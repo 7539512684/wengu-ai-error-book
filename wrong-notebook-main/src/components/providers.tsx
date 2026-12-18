@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AdminViewAsProvider } from "@/contexts/AdminViewAsContext";
 import { SessionProvider } from "next-auth/react";
@@ -19,6 +20,8 @@ import { installGlobalErrorLogging } from "@/lib/frontend-logger";
 import type { QuestionNumbering } from "@/lib/seq-no/seq-no-format";
 
 export function Providers({ children, timeZone, questionNumbering }: { children: React.ReactNode; timeZone?: string; questionNumbering?: QuestionNumbering }) {
+    const path = usePathname();
+    const student = ["/", "/notebooks", "/stats", "/profile", "/login", "/register"].includes(path);
     // 未捕获的前端异常上报到服务端日志，调试模式下可随调试日志导出
     useEffect(() => installGlobalErrorLogging(), []);
 
@@ -32,10 +35,10 @@ export function Providers({ children, timeZone, questionNumbering }: { children:
                                 <AdminViewAsProvider>
                                     <MobileHeaderProvider>
                                         <OutdatedBrowserNotice />
-                                        <AppShell>{children}</AppShell>
-                                    <BackgroundTasksButton />
-                                    <AiConsentDialog />
-                                    <FeedbackHost />
+                                        <AppShell selfNavigating={student}>{children}</AppShell>
+                                        {!student && <BackgroundTasksButton />}
+                                        {!student && <AiConsentDialog />}
+                                        <FeedbackHost />
                                         <ServiceWorkerRegister />
                                     </MobileHeaderProvider>
                                 </AdminViewAsProvider>

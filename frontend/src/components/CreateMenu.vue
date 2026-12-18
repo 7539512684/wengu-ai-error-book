@@ -3,7 +3,6 @@ import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import { Plus, SquarePen, ChevronRight } from 'lucide-vue-next';
 import { t, open } from '../state';
-import { subjects } from '../model';
 import { entries } from './entryTypes';
 const props = defineProps<{ rail?: boolean }>();
 const route = useRoute();
@@ -28,7 +27,8 @@ async function create() {
 function choose(kind: 'photo' | 'text' | 'edit') {
   menu.value?.close();
   const subject = String(route.query.subject || '');
-  open(kind, kind === 'edit' && subjects.some((s) => s === subject) ? { subject } : {});
+  const folder = route.query.unfiled === '1' ? '' : String(route.query.folder || '') || null;
+  open(kind, subject ? { subject, folder } : {});
 }
 
 watch(

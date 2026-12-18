@@ -2,7 +2,7 @@ import type { LocationQuery } from 'vue-router';
 import type { Entry } from './model';
 import { lang, subjectName, t } from './state';
 
-const keys = ['subject', 'status', 'q', 'tag', 'cause', 'from', 'to', 'order'];
+const keys = ['subject', 'folder', 'unfiled', 'status', 'q', 'tag', 'cause', 'from', 'to', 'order'];
 export const desktopPageSize = 6;
 export const compactPageSize = 5;
 
@@ -10,6 +10,8 @@ export function notebookScope(query: LocationQuery) {
   const value = Number(query.page);
   const page = Number.isInteger(value) && value > 0 && value <= 100000 ? value : 1;
   const filters = Object.fromEntries(keys.map((key) => [key, String(query[key] || '')]));
+  if (!filters.subject) filters.folder = filters.unfiled = '';
+  if (filters.unfiled === '1') filters.folder = '';
   return { page, filters };
 }
 

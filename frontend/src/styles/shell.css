@@ -265,15 +265,8 @@
   width: 35px;
   height: 35px;
 }
-.wg .page-heading + .desktop-tools {
-  margin-left: 18px;
-}
-.wg .desktop-tools,
 .wg .tool-actions {
   gap: 3px;
-}
-.wg .desktop-tools .iconbtn:disabled {
-  opacity: 0.35;
 }
 .wg .tool-actions .new-trigger {
   color: var(--brand);
@@ -431,7 +424,6 @@
     --bar: 56px;
     --pad: clamp(15px, 5vw, 25px);
   }
-  .wg .desktop-tools,
   .wg .search-trigger :is(span, kbd),
   .wg .tool-actions > i {
     display: none;

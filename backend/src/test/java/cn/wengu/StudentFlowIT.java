@@ -6,12 +6,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.*;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,10 @@ class StudentFlowIT {
     @Autowired
     ObjectMapper json;
 
+    // A separate mock client for each case keeps registration quotas local to the scenario.
+    private static final java.util.concurrent.atomic.AtomicInteger clients = new java.util.concurrent.atomic.AtomicInteger();
+    private final String client = "192.0.2." + clients.incrementAndGet();
+
     private ResultActions call(
         String method,
         String url,
@@ -36,6 +42,7 @@ class StudentFlowIT {
             "X-Wengu",
             "1"
         );
+        request.with(r -> { r.setRemoteAddr(client); return r; });
         if (session != null) request.session(session);
         if (body != null) request.contentType("application/json").content(json.writeValueAsBytes(body));
         return mvc.perform(request);
@@ -58,6 +65,216 @@ class StudentFlowIT {
             .andReturn()
             .getRequest()
             .getSession(false);
+    }
+
+    @Autowired
+    LibraryCatalog catalog;
+
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @MockitoSpyBean
+    DoubaoClient ark;
+
+    @Test
+    void doubaoRequiresConsentAndSendsOnlyTopicContext() throws Exception {
+        var me = register();
+        var form = json.createObjectNode().put("subject","数学").put("questionText","两次摸球")
+            .put("answerText","原始答案").put("userNotes","私人笔记").put("folder","");
+        form.putArray("knowledgePoints").add("不放回抽样");
+        var note = ok("POST","/notes",me,form);
+        var book = ok("GET","/notes",me,null).at("/overview/subjects/0");
+        String path = "/library/"+book.get("id").asText()+"/suggest";
+        var body = json.createObjectNode().put("revision",book.path("revision").asInt())
+            .put("scope","unfiled").put("remote",true);
+        org.mockito.Mockito.doReturn(true).when(ark).enabled();
+        var reply = json.createObjectNode();
+        reply.putArray("items").addObject().put("index",0).put("folder","概率").put("reason","不放回抽样");
+        org.mockito.Mockito.doReturn(reply).when(ark).ask(org.mockito.Mockito.eq("organize"),
+            org.mockito.Mockito.eq(false),org.mockito.Mockito.any(ObjectNode.class),org.mockito.Mockito.eq(""));
+        call("POST",path,me,body).andExpect(status().isForbidden());
+        jdbc.update("UPDATE students SET ai_consent=1 WHERE id=?",me.getAttribute("id"));
+        var result = ok("POST",path,me,body);
+        assertEquals("doubao",result.path("provider").asText());
+        assertEquals("概率",result.at("/items/0/folder").asText());
+        assertEquals(note.get("id"),result.at("/items/0/id"));
+        var input = org.mockito.ArgumentCaptor.forClass(ObjectNode.class);
+        org.mockito.Mockito.verify(ark).ask(org.mockito.Mockito.eq("organize"),
+            org.mockito.Mockito.eq(false),input.capture(),org.mockito.Mockito.eq(""));
+        assertEquals(json.readTree("""
+            {"subject":"数学","folders":[],"questions":[
+                {"index":0,"question":"两次摸球","tags":["不放回抽样"],"current":""}
+            ]}
+            """),input.getValue());
+        assertEquals(note,ok("GET","/notes/"+note.get("id").asText(),me,null));
+    }
+
+    private ObjectNode action(JsonNode item, String action) {
+        return json.createObjectNode().put("action",action).put("revision",item.get("revision").asInt());
+    }
+
+    @Test
+    void organizeScopesExcludeManualNotesAndUndoKeepsReusedFolders() throws Exception {
+        var me = register();
+        var other = register();
+        var form = json.createObjectNode().put("subject","数学").put("questionText","求二次函数顶点")
+            .put("answerText","原始答案").put("userNotes","个人笔记");
+        form.putArray("knowledgePoints").add("顶点式");
+        var auto = ok("POST","/notes",me,form);
+        var manual = ok("POST","/notes",me,form.put("folder","复习专题"));
+        var empty = ok("POST","/notes",me,form.put("folder",""));
+        var list = ok("GET","/notes?subject=数学&sections=1",me,null);
+        assertEquals(1,list.path("automaticCount").asInt());
+        var book = list.at("/overview/subjects/0");
+        String path = "/library/"+book.get("id").asText();
+        var body = json.createObjectNode().put("revision",book.path("revision").asInt()).put("scope","automatic");
+        call("POST",path+"/suggest",other,body).andExpect(status().isNotFound());
+        var plan = ok("POST",path+"/suggest",me,body);
+        assertEquals("local",plan.get("provider").asText());
+        assertEquals(1,plan.get("items").size());
+        assertEquals(auto.get("id"),plan.at("/items/0/id"));
+        assertEquals("函数",plan.at("/items/0/folder").asText());
+        var unfiled = ok("POST",path+"/suggest",me,body.put("scope","unfiled"));
+        assertEquals(1,unfiled.get("items").size());
+        assertEquals(empty.get("id"),unfiled.at("/items/0/id"));
+        call("POST",path+"/suggest",me,body.put("remote",true)).andExpect(status().isServiceUnavailable());
+        assertEquals(auto,ok("GET","/notes/"+auto.get("id").asText(),me,null));
+        var confirm = json.createObjectNode().put("revision",book.path("revision").asInt());
+        var moves = confirm.putArray("moves");
+        moves.add(((ObjectNode)plan.at("/items/0")).put("to","函数"));
+        moves.add(((ObjectNode)unfiled.at("/items/0")).put("to","函数"));
+        var batch = (ObjectNode)ok("POST",path+"/organize",me,confirm);
+        assertEquals(2,ok("GET","/notes?subject=数学&folder=函数",me,null).get("total").asInt());
+        var reused = ok("POST","/notes",me,form.put("folder","函数"));
+        ok("POST","/library/undo",me,batch);
+        var restored = ok("GET","/notes/"+auto.get("id").asText(),me,null);
+        assertFalse(restored.hasNonNull("folder"));
+        for (String key : List.of("answerText","questionText","knowledgePoints","userNotes"))
+            assertEquals(auto.get(key),restored.get(key));
+        assertEquals("",ok("GET","/notes/"+empty.get("id").asText(),me,null).get("folder").asText());
+        assertEquals(reused,ok("GET","/notes/"+reused.get("id").asText(),me,null));
+        assertTrue(ok("GET","/notes?subject=数学&sections=1",me,null).get("folders").toString().contains("函数"));
+        confirm.putArray("moves").addObject().put("id",manual.get("id").asText())
+            .put("version",manual.get("version").asInt()).put("from","复习专题").put("to","新的建议");
+        call("POST",path+"/organize",me,confirm).andExpect(status().isConflict());
+        assertEquals(manual,ok("GET","/notes/"+manual.get("id").asText(),me,null));
+    }
+
+    @Test
+    void upgradeRebuildsOnlyMissingMetadataAndKeepsManualMembership() throws Exception {
+        var me = register();
+        var form = json.createObjectNode().put("subject","数学").put("questionText","习题");
+        form.putArray("knowledgePoints").add("函数").add("斜率");
+        var a = ok("POST", "/notes", me, form);
+        var b = ok("POST", "/notes", me, form.put("folder","专题"));
+        ok("POST","/notes/sections",me,json.createObjectNode().put("subject","数学").put("name","空分类"));
+        String path = "/notes?subject=数学&sections=1";
+        var uid = jdbc.queryForObject("SELECT student_id FROM notes WHERE id=?", String.class, a.get("id").asText());
+        jdbc.update("DELETE FROM library_nodes WHERE student_id=?",uid);
+        catalog.run(null);
+        var first = ok("GET",path,me,null);
+        assertEquals(4,first.get("folders").size());
+        assertEquals(1,first.at("/overview/subjects").size());
+        catalog.run(null);
+        assertEquals(first.get("folders"),ok("GET",path,me,null).get("folders"));
+        assertEquals(a,ok("GET","/notes/"+a.get("id").asText(),me,null));
+        assertEquals(b,ok("GET","/notes/"+b.get("id").asText(),me,null));
+        assertEquals(1,ok("GET",path+"&folder=专题",me,null).get("total").asInt());
+    }
+
+    @Test
+    void renameTransferAndExportDoNotLoseQuestionsOrTags() throws Exception {
+        var me = register();
+        var other = register();
+        var form = json.createObjectNode().put("subject","数学").put("questionText","复习题").put("folder","自定义");
+        form.putArray("knowledgePoints").add("原知识点");
+        var note = ok("POST","/notes",me,form);
+        ok("POST","/notes/sections",me,json.createObjectNode().put("subject","物理"));
+        var all = ok("GET","/notes?subject=数学&sections=1",me,null);
+        assertEquals(2,all.get("folders").size());
+        var book = all.at("/overview/subjects/0");
+        var target = all.at("/overview/subjects/1");
+        String url = "/library/"+book.get("id").asText();
+        var rename = action(book,"update").put("name","高数").put("tone",4).put("design","geo");
+        call("POST",url,other,rename).andExpect(status().isNotFound());
+        ok("POST",url,me,rename);
+        call("POST",url,me,rename).andExpect(status().isConflict());
+        var updated = ok("GET","/notes?subject=高数&sections=1",me,null);
+        var changed = updated.at("/overview/subjects/0");
+        assertEquals(book.get("id"),changed.get("id"));
+        assertEquals("自定义",updated.at("/folders/0/name").asText());
+        assertEquals(1,ok("GET","/backup?subject=高数",me,null).get("notes").size());
+        assertEquals(0,ok("GET","/backup?subject=高数",other,null).get("notes").size());
+        call("POST",url,me,action(changed,"remove")).andExpect(status().isBadRequest());
+        ok("POST",url,me,action(changed,"remove").put("target",target.get("id").asText()));
+        var saved = ok("GET","/notes/"+note.get("id").asText(),me,null);
+        assertEquals("物理",saved.get("subject").asText());
+        assertEquals("",saved.get("folder").asText());
+        assertEquals(note.get("knowledgePoints"),saved.get("knowledgePoints"));
+        assertEquals(note.get("questionText"),saved.get("questionText"));
+        catalog.run(null);
+        assertEquals(1,ok("GET","/notes",me,null).at("/overview/subjects").size());
+    }
+
+    @Test
+    void movesArePrivateAndUndoFollowsRenamesButRejectsRevisions() throws Exception {
+        var me = register();
+        var other = register();
+        var form = json.createObjectNode().put("subject","数学").put("questionText","解题");
+        form.putArray("knowledgePoints").add("函数");
+        var a = ok("POST","/notes",me,form);
+        String url = "/notes/"+a.get("id").asText();
+        var folders = ok("GET","/notes?subject=数学&sections=1",me,null).get("folders");
+        var source = folders.get(0);
+        var dest = folders.get(1);
+        var move = action(dest,"move");
+        String endpoint = "/library/"+dest.get("id").asText();
+        move.putArray("notes").add(a);
+        var batch = (ObjectNode)ok("POST",endpoint,me,move);
+        call("POST","/library/undo",other,batch).andExpect(status().isConflict());
+        ok("POST","/library/"+source.get("id").asText(),me,action(source,"update").put("name","专题"));
+        ok("POST","/library/undo",me,batch);
+        var restored = ok("GET",url,me,null);
+        assertEquals("专题",restored.get("folder").asText());
+        assertEquals(a.get("knowledgePoints"),restored.get("knowledgePoints"));
+        call("POST","/library/undo",me,batch).andExpect(status().isConflict());
+        move.putArray("notes").add(restored);
+        batch = (ObjectNode)ok("POST",endpoint,me,move);
+        var moved = ok("GET",url,me,null);
+        ok("PUT",url,me,form.put("version",moved.get("version").asInt()).put("folder","手动"));
+        call("POST","/library/undo",me,batch).andExpect(status().isConflict());
+        assertEquals("手动",ok("GET",url,me,null).get("folder").asText());
+    }
+
+    @Test
+    void booksClassifyWithoutChangingExistingNotes() throws Exception {
+        var me = register();
+        var other = register();
+        var book = json.createObjectNode().put("subject", "编程").put("cloth", 2);
+        ok("POST", "/notes/sections", me, book);
+        call("POST", "/notes/sections", me, book).andExpect(status().isConflict());
+        var chapter = book.deepCopy().put("name", "循环");
+        ok("POST", "/notes/sections", me, chapter);
+        String path = "/notes?subject=编程&sections=1";
+        var empty = ok("GET", path, me, null);
+        assertEquals(2, empty.at("/overview/subjects/0/cloth").asInt());
+        assertEquals(0, empty.at("/total").asInt());
+        assertEquals(0, ok("GET", path, other, null).at("/overview/subjects").size());
+        var form = json.createObjectNode().put("subject", "编程").put("questionText", "i++");
+        form.putArray("knowledgePoints").add("增量").add("循环");
+        call("POST", "/notes", other, form).andExpect(status().isBadRequest());
+        var original = ok("POST", "/notes", me, form);
+        var id = original.get("id").asText();
+        assertEquals(1, ok("GET", path + "&folder=增量", me, null).get("total").asInt());
+        assertEquals(0, ok("GET", path + "&folder=循环", me, null).get("total").asInt());
+        assertEquals(original, ok("GET", "/notes/" + id, me, null));
+        var moved = ok("PUT", "/notes/" + id, me, form.put("folder","循环").put("version",original.get("version").asInt()));
+        assertEquals(original.get("knowledgePoints"), moved.get("knowledgePoints"));
+        ok("POST", "/notes", me, form.put("folder",""));
+        assertEquals(1, ok("GET", path + "&unfiled=1", me, null).get("total").asInt());
+        assertEquals(1, ok("POST", "/reviews?subject=编程&folder=循环", me, null).get("total").asInt());
+        assertEquals(1, ok("GET", path + "&folder=循环", me, null).get("total").asInt());
+        assertEquals(0, ok("GET", path + "&folder=循环", other, null).get("total").asInt());
     }
 
     @Test

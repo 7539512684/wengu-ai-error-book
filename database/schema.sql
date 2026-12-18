@@ -38,6 +38,59 @@ CREATE TABLE IF NOT EXISTS notes (
   FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 空名称表示学科书本，非空名称表示本学科下的自建知识点。已有题目无需回填。
+CREATE TABLE IF NOT EXISTS notebook_sections (
+  student_id VARCHAR(64) NOT NULL,
+  subject VARCHAR(40) NOT NULL,
+  name VARCHAR(200) COLLATE utf8mb4_bin NOT NULL,
+  cloth TINYINT NULL,
+  created_at BIGINT NOT NULL,
+  PRIMARY KEY (student_id, subject, name),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 仅保存手动归类。无记录时按第一个知识点显示，空字符串代表明确选了未分类。
+CREATE TABLE IF NOT EXISTS note_folders (
+  note_id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(200) COLLATE utf8mb4_bin NOT NULL,
+  FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 书架元数据只引用学科和分类，不改写原题。book 与 folder 的空名称分别表示书本和未分类。
+CREATE TABLE IF NOT EXISTS library_nodes (
+  id CHAR(36) PRIMARY KEY,
+  student_id VARCHAR(64) NOT NULL,
+  subject VARCHAR(40) NOT NULL,
+  kind VARCHAR(8) NOT NULL,
+  name VARCHAR(200) COLLATE utf8mb4_bin NOT NULL DEFAULT '',
+  rank_no INT NOT NULL DEFAULT 2147483647,
+  tone TINYINT NULL,
+  design VARCHAR(8) NOT NULL DEFAULT 'auto',
+  pattern_no TINYINT NOT NULL DEFAULT 0,
+  photo MEDIUMTEXT NULL,
+  archived BOOLEAN NOT NULL DEFAULT FALSE,
+  revision INT NOT NULL DEFAULT 1,
+  UNIQUE KEY library_key (student_id, subject, kind, name),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- NULL 标记跟随知识点，空字符串标记明确移到未分类。一次批量移动共用 batch_id。
+CREATE TABLE IF NOT EXISTS library_moves (
+  batch_id CHAR(36) NOT NULL,
+  note_id VARCHAR(64) NOT NULL,
+  student_id VARCHAR(64) NOT NULL,
+  subject VARCHAR(40) NOT NULL,
+  previous_name VARCHAR(200) NULL,
+  previous_id CHAR(36) NOT NULL,
+  target_id CHAR(36) NOT NULL,
+  note_version INT NOT NULL,
+  source VARCHAR(16) NOT NULL DEFAULT 'manual',
+  created_at BIGINT NOT NULL,
+  undone BOOLEAN NOT NULL DEFAULT FALSE,
+  PRIMARY KEY (batch_id, note_id),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 每轮每题一行。rating 为空表示尚未完成，仅已自评的记录计入复习次数。
 CREATE TABLE IF NOT EXISTS review_records (
   round_id CHAR(36) NOT NULL,

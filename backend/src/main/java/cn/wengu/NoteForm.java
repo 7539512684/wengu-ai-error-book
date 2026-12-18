@@ -61,7 +61,7 @@ record NoteForm(
     static NoteForm parse(JsonNode obj) {
         String subject = field(obj, "subject", 40);
         String question = field(obj, "questionText", 20000);
-        require(SUBJECTS.contains(subject) && !question.isBlank());
+        require(!subject.isBlank() && !question.isBlank());
         String cause = field(obj, "errorType", 100);
         var tags = obj.path("knowledgePoints");
         require(tags.isMissingNode() || (tags.isArray() && tags.size() <= 50));

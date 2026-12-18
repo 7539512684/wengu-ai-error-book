@@ -1,0 +1,1801 @@
+.wg * {
+    box-sizing: border-box;
+}
+.wg {
+    --bg: #f6f7fb;
+    --paper: #fff;
+    --ink: #20243c;
+    --soft: #687089;
+    --rule: #e8eaf2;
+    --brand: #584bde;
+    --wash: #efedff;
+    --teal: #167961;
+    --ok: #e5f7f1;
+    --shade: #f7f8fc;
+    --shadow: 0 4px 16px #3b407005;
+    color: var(--ink);
+    background: var(--bg);
+    margin: 0;
+    font:
+        15px/1.55 'Segoe UI',
+        'Microsoft YaHei UI',
+        'PingFang SC',
+        sans-serif;
+    min-height: 100vh;
+}
+.dark .wg {
+    color-scheme: dark;
+    --paper: #24273a;
+    --bg: #191b2a;
+    --ink: #f3f3fa;
+    --rule: #393f55;
+    --soft: #afb4ce;
+    --brand: #b4a9ff;
+    --wash: #37335d;
+    --teal: #74d6bc;
+    --ok: #23463d;
+    --shade: #2e3246;
+}
+.wg h1,
+.wg h2,
+.wg h3,
+.wg p {
+    margin: 0;
+}
+.wg h1 {
+    font-size: 30px;
+    letter-spacing: -0.8px;
+    line-height: 1.4;
+}
+.wg h2 {
+    font-size: 21px;
+    letter-spacing: -0.3px;
+}
+.wg h3 {
+    font-size: 16px;
+}
+.wg small,
+.wg .small {
+    font-size: 13px;
+}
+.wg .muted,
+.wg small {
+    color: var(--soft);
+}
+.wg strong,
+.wg b {
+    font-weight: 650;
+}
+.wg button,
+.wg input,
+.wg select,
+.wg textarea {
+    color: inherit;
+    font: inherit;
+}
+.wg button {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    transition:
+        color 0.15s,
+        background 0.15s,
+        box-shadow 0.15s,
+        transform 0.2s;
+}
+.wg button:focus-visible,
+.wg input:focus-visible,
+.wg textarea:focus-visible,
+.wg select:focus-visible {
+    outline: 3px solid #9589ff;
+    outline-offset: 3px;
+}
+.wg button:active {
+    transform: scale(0.98);
+}
+.wg svg.lucide {
+    flex: none;
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.85;
+}
+.wg button:hover {
+    color: var(--brand);
+}
+.wg .row,
+.wg .line,
+.wg .bar,
+.wg .brand,
+.wg .profile,
+.wg .primary,
+.wg .secondary,
+.wg .iconbox,
+.wg .tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.wg .line {
+    justify-content: space-between;
+}
+.wg .wrap {
+    flex-wrap: wrap;
+}
+.wg .stack {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+.wg .panel {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+.wg .padded {
+    padding: 26px;
+}
+.wg .primary,
+.wg .secondary {
+    padding: 11px 19px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    min-height: 44px;
+}
+.wg .primary {
+    background: #5c50df;
+    color: white;
+    box-shadow: 0 3px 7px #584bd521;
+}
+.wg .primary:hover {
+    color: white;
+    background: #493dcc;
+}
+.wg .secondary {
+    border: 1px solid var(--rule);
+    background: var(--paper);
+}
+.wg .secondary:hover,
+.wg .tab:hover,
+.wg .iconbtn:hover {
+    background: var(--wash);
+    color: var(--brand);
+}
+.wg .link {
+    color: var(--brand);
+    font-weight: 600;
+    font-size: 14px;
+}
+.wg .link:hover {
+    text-decoration: underline;
+}
+.wg .link .lucide {
+    width: 16px;
+}
+.wg .iconbtn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--soft);
+    flex: none;
+}
+.wg .danger {
+    color: #d7544e;
+}
+.wg .full {
+    width: 100%;
+}
+.wg .tag {
+    width: max-content;
+    max-width: 100%;
+    border-radius: 7px;
+    padding: 4px 10px;
+    background: var(--wash);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+}
+.wg .tag.ok {
+    background: var(--ok);
+    color: var(--teal);
+}
+.wg .tag.gray {
+    background: var(--shade);
+    color: var(--soft);
+}
+.wg .tag .lucide {
+    width: 14px;
+    height: 14px;
+}
+.wg header {
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+}
+.wg .bar {
+    justify-content: space-between;
+    max-width: 1260px;
+    margin: auto;
+    padding: 0 44px;
+    height: 78px;
+}
+.wg .brand {
+    font-size: 21px;
+    letter-spacing: -1px;
+    color: var(--ink);
+    font-weight: 750;
+    gap: 10px;
+}
+.wg .mark {
+    width: 39px;
+    height: 39px;
+}
+.wg .profile {
+    font-size: 14px;
+    font-weight: 600;
+    gap: 9px;
+}
+.wg .profile .lucide {
+    color: var(--soft);
+    width: 16px;
+}
+.wg .avatar {
+    background: #ffddbb;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 50%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+.wg .avatar.big {
+    width: 62px;
+    height: 62px;
+}
+.wg .avatar svg {
+    width: 100%;
+    height: 100%;
+}
+.wg nav {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    gap: 34px;
+}
+.wg nav a {
+    position: relative;
+    font-weight: 550;
+    color: var(--soft);
+    padding: 0 8px;
+}
+.wg nav a.current {
+    color: var(--brand);
+    font-weight: 700;
+}
+.wg nav a.current:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 5px;
+    right: 5px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--brand);
+}
+.wg main {
+    max-width: 1184px;
+    padding: 36px 40px 105px;
+    margin: auto;
+}
+.wg .greet {
+    margin-bottom: 24px;
+}
+.wg .greet p {
+    color: var(--soft);
+    margin-top: 6px;
+    font-size: 15px;
+}
+.wg .greet h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.wg .sun {
+    color: #f4a631;
+    transform: rotate(-12deg);
+    display: inline-flex;
+}
+.wg .sun svg.lucide {
+    width: 29px;
+    height: 29px;
+    fill: #ffce60;
+    stroke-width: 2.2;
+}
+.wg .date {
+    font-size: 14px;
+    color: var(--soft);
+    gap: 9px;
+}
+.wg .date .lucide {
+    width: 18px;
+}
+.wg .choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+.wg .choice {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    text-align: left;
+    justify-content: flex-start;
+    gap: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 26px 26px 24px;
+    height: 208px;
+    color: #23234b;
+    background: linear-gradient(125deg, #efefff, #e1dfff);
+    border: 1px solid #dedafe;
+}
+.wg .choice:nth-child(2) {
+    background: linear-gradient(125deg, #e7f8f4, #d3f3ec);
+    border-color: #c9ede4;
+    color: #143f3b;
+}
+.wg .choice:nth-child(3) {
+    background: linear-gradient(125deg, #fff2e4, #ffe4cb);
+    border-color: #ffdec0;
+    color: #553623;
+}
+.wg .choice:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px #3b407014;
+}
+.wg .choice:hover b {
+    transform: translateX(4px);
+}
+.wg .choice h2 {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+.wg .choice p {
+    margin-top: 5px;
+    font-size: 14px;
+    opacity: 0.76;
+}
+.wg .choice b {
+    position: absolute;
+    left: 26px;
+    bottom: 25px;
+    width: 40px;
+    height: 40px;
+    background: #ffffffdc;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #564bd7;
+    transition: transform 0.2s;
+}
+.wg .choice:nth-child(2) b {
+    color: #208b79;
+}
+.wg .choice:nth-child(3) b {
+    color: #da7035;
+}
+.wg .choice b svg {
+    width: 21px;
+    height: 21px;
+}
+.wg .art {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 57%;
+    max-width: 204px;
+    max-height: 142px;
+    z-index: -1;
+    pointer-events: none;
+}
+.wg .titlebar {
+    margin: 33px 0 15px;
+}
+.wg .titlebar .link,
+.wg .more {
+    color: var(--soft);
+    font-weight: 500;
+    font-size: 14px;
+    gap: 3px;
+}
+.wg .more svg {
+    width: 16px;
+}
+.wg .items {
+    padding: 0 24px;
+    overflow: hidden;
+}
+.wg .item {
+    width: 100%;
+    padding: 17px 0;
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) 100px 124px 20px;
+    gap: 16px;
+    justify-content: initial;
+    text-align: left;
+}
+.wg .item + .item {
+    border-top: 1px solid var(--rule);
+}
+.wg .iconbox {
+    width: 46px;
+    height: 46px;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 650;
+    color: var(--c);
+    background: var(--b);
+}
+.wg .iconbox .lucide {
+    width: 24px;
+    height: 24px;
+}
+.wg .item .name {
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.wg .item small {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 4px;
+}
+.wg .item .chev {
+    color: var(--soft);
+    display: flex;
+}
+.wg .item .chev svg {
+    width: 17px;
+}
+.wg .item .time {
+    font-size: 13px;
+    color: var(--soft);
+    text-align: right;
+}
+.wg .item .tag {
+    justify-self: center;
+}
+.wg .item .copy {
+    min-width: 0;
+}
+.wg .empty {
+    padding: 46px 10px;
+    text-align: center;
+    color: var(--soft);
+}
+.wg .tutor {
+    position: fixed;
+    right: 27px;
+    bottom: 25px;
+    z-index: 8;
+    display: flex;
+    gap: 0;
+    filter: drop-shadow(0 6px 11px #4038871e);
+}
+.wg .tutor > span:first-child {
+    position: relative;
+    background: var(--paper);
+    font-size: 14px;
+    font-weight: 650;
+    padding: 10px 17px;
+    border-radius: 16px 16px 3px 16px;
+    border: 1px solid var(--rule);
+    margin-right: 9px;
+}
+.wg .tutorface {
+    background: linear-gradient(145deg, #e5ddff, #b6b1ff);
+    border-radius: 50%;
+    display: inline-flex;
+    overflow: hidden;
+    width: 64px;
+    height: 64px;
+    border: 3px solid white;
+    flex-shrink: 0;
+    position: relative;
+}
+.wg .tutorface svg {
+    width: 100%;
+    height: 100%;
+}
+.wg .tutor:hover .tutorface {
+    box-shadow: 0 0 0 5px #8877ed30;
+}
+.wg .tutorface.sm {
+    width: 42px;
+    height: 42px;
+    border: 0;
+}
+.wg dialog {
+    padding: 0;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: 22px;
+    box-shadow: 0 16px 80px #17133533;
+    width: min(650px, 94vw);
+    max-height: 92dvh;
+}
+.wg dialog::backdrop {
+    background: #16183055;
+    backdrop-filter: blur(3px);
+}
+.wg .dialoghdr,
+.wg .dialogfoot {
+    position: sticky;
+    top: 0;
+    padding: 18px 24px;
+    background: var(--paper);
+    z-index: 1;
+    border-bottom: 1px solid var(--rule);
+}
+.wg .dialogfoot {
+    bottom: 0;
+    border-bottom: 0;
+    border-top: 1px solid var(--rule);
+    padding: 16px 24px;
+}
+.wg .dialoghdr h2 {
+    font-size: 19px;
+}
+.wg .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+.wg .wide {
+    grid-column: 1/-1;
+}
+.wg label.field {
+    font-weight: 600;
+    font-size: 14px;
+    display: grid;
+    gap: 7px;
+    align-content: start;
+}
+.wg input,
+.wg select,
+.wg textarea {
+    min-width: 0;
+    width: 100%;
+    background: var(--paper);
+    border-radius: 11px;
+    border: 1px solid var(--rule);
+    padding: 11px 13px;
+    font-size: 14px;
+    font-weight: 400;
+    outline-color: var(--brand);
+}
+.wg textarea {
+    resize: vertical;
+    display: block;
+}
+.wg input::placeholder,
+.wg textarea::placeholder {
+    color: var(--soft);
+    opacity: 0.84;
+}
+.wg select {
+    cursor: pointer;
+}
+.wg .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.wg .tab {
+    padding: 8px 16px;
+    border-radius: 10px;
+    color: var(--soft);
+    font-size: 14px;
+}
+.wg .tab.on {
+    background: var(--wash);
+    color: var(--brand);
+    font-weight: 600;
+}
+.wg .search {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 12px;
+    color: var(--soft);
+    padding-left: 12px;
+    gap: 6px;
+}
+.wg .search input {
+    border: none;
+    background: transparent;
+    width: 220px;
+}
+.wg .filters {
+    margin-bottom: 16px;
+    gap: 16px;
+}
+.wg .filters select {
+    width: auto;
+}
+.wg .headnote {
+    margin-bottom: 24px;
+}
+.wg .headnote p {
+    color: var(--soft);
+    margin-top: 5px;
+}
+.wg .section {
+    padding: 18px;
+    background: var(--shade);
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+}
+.wg .section h3,
+.wg .section h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--soft);
+}
+.wg .section p,
+.wg .pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+.wg .answer {
+    background: var(--wash);
+    color: var(--brand);
+}
+.wg .answer h3 {
+    color: inherit;
+}
+.wg .answer p {
+    font-size: 20px;
+    font-weight: 600;
+}
+.wg .tip {
+    font-size: 13px;
+    color: var(--soft);
+    line-height: 1.65;
+}
+.wg .drop {
+    cursor: pointer;
+    display: grid;
+    gap: 7px;
+    text-align: center;
+    justify-items: center;
+    background: var(--shade);
+    padding: 30px 14px;
+    border: 1.5px dashed #a19be0;
+    border-radius: 16px;
+}
+.wg .drop .lucide {
+    width: 40px;
+    height: 40px;
+    color: var(--brand);
+}
+.wg .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: 20px;
+}
+.wg .work .stack {
+    gap: 18px;
+}
+.wg .back {
+    margin: 0 0 19px;
+    font-size: 14px;
+    color: var(--soft);
+}
+.wg .back svg {
+    width: 17px;
+}
+.wg .actionbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+}
+.wg .actionbar button {
+    flex: 1;
+    white-space: nowrap;
+}
+.wg #chat {
+    width: 400px;
+    max-width: 96vw;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 15;
+    border: 1px solid var(--rule);
+    box-shadow: 0 10px 70px #1a1c4136;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--paper);
+}
+.wg #chat[hidden] {
+    display: none;
+}
+.wg #chat .dialoghdr {
+    padding: 15px 18px;
+}
+.wg #history {
+    min-height: 170px;
+    max-height: 44dvh;
+    overflow: auto;
+    background: var(--shade);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+.wg .bubble {
+    background: var(--paper);
+    align-self: flex-start;
+    max-width: 94%;
+    border-radius: 4px 14px 14px 14px;
+    padding: 12px 14px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+.wg .bubble.me {
+    align-self: flex-end;
+    background: #6053e2;
+    color: #fff;
+    border-radius: 14px 14px 4px 14px;
+}
+.wg .chatbottom {
+    padding: 14px;
+    display: grid;
+    gap: 12px;
+}
+.wg .prompt {
+    font-size: 13px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 5px 10px;
+}
+.wg .toast {
+    position: fixed;
+    z-index: 90;
+    background: #24243c;
+    color: white;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 4px 16px #14112b30;
+    padding: 11px 22px;
+    border-radius: 14px;
+    font-size: 14px;
+    max-width: 94vw;
+    width: max-content;
+}
+.wg .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+.wg .stats .panel {
+    min-width: 0;
+}
+.wg .stats h2 {
+    font-size: 18px;
+}
+.wg .ring {
+    width: 164px;
+    flex: none;
+}
+.wg .stats .legend {
+    flex: 1;
+    min-width: 110px;
+    gap: 11px;
+}
+.wg .legend button {
+    font-size: 14px;
+}
+.wg .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 4px;
+}
+.wg .dist {
+    gap: 36px;
+    margin-top: 16px;
+    justify-content: center;
+}
+.wg .settings {
+    max-width: 780px;
+    margin: auto;
+}
+.wg .setting {
+    padding: 19px 0;
+    border-bottom: 1px solid var(--rule);
+    gap: 12px;
+}
+.wg .setting:last-child {
+    border: none;
+}
+.wg .setting select {
+    width: auto;
+}
+.wg .setting .lucide {
+    color: var(--soft);
+}
+.wg .login {
+    max-width: 455px;
+    margin: 6vh auto 0;
+}
+.wg .login .brand {
+    margin: 0 auto 26px;
+    justify-content: center;
+}
+.wg .login .panel {
+    padding: 35px;
+}
+.wg .login h1 {
+    font-size: 26px;
+}
+.wg .login .stack {
+    gap: 18px;
+}
+.wg .center {
+    text-align: center;
+}
+.wg .mini-hint {
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--shade);
+    font-size: 13px;
+    color: var(--soft);
+}
+.wg .photo {
+    max-width: 100%;
+    max-height: 250px;
+    border-radius: 12px;
+    object-fit: contain;
+}
+@media (max-width: 1000px) {
+    .wg .bar {
+        padding: 0 24px;
+    }
+    .wg nav {
+        gap: 14px;
+    }
+    .wg main {
+        padding: 30px 24px 110px;
+    }
+    .wg .choice {
+        padding: 20px;
+        height: 190px;
+    }
+    .wg .choice b {
+        left: 20px;
+        bottom: 21px;
+    }
+    .wg .art {
+        width: 61%;
+    }
+    .wg .choice h2 {
+        font-size: 21px;
+    }
+    .wg .item {
+        grid-template-columns: 46px minmax(0, 1fr) 88px 102px 16px;
+    }
+    .wg .dist {
+        gap: 20px;
+    }
+    .wg .ring {
+        width: 134px;
+    }
+    .wg .padded {
+        padding: 20px;
+    }
+}
+@media (max-width: 760px) {
+    .wg .bar {
+        height: 63px;
+        padding: 0 18px;
+    }
+    .wg .brand {
+        font-size: 19px;
+    }
+    .wg .mark {
+        width: 34px;
+        height: 34px;
+    }
+    .wg nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: auto;
+        background: var(--paper);
+        border-top: 1px solid var(--rule);
+        z-index: 10;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .wg nav a {
+        font-size: 12px;
+        gap: 4px;
+        padding: 10px 0;
+        flex-direction: column;
+    }
+    .wg nav a.current:after {
+        display: none;
+    }
+    .wg nav svg.lucide {
+        width: 22px;
+        height: 22px;
+    }
+    .wg main {
+        padding: 22px 16px 145px;
+    }
+    .wg .greet {
+        margin-bottom: 18px;
+    }
+    .wg .greet p,
+    .wg .headnote p {
+        font-size: 14px;
+    }
+    .wg .greet h1,
+    .wg h1 {
+        font-size: 24px;
+    }
+    .wg h2 {
+        font-size: 19px;
+    }
+    .wg .date {
+        display: none;
+    }
+    .wg .choices {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .wg .choice {
+        height: 107px;
+        border-radius: 17px;
+        justify-content: center;
+        padding: 12px 20px;
+    }
+    .wg .art {
+        width: 132px;
+        max-height: 104px;
+        right: 6px;
+    }
+    .wg .choice h2 {
+        font-size: 20px;
+    }
+    .wg .choice p {
+        font-size: 13px;
+    }
+    .wg .choice b {
+        display: none;
+    }
+    .wg .titlebar {
+        margin: 22px 0 12px;
+    }
+    .wg .item {
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        gap: 11px;
+        padding: 15px 0;
+    }
+    .wg .iconbox {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+    .wg .item .time,
+    .wg .item .chev {
+        display: none;
+    }
+    .wg .items {
+        padding: 0 14px;
+    }
+    .wg .item .name {
+        font-size: 14px;
+    }
+    .wg .item small {
+        font-size: 12px;
+    }
+    .wg .item .tag {
+        font-size: 11px;
+        padding: 3px 7px;
+    }
+    .wg .tutor {
+        bottom: 82px;
+        right: 14px;
+    }
+    .wg .tutorface {
+        width: 55px;
+        height: 55px;
+    }
+    .wg .tutor > span:first-child {
+        display: none;
+    }
+    .wg .work,
+    .wg .stats {
+        grid-template-columns: 1fr;
+    }
+    .wg .padded {
+        padding: 17px;
+    }
+    .wg .dialoghdr,
+    .wg .dialogfoot {
+        padding: 13px 16px;
+    }
+    .wg .dialogfoot {
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+    .wg .primary,
+    .wg .secondary {
+        padding: 10px 13px;
+        min-height: 43px;
+        font-size: 14px;
+    }
+    .wg .tab {
+        padding: 8px 10px;
+    }
+    .wg .filters .search {
+        flex: 1;
+        min-width: 130px;
+    }
+    .wg .search input {
+        width: 100%;
+    }
+    .wg .headnote {
+        margin-bottom: 18px;
+    }
+    .wg .headnote .primary {
+        flex: none;
+    }
+    .wg .dist {
+        gap: 25px;
+    }
+    .wg .setting {
+        flex-wrap: wrap;
+    }
+    .wg .login {
+        margin: 2vh auto;
+    }
+    .wg .login .panel {
+        padding: 24px;
+    }
+    .wg #chat {
+        right: 2vw;
+        bottom: 12px;
+    }
+    .wg .toast {
+        bottom: 90px;
+    }
+    .wg .fields {
+        gap: 12px;
+    }
+    .wg input,
+    .wg textarea,
+    .wg select {
+        font-size: 16px;
+    }
+    .wg .row.wrap {
+        row-gap: 9px;
+    }
+    .wg .actionbar {
+        justify-content: stretch;
+    }
+    .wg .profile span.name {
+        display: none;
+    }
+}
+@media (max-width: 380px) {
+    .wg .choice {
+        padding: 14px;
+    }
+    .wg .art {
+        right: -6px;
+        width: 119px;
+    }
+    .wg .fields {
+        grid-template-columns: 1fr;
+    }
+    .wg .dist {
+        gap: 14px;
+    }
+    .wg .ring {
+        width: 113px;
+    }
+    .wg .item .tag {
+        display: none;
+    }
+    .wg .item {
+        grid-template-columns: 40px minmax(0, 1fr);
+    }
+}
+.wg .toast {
+    pointer-events: none;
+}
+@media (min-width: 761px) and (max-width: 1480px) {
+    .wg .tutor {
+        flex-direction: column;
+        right: 16px;
+        gap: 8px;
+    }
+    .wg .tutor > span:first-child {
+        margin: 0;
+        font-size: 13px;
+        padding: 7px 12px;
+    }
+}
+@media (min-width: 761px) and (max-width: 1300px) {
+    .wg .tutor > span:first-child {
+        display: none;
+    }
+    .wg .tutor {
+        right: 10px;
+        bottom: 12px;
+    }
+    .wg .tutorface {
+        width: 54px;
+        height: 54px;
+    }
+}
+@media (max-width: 520px) {
+    .wg .fields label:has(input[name='tags']),
+    .wg .fields label:has(input[name='wrong']) {
+        grid-column: 1/-1;
+    }
+    .wg .actionbar {
+        padding-bottom: 12px;
+    }
+    .wg .tutor {
+        right: 8px;
+        bottom: 73px;
+    }
+}
+.wg {
+    min-height: 100dvh;
+}
+.wg :where(label, button, a) {
+    -webkit-tap-highlight-color: transparent;
+}
+.wg button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.wg a,
+.wg label.camera,
+.wg label.link {
+    cursor: pointer;
+}
+.wg nav a,
+.wg a.link,
+.wg .more,
+.wg .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+}
+.wg nav a:hover,
+.wg a.item:hover,
+.wg .legend a:hover,
+.wg .draft a:hover,
+.wg a.line:hover {
+    color: var(--brand);
+}
+.wg nav a {
+    text-decoration: none;
+}
+.wg .item {
+    display: grid;
+    text-decoration: none;
+    gap: 16px;
+}
+.wg .item .name,
+.wg .item small {
+    display: block;
+}
+.wg .items a {
+    transition: color 0.16s;
+}
+.wg .item .tag {
+    line-height: 1.55;
+}
+.wg .profile .name {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.wg .avatar img,
+.wg .tutorface img {
+    width: 100%;
+    height: 100%;
+}
+.wg .tutorface img {
+    object-fit: contain;
+}
+.wg .profile {
+    padding: 4px 0;
+}
+.wg .top {
+    margin-bottom: 14px;
+}
+.wg .choice {
+    align-items: start;
+    justify-content: start;
+    gap: 0;
+}
+.wg .choice .art {
+    height: auto;
+}
+.wg .choice:active {
+    transform: scale(0.98);
+}
+.wg .choice p {
+    line-height: 1.6;
+}
+.wg .draft {
+    padding: 14px 0;
+}
+.wg .draft + .draft {
+    border-top: 1px solid var(--rule);
+}
+.wg .draft a {
+    min-width: 0;
+    word-break: break-word;
+}
+.wg .draft .tag {
+    min-width: max-content;
+}
+.wg .greet h1 {
+    overflow-wrap: anywhere;
+}
+.wg .panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.wg .empty {
+    justify-items: center;
+}
+.wg .tutor,
+.wg nav {
+    isolation: isolate;
+}
+.wg .mini-hint.danger,
+.wg .danger {
+    color: light-dark(#a43936, #ff9891);
+}
+.wg .link.danger:hover {
+    color: #d24643;
+}
+.wg dialog {
+    margin: auto;
+    inset: 0;
+    overscroll-behavior: contain;
+}
+.wg dialog[open] {
+    display: block;
+}
+body:has(.wg dialog[open]) {
+    overflow: hidden;
+}
+.wg .dialogfoot,
+.wg .dialoghdr {
+    padding-inline: 24px;
+}
+.wg .fields,
+.wg .field {
+    min-width: 0;
+}
+.wg .photo {
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    object-fit: contain;
+}
+.wg .work .photo {
+    max-height: 420px;
+}
+.wg .work .stack {
+    gap: 16px;
+}
+.wg .work .section {
+    min-width: 0;
+}
+.wg .work .katex-display,
+.wg .bubble .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 3px;
+}
+.wg .work pre,
+.wg .bubble pre {
+    white-space: pre-wrap;
+}
+.wg .work ul,
+.wg .bubble ul {
+    list-style: disc;
+    padding-left: 20px;
+}
+.wg .work ol,
+.wg .bubble ol {
+    list-style: decimal;
+    padding-left: 20px;
+}
+.wg .section p,
+.wg .bubble p {
+    margin: 0 0 6px;
+    white-space: pre-line;
+}
+.wg .work h3,
+.wg .bubble h3 {
+    font-weight: 650;
+}
+.wg .bubble {
+    white-space: normal;
+}
+.wg .bubble.me {
+    max-width: 88%;
+}
+.wg .suggestion {
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    margin-top: 10px;
+    gap: 8px;
+}
+.wg .prompt:hover {
+    background: var(--wash);
+}
+.wg .toast {
+    top: 88px;
+    bottom: auto;
+}
+.wg .filters input[type='date'] {
+    width: 158px;
+}
+.wg .filters label input,
+.wg .filters select,
+.wg .filters input {
+    min-height: 44px;
+}
+.wg .filters {
+    gap: 10px;
+}
+.wg .search {
+    padding: 0 6px 0 12px;
+    align-items: center;
+}
+.wg .search input {
+    width: 180px;
+    padding-inline: 0;
+}
+.wg .search button {
+    flex: none;
+}
+.wg .tabs {
+    align-items: center;
+}
+.wg .tabs .tab {
+    padding: 9px 14px;
+}
+.wg .settings {
+    padding-top: 8px;
+}
+.wg input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: #6558e7;
+}
+.wg .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 0 9px 0 15px;
+    color: var(--soft);
+    font-weight: 400;
+}
+.wg .input-wrap:focus-within {
+    box-shadow: 0 0 0 2px #9084ee;
+}
+.wg .input-wrap input {
+    border: none;
+    padding: 0;
+    min-height: 48px;
+    color: var(--ink);
+    outline: none;
+}
+.wg .input-wrap input:focus-visible {
+    outline: none;
+}
+.wg.account-bg {
+    background:
+        radial-gradient(ellipse at 14% 16%, #ab99ff26, transparent 47%),
+        radial-gradient(ellipse at 90% 82%, #5bd1ba24, transparent 46%), var(--bg);
+    display: flex;
+    align-items: center;
+}
+.wg.account-bg main {
+    width: 100%;
+    padding: 28px 16px;
+}
+.wg .login {
+    margin: 0 auto;
+    max-width: 430px;
+}
+.wg .login .brand {
+    margin: 0 auto 24px;
+}
+.wg .login .panel {
+    box-shadow: 0 18px 70px #28246c0c;
+}
+.wg .login h1 {
+    margin-bottom: 4px;
+    font-weight: 720;
+}
+.wg .login .primary {
+    min-height: 48px;
+}
+.wg .login .brand {
+    font-size: 23px;
+}
+.wg h1,
+.wg h2,
+.wg h3 {
+    font-weight: 680;
+}
+.wg h2 {
+    line-height: 1.5;
+}
+.wg .legend a {
+    font-size: 14px;
+    gap: 6px;
+    justify-content: flex-start;
+}
+.wg .legend a b {
+    margin-left: auto;
+}
+.wg .legend small {
+    min-width: 38px;
+    text-align: right;
+}
+.wg .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+.wg .number {
+    padding: 20px 26px;
+}
+.wg .number strong {
+    font-size: 30px;
+    font-weight: 700;
+    display: block;
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+}
+.wg .number .lucide,
+.wg .empty-icon {
+    color: var(--brand);
+}
+.wg .graph {
+    min-width: 0;
+    margin-top: 12px;
+    cursor: pointer;
+}
+.wg .ring {
+    box-shadow: none;
+    position: relative;
+    aspect-ratio: 1;
+    cursor: pointer;
+}
+.wg .ring-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.wg .ring-label b {
+    font-size: 26px;
+}
+.wg .progress-row {
+    display: grid;
+    grid-template-columns: 84px minmax(40px, 1fr) 68px;
+    align-items: center;
+    gap: 12px;
+}
+.wg .progress-row small {
+    text-align: right;
+}
+.wg .track {
+    border-radius: 10px;
+    background: var(--shade);
+    height: 12px;
+    overflow: hidden;
+}
+.wg .track span {
+    display: block;
+    height: 100%;
+    border-radius: 10px;
+}
+.wg .empty-icon {
+    height: 32px;
+    width: 32px;
+}
+.wg .recharts-wrapper,
+.wg .recharts-responsive-container {
+    min-width: 0;
+}
+.wg .legend {
+    line-height: 1.6;
+}
+.wg .legend .dot {
+    flex: none;
+}
+.wg .item .chev {
+    justify-self: end;
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+    .wg nav {
+        gap: 8px;
+    }
+    .wg nav a {
+        font-size: 14px;
+        padding: 0 4px;
+    }
+    .wg .profile .name {
+        max-width: 72px;
+    }
+    .wg .brand {
+        font-size: 18px;
+    }
+    .wg .dist {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    .wg .actionbar {
+        flex-wrap: wrap;
+    }
+    .wg .actionbar button {
+        padding-inline: 9px;
+    }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+    .wg .profile .name,
+    .wg .profile .lucide {
+        display: none;
+    }
+    .wg .dist {
+        display: grid;
+        justify-items: center;
+    }
+    .wg .dist .legend {
+        width: 100%;
+    }
+    .wg .choice p {
+        font-size: 13px;
+    }
+}
+@media (max-width: 760px) {
+    .wg .dialoghdr,
+    .wg .dialogfoot {
+        padding-inline: 15px;
+    }
+    .wg .item {
+        gap: 10px;
+    }
+    .wg .choice {
+        justify-content: center;
+        gap: 0;
+    }
+    .wg nav a {
+        width: 100%;
+        gap: 3px;
+    }
+    .wg .tutor {
+        z-index: 9;
+    }
+    .wg .brand {
+        font-size: 18px;
+    }
+    .wg .filters input[type='date'] {
+        width: calc(50% - 5px);
+        min-width: 110px;
+        padding-inline: 8px;
+    }
+    .wg .search input {
+        width: 100%;
+        font-size: 14px;
+    }
+    .wg .filters > .row {
+        flex: 1;
+        min-width: 100%;
+    }
+    .wg .filters select {
+        flex: 0 1 auto;
+        max-width: 48%;
+        padding: 8px;
+        font-size: 14px;
+    }
+    .wg .filters .tab {
+        padding: 8px 10px;
+    }
+    .wg .numbers {
+        gap: 10px;
+    }
+    .wg .number {
+        padding: 13px;
+    }
+    .wg .number strong {
+        font-size: 23px;
+    }
+    .wg .number .row {
+        font-size: 13px;
+        gap: 6px;
+    }
+    .wg .number .lucide {
+        width: 16px;
+        height: 16px;
+    }
+    .wg .stats {
+        gap: 13px;
+    }
+    .wg .stats .wide {
+        grid-column: 1;
+    }
+    .wg .work .actionbar {
+        position: sticky;
+        bottom: 72px;
+        background: var(--paper);
+        padding: 12px 0 16px;
+        z-index: 3;
+    }
+    .wg nav {
+        padding-right: 62px;
+        gap: 0;
+    }
+    .wg .tutor {
+        z-index: 11;
+        right: 9px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+    .wg .tutorface {
+        width: 44px;
+        height: 44px;
+    }
+    .wg nav a {
+        padding-inline: 1px;
+    }
+    @media (max-width: 355px) {
+        .wg nav a {
+            font-size: 11px;
+        }
+    }
+    .wg #chat {
+        width: 100vw;
+        max-width: none;
+        right: 0;
+        bottom: 0;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        border: 0;
+        border-radius: 0;
+    }
+    .wg #history {
+        max-height: none;
+        min-height: 0;
+        flex: 1;
+    }
+    .wg #chat .chatbottom {
+        padding-bottom: calc(15px + env(safe-area-inset-bottom));
+    }
+    .wg .login .panel {
+        padding: 26px 22px;
+    }
+    .wg .item .tag {
+        font-size: 11px;
+    }
+    .wg .stats .dist {
+        gap: 16px;
+    }
+    .wg .ring {
+        width: 132px;
+    }
+    .wg .setting select {
+        font-size: 14px;
+    }
+    .wg .toast {
+        top: 72px;
+    }
+}
+@media (max-width: 410px) {
+    .wg .number .lucide {
+        display: none;
+    }
+    .wg .stats .ring {
+        width: 110px;
+    }
+    .wg .stats .legend .row {
+        gap: 5px;
+    }
+    .wg .stats .legend a {
+        font-size: 13px;
+    }
+    .wg .legend small {
+        min-width: 30px;
+    }
+    .wg .stats .dist {
+        gap: 8px;
+    }
+    .wg .login .line {
+        flex-wrap: wrap;
+    }
+    .wg .progress-row {
+        grid-template-columns: 68px 1fr 54px;
+    }
+    .wg .work .actionbar button {
+        font-size: 13px;
+        padding-inline: 9px;
+    }
+    .wg .tabs .tab {
+        padding-inline: 9px;
+    }
+    .wg .settings .line {
+        gap: 14px;
+    }
+}
+@media (max-width: 355px) {
+    .wg .stats .dist {
+        flex-direction: column;
+    }
+    .wg .stats .legend {
+        width: 100%;
+    }
+    .wg .choice p {
+        font-size: 12px;
+        max-width: 62%;
+    }
+    .wg .work .actionbar button {
+        min-width: 100%;
+    }
+    .wg .profile > svg {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wg * {
+        transition: none !important;
+    }
+}

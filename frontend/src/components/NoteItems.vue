@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from 'vue';
 import { useRoute } from 'vue-router';
-import { ChevronRight, Clock3, CircleCheck } from 'lucide-vue-next';
+import { folderColor } from './library';
+import type { Folder } from '../model';
+import { ChevronRight, Clock3, CircleCheck, GripVertical, Square, SquareCheck } from 'lucide-vue-next';
 import type { Entry } from '../model';
 import { noteTitle } from '../notebookScope';
 import { useCovers } from '../stores/covers';
@@ -14,7 +16,31 @@ const props = defineProps<{
   recent?: boolean;
   previewId?: string;
   cards?: boolean;
+  folders?: Folder[];
+  picks?: Map<string, Entry>;
+  batch?: boolean;
 }>();
+const emit = defineEmits<{
+  drag: [item: Entry];
+  end: [];
+  toggle: [item: Entry];
+}>();
+function start(e: DragEvent, item: Entry) {
+  if (!e.dataTransfer || !props.folders) return;
+  e.dataTransfer.clearData();
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('application/x-wengu-note', item.id);
+  const ghost = document.createElement('div');
+  ghost.className = 'studio-ghost';
+  ghost.textContent =
+    props.picks?.has(item.id) && props.picks.size > 1
+      ? props.picks.size + ' ' + t.value.problemCount
+      : noteTitle(item) || item.questionText.slice(0, 20);
+  document.body.append(ghost);
+  e.dataTransfer.setDragImage(ghost, 45, 19);
+  requestAnimationFrame(() => ghost.remove());
+  emit('drag', item);
+}
 const route = useRoute();
 const covers = useCovers();
 const yesterday = computed(() => new Date(Date.parse(props.today) - 86400000).toISOString().slice(0, 10));
@@ -35,11 +61,27 @@ function dateLabel(item: Entry) {
       v-for="item in items"
       :key="item.id"
       class="item"
-      :style="{ '--subject': covers.accent(item.subject), '--cover': covers.tone(item.subject) }"
+      :class="{ 'studio-row': !!folders, picked: picks?.has(item.id) }"
+      :draggable="folders ? true : undefined"
+      @dragstart="start($event, item)"
+      @dragend="emit('end')"
+      @click.capture="
+        batch && ($event.preventDefault(), $event.stopImmediatePropagation(), emit('toggle', item))
+      "
+      :style="{
+        '--subject': covers.accent(item.subject),
+        '--cover': (folders && folderColor(folders, item)) || covers.tone(item.subject),
+      }"
       :to="{ path: '/notes/' + item.id, query: { from: route.fullPath } }"
     >
       <span class="subject-icon"
-        ><i></i><span>{{ subjectName(item.subject) }}</span></span
+        ><component
+          v-if="folders"
+          :is="batch ? (picks?.has(item.id) ? SquareCheck : Square) : GripVertical"
+        /><i v-else></i
+        ><span :title="folders ? item.folder || t.unfiled : subjectName(item.subject)">{{
+          folders ? item.folder || t.unfiled : subjectName(item.subject)
+        }}</span></span
       >
 
       <div
@@ -53,14 +95,18 @@ function dateLabel(item: Entry) {
         "
       >
         <template v-if="!recent">
-          <div v-if="noteTitle(item)" class="note-name">{{ noteTitle(item) }}</div>
+          <div v-if="noteTitle(item)" class="note-name">
+            {{ noteTitle(item) }}
+          </div>
           <div class="note-excerpt">
             <Content v-if="item.questionText.includes('$')" :value="item.questionText" />
             <template v-else>{{ item.questionText }}</template>
           </div>
         </template>
         <template v-else-if="item.knowledgePoints.length">
-          <div class="note-name">{{ item.knowledgePoints.slice(0, 2).join(' · ') }}</div>
+          <div class="note-name">
+            {{ item.knowledgePoints.slice(0, 2).join(' · ') }}
+          </div>
           <div class="recent-subtitle">
             <template v-if="item.id === previewId && item.errorType !== '待确认'">{{
               [causeName(item.errorType), item.knowledgePoints[2]].filter(Boolean).join(' · ')

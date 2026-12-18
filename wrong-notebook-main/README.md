@@ -2,7 +2,15 @@
   <img src="public/icons/icon.png" width="128" height="128" alt="小马错题本应用图标">
 </p>
 
-# 小马错题本 (PonyNote)
+# 温故 AI 错题本
+
+本小组在小马错题本基础上开发了温故学生端。登录后可以拍照识题、手动输题或直接录入。解析与追问先保留为草稿，确认保存后才会出现在错题本和学习统计中。
+
+- [本地启动与豆包配置](doc/WENGU.md) · [学生使用指南](doc/wiki/User-Guide.md)
+- 在已配置的项目目录运行 `npm run dev:local`，用 Edge 访问[温故首页](http://localhost:3116)。
+- 以下安装包、部署资料和版本链接来自上游项目，使用小组改动请运行本仓库源码。
+
+## 小马错题本 (PonyNote)
 
 **简体中文** | [English](README.en.md)
 

@@ -102,7 +102,16 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
     let first = true;
     for await (const batch of paginate((cursor) => prisma.errorItem.findMany({
         where: errorItemWhere,
-        include: { tags: true },
+        include: {
+            tags: true,
+            tutorThreads: {
+                where: userFilter,
+                select: { messages: {
+                    select: { role: true, content: true, suggestion: true, baseVersion: true, createdAt: true },
+                    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+                } },
+            },
+        },
         orderBy: { id: 'asc' },
         take: EXPORT_ERROR_ITEM_BATCH_SIZE,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),

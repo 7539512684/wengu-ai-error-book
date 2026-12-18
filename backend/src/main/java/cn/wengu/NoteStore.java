@@ -18,7 +18,10 @@ class NoteStore {
     private final JdbcTemplate db;
     private final ObjectMapper mapper;
 
-    NoteStore(JdbcTemplate db, ObjectMapper mapper) {
+    private final LibraryCatalog library;
+
+    NoteStore(JdbcTemplate db, ObjectMapper mapper, LibraryCatalog library) {
+        this.library=library;
         this.db = db;
         this.mapper = mapper;
     }
@@ -35,7 +38,8 @@ class NoteStore {
         return db
             .query(
                 """
-                SELECT n.*, (SELECT COUNT(*) FROM review_records r
+                SELECT n.*, (SELECT f.name FROM note_folders f WHERE f.note_id=n.id) AS folder,
+                    (SELECT COUNT(*) FROM review_records r
                     WHERE r.note_id=n.id AND r.reviewed_at IS NOT NULL) AS review_count,
                     (SELECT MAX(r.reviewed_at) FROM review_records r WHERE r.note_id=n.id) AS last_review
                 FROM notes n WHERE n.id=? AND n.student_id=?
@@ -68,6 +72,7 @@ class NoteStore {
             .put("originalImageUrl", r.getString("image_url"))
             .put("userNotes", r.getString("user_notes"));
         n.set("knowledgePoints", json(r.getString("knowledge_points")));
+        n.put("folder", r.getString("folder"));
         return n;
     }
 
@@ -81,6 +86,13 @@ class NoteStore {
         long created,
         long updated
     ) {
+        insertRow(student, id, n, draft, local, mastery, created, updated);
+        if (!draft) library.include(student, n.subject(), n.knowledgePoints().isEmpty() ? "" : n.knowledgePoints().get(0));
+    }
+
+    private void insertRow(String student, String id, NoteForm n, boolean draft, boolean local, int mastery, long created, long updated) {
+        library.lock(student);
+        requireSubject(student, n.subject());
         db.update(
             """
             INSERT INTO notes(id,student_id,draft,local_solution,subject,question_text,image_url,wrong_answer,answer_text,
@@ -108,17 +120,39 @@ class NoteStore {
         );
     }
 
+    private void requireSubject(String student, String subject) {
+        if (!NoteForm.SUBJECTS.contains(subject)) {
+            require(db.queryForObject("""
+                SELECT COUNT(*) FROM library_nodes
+                WHERE student_id=? AND BINARY subject=BINARY ? AND kind='book'
+                """, Integer.class, student, subject) == 1);
+        }
+    }
+
+    private void assignFolder(String student, String id, JsonNode body, boolean draft) {
+        if(body.has("folder"))library.assign(id,body.get("folder").isNull()?null:NoteForm.field(body,"folder",200));
+        if(!draft) {
+            String subject=NoteForm.field(body,"subject",40);
+            String category=db.queryForObject("SELECT "+LibraryCatalog.FOLDER+" FROM notes WHERE id=? AND student_id=?",
+                String.class,id,student);
+            library.include(student,subject,category);
+        }
+    }
+
     @Transactional
     public ObjectNode create(String student, JsonNode body, boolean draft, boolean local) {
         String id = UUID.randomUUID().toString();
         long now = System.currentTimeMillis();
-        insert(student, id, NoteForm.parse(body), draft, local, 0, now, now);
+        insertRow(student, id, NoteForm.parse(body), draft, local, 0, now, now);
+        assignFolder(student, id, body, draft);
         return get(student, id);
     }
 
     @Transactional
     public ObjectNode save(String student, String id, JsonNode body) {
         NoteForm n = NoteForm.parse(body);
+        library.lock(student);
+        requireSubject(student, n.subject());
         long now = System.currentTimeMillis();
         int rows = db.update(
             """
@@ -144,6 +178,7 @@ class NoteStore {
             body.path("version").asInt()
         );
         if (rows == 0) throw ApiError.stale();
+        assignFolder(student, id, body, false);
         return get(student, id);
     }
 

@@ -1,7 +1,9 @@
 import { AI_DAILY_LIMIT_MESSAGES, AI_QUOTA_INSUFFICIENT_MESSAGES } from '@/lib/ai-limit-message';
 
 /** 英文界面文案（从 src/lib/translations.ts 拆分而来，纯移动，勿改文案） */
+import { learnEn } from './learn-en';
 export const en = {
+        learn: learnEn,
         questionGrade: {
             label: "Grade recognition for new questions",
             fixed: "Fixed grade",
