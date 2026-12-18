@@ -76,9 +76,7 @@
   align-items: center;
   gap: 16px;
   padding: 18px clamp(14px, 1.6vw, 26px);
-  transition:
-    border-color var(--quick),
-    transform var(--quick);
+  transition: transform var(--quick);
 }
 .wg .metric-grid a.metric:hover {
   background: var(--shade);

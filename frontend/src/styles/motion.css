@@ -1,8 +1,3 @@
-.wg,
-.wg :is(.panel, .shell-header, .welcome-banner, .mobile-nav, .input-wrap, input, textarea, select) {
-  transition-property: background-color, color, border-color;
-  transition-duration: var(--motion);
-}
 .wg #main-content > :not(.page-heading) {
   animation: page-in 180ms ease-out;
 }

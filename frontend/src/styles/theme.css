@@ -52,7 +52,7 @@
     #ffffff8c 100%
   );
   --glass-scrim: #0c101552;
-  --glass-blur: 22px;
+  --glass-blur: 20px;
   --glass-sat: 190%;
   --ambient-a: #b79bff4d;
   --ambient-b: #ffc28f5c;
@@ -112,7 +112,7 @@
     #ffffff12 100%
   );
   --glass-scrim: #04070a9e;
-  --glass-blur: 22px;
+  --glass-blur: 18px;
   --glass-sat: 160%;
   --ambient-a: #6b4fc44a;
   --ambient-b: #8c52362e;

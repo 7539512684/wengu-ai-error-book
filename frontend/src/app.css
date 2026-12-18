@@ -57,10 +57,7 @@
 }
 .wg a.primary,
 .wg a.secondary {
-  transition:
-    background-color var(--quick),
-    color var(--quick),
-    transform var(--quick);
+  transition: transform var(--quick), opacity var(--quick);
 }
 .wg a:is(.primary, .secondary):active {
   transform: scale(0.98);
@@ -74,11 +71,7 @@
   gap: 8px;
   border: none;
   background: none;
-  transition:
-    color var(--quick),
-    background-color var(--quick),
-    box-shadow var(--quick),
-    transform var(--quick);
+  transition: transform var(--quick), opacity var(--quick);
 }
 .wg :is(a, button, input, textarea, select):focus-visible {
   outline: 3px solid var(--accent);

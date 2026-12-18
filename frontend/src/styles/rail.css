@@ -14,9 +14,6 @@
   position: relative;
   border-radius: 99px;
   min-height: var(--row-height);
-  transition:
-    background-color var(--quick),
-    color var(--quick);
 }
 .wg .rail-row .rail-link {
   flex: 1;
@@ -69,12 +66,7 @@
   color: var(--bg);
 }
 .wg .rail-row.target {
-  transition:
-    background-color var(--quick),
-    color 110ms ease-out;
-}
-.wg .rail-row .rail-more {
-  transition: background-color var(--quick);
+  transition: color 110ms ease-out;
 }
 .wg .rail-more {
   width: 35px;
@@ -112,10 +104,6 @@
   padding-left: 25px;
   width: min(calc(var(--width) + 25px), calc(100vw - var(--sidebar) - 2px));
   height: min(var(--height), calc(100dvh - 32px));
-  transition:
-    width var(--slide) var(--ease),
-    height var(--slide) var(--ease),
-    left var(--motion) cubic-bezier(0.33, 1, 0.68, 1);
 }
 .wg .fly-book {
   --width: 510px;
@@ -141,9 +129,7 @@
   box-shadow:
     0 18px 55px #13162519,
     0 3px 10px #21193108;
-  clip-path: inset(-48px -72px -80px -48px round 24px);
   transition:
-    clip-path var(--slide) var(--ease),
     transform var(--slide) var(--ease),
     opacity 100ms;
 }
@@ -154,7 +140,6 @@
 .wg .rail-pop-leave-to .fly-surface {
   opacity: 0;
   transform: translateX(-12px);
-  clip-path: inset(-48px 100% -80px -48px round 24px);
 }
 .wg .rail-pop-leave-active,
 .wg .fly-swap-leave-active {
@@ -188,7 +173,6 @@
   padding: 7px 14px;
   width: 100%;
   border-radius: 12px;
-  transition: background-color 100ms;
 }
 .wg .fly-links :is(a, button):hover {
   background: var(--hover);
@@ -295,7 +279,6 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 1.35;
-  transition: background-color var(--quick);
 }
 .wg .fly-action:enabled:hover,
 .wg a.fly-action:hover {

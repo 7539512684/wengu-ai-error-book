@@ -73,7 +73,6 @@
   min-height: 44px;
   border-radius: 24px;
   padding: 0 13px;
-  transition: background-color var(--quick);
 }
 .wg .rail-link {
   margin-bottom: 3px;
@@ -382,16 +381,7 @@
   .wg .tutor-button .tutorface {
     width: 58px;
     height: 58px;
-    animation: tutor-breathe 4s ease-in-out infinite;
     transform-origin: bottom;
-  }
-  @keyframes tutor-breathe {
-    50% {
-      transform: translateY(-3px) rotate(2deg);
-    }
-  }
-  .wg .tutor-button:hover .tutorface {
-    animation-play-state: paused;
   }
   .wg .tutor-button {
     bottom: 22px;

@@ -42,6 +42,45 @@ let raf = 0,
 let disposed = false,
   failed = false,
   loading = false;
+let idleHandle: number | undefined,
+  idleTimer: number | undefined;
+type IdleWindow = Window & {
+  requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+  cancelIdleCallback?: (id: number) => void;
+};
+function cancelScheduled() {
+  const win = window as IdleWindow;
+  if (idleHandle !== undefined) {
+    win.cancelIdleCallback?.(idleHandle);
+    idleHandle = undefined;
+  }
+  if (idleTimer !== undefined) {
+    window.clearTimeout(idleTimer);
+    idleTimer = undefined;
+  }
+}
+function scheduleScene() {
+  cancelScheduled();
+  if (disposed || failed || loading || scene || blocked.value) return;
+  const win = window as IdleWindow;
+  if (win.requestIdleCallback) {
+    idleHandle = win.requestIdleCallback(
+      () => {
+        idleHandle = undefined;
+        if (!disposed && !failed && !loading && !scene && !blocked.value) void createSceneNow();
+      },
+      { timeout: 400 },
+    );
+  } else {
+    idleTimer = window.setTimeout(
+      () => {
+        idleTimer = undefined;
+        if (!disposed && !failed && !loading && !scene && !blocked.value) void createSceneNow();
+      },
+      160,
+    );
+  }
+}
 function pause() {
   paused.value = !paused.value;
 }
@@ -75,40 +114,52 @@ function paint() {
   scene.draw(elapsed, dx, dy, 0, 1);
 }
 function fallback() {
+  cancelScheduled();
   failed = true;
   ready.value = false;
   cancelAnimationFrame(raf);
 }
-async function sync() {
+async function createSceneNow() {
+  if (disposed || failed || loading || scene || blocked.value || !canvas.value) return;
+  loading = true;
+  try {
+    const { createScene } = await import('./bookScene');
+    if (disposed || failed || !canvas.value || blocked.value) return;
+    scene = createScene(canvas.value);
+    if (!scene) {
+      fallback();
+      return;
+    }
+    paint();
+    ready.value = true;
+  } catch {
+    fallback();
+    return;
+  } finally {
+    loading = false;
+  }
+  if (!blocked.value && !disposed && scene) {
+    last = 0;
+    raf = requestAnimationFrame(onFrame);
+  }
+}
+function sync() {
   cancelAnimationFrame(raf);
   last = 0;
   if (failed || disposed) return;
   if (blocked.value || loading) {
+    cancelScheduled();
     turn = 1;
     reset();
     if (!offscreen.value && visible.value) scene?.draw(elapsed, dx, dy, 0, 1);
     return;
   }
-  if (!scene) {
-    loading = true;
-    try {
-      const { createScene } = await import('./bookScene');
-      if (disposed || !canvas.value || blocked.value) return;
-      scene = createScene(canvas.value);
-      if (!scene) {
-        fallback();
-        return;
-      }
-      paint();
-      ready.value = true;
-    } catch {
-      fallback();
-      return;
-    } finally {
-      loading = false;
-    }
+  if (scene) {
+    cancelScheduled();
+    raf = requestAnimationFrame(onFrame);
+    return;
   }
-  raf = requestAnimationFrame(onFrame);
+  scheduleScene();
 }
 function change() {
   quiet.value = reduced.matches;
@@ -136,6 +187,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   disposed = true;
+  cancelScheduled();
   cancelAnimationFrame(raf);
   observer?.disconnect();
   resize?.disconnect();

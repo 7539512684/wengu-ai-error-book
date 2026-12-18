@@ -146,6 +146,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <section class="welcome-banner" aria-labelledby="review-title" :class="{ reverse }">
+    <div class="welcome-sky" aria-hidden="true"></div>
     <div class="welcome-copy">
       <div class="copy-slot" aria-live="polite" aria-atomic="true">
         <Transition name="turn-copy" mode="out-in">
