@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent } from 'vue';
 import { useRoute } from 'vue-router';
 import { ChevronRight, Clock3, CircleCheck } from 'lucide-vue-next';
+import { Tag as TTag } from 'tdesign-vue-next/es/tag';
 import { subjectColor, type Entry } from '../model';
 import { causeName, lang, subjectName, t } from '../state';
 
@@ -61,7 +62,11 @@ function dateLabel(item: Entry) {
         </template>
       </div>
       <span v-if="!recent" class="note-cause">{{ causeName(item.errorType) }}</span>
-      <span :class="[recent ? 'recent-state' : 'tag', item.masteryLevel === 2 ? 'ok' : 'review']">
+      <component
+        :is="recent ? 'span' : TTag"
+        :title="recent ? undefined : false"
+        :class="[recent ? 'recent-state' : 'tag', item.masteryLevel === 2 ? 'ok' : 'review']"
+      >
         <template v-if="recent">
           <CircleCheck v-if="item.masteryLevel === 2" aria-hidden="true" /><Clock3
             v-else
@@ -69,7 +74,7 @@ function dateLabel(item: Entry) {
           />
         </template>
         {{ item.masteryLevel === 2 ? t.mastered : item.masteryLevel === 1 ? t.practice.grades[1] : t.review }}
-      </span>
+      </component>
       <time :datetime="item.date" :title="item.date + ' ' + item.time">{{ dateLabel(item) }}</time>
       <ChevronRight class="chev" aria-hidden="true" />
     </RouterLink>

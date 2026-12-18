@@ -4,7 +4,7 @@
 
 | 目录 | 用途 |
 | --- | --- |
-| [frontend](frontend/) | Vue 3、TypeScript、Vite、Vue Router、Pinia、Three.js、ECharts、KaTeX 和本地 OCR |
+| [frontend](frontend/) | Vue 3、TypeScript、Vite、Vue Router、Pinia、TDesign Vue Next、Three.js、ECharts、KaTeX 和本地 OCR |
 | [backend](backend/) | Java 17、Spring Boot、Spring JDBC。账号、错题、统计、豆包及邮件接口 |
 | [database](database/) | [MySQL 8 表结构](database/schema.sql)、Windows 本机数据库启动和服务检查 |
 | [wrong-notebook-main](wrong-notebook-main/) | 保留迁移前的 Next.js、Prisma 代码和原有扩展页面，启动新版无需在此目录安装依赖 |
@@ -18,7 +18,7 @@
 
 双击 [start.cmd](start.cmd)。若没有 JAR，脚本会先调用 [build.cmd](build.cmd) 安装锁定版本的依赖、准备中英文识别资源、做类型检查并构建前后端。Spring Boot 启动时会自动执行建表脚本。健康检查通过后，Edge 会打开首页。新数据库请先注册，迁移后的账号可沿用原密码。
 
-保持启动窗口运行，按 `Ctrl+C` 停止网页服务。重复运行脚本会打开已就绪的页面。修改源码后请先停止网页服务，运行 `.\build.cmd`，再运行 `.\start.cmd`。若浏览器打不开，可访问 [健康检查](http://localhost:3116/api/health) 或运行 `.\start.cmd --check`。退出码 0 表示应用和 MySQL 已就绪，1 表示尚未就绪，2 表示端口上的服务不匹配。
+保持启动窗口运行，按 `Ctrl+C` 停止网页服务。重复运行脚本会打开已就绪的页面。修改源码后请先停止网页服务，运行 `.\build.cmd`，再运行 `.\start.cmd`；服务仍在运行时 `build.cmd` 会直接提示先停止，避免旧的 jar 被占用。若页面仍显示旧界面，按 `Ctrl+F5` 强制刷新一次。后端让浏览器对前端文件重新验证，`start.cmd` 打开的地址也附带查询参数，避免继续使用旧的首页缓存。若浏览器打不开，可访问 [健康检查](http://localhost:3116/api/health) 或运行 `.\start.cmd --check`。退出码 0 表示应用和 MySQL 已就绪，1 表示尚未就绪，2 表示端口上的服务不匹配。
 
 独立实例的数据在 `%LOCALAPPDATA%\WenguStudy\data`，日志在同目录的上一级 `mysql.log`。关闭网页服务后独立数据库仍会运行。妥善保管本地 `backend/.env` 和 `%LOCALAPPDATA%\WenguStudy\admin.local`，请勿把它们、个人记录或数据库文件提交到 Git。重拉仓库时请恢复本机原配置，避免重复初始化。需要关闭独立实例时，用对应实例的管理员凭据执行 `mysqladmin --no-defaults -h 127.0.0.1 -P 3316 -u root -p shutdown`。
 
@@ -83,7 +83,11 @@ Spring Boot 启动时根据 [schema.sql](database/schema.sql) 自动创建 `revi
 
 今天页的[书本模型](frontend/src/components/bookScene.ts)按需加载 Three.js，切题时只翻页，保留场景和镜头。背景[拼贴](frontend/src/components/Collage.vue)与书页分别采用两种强度的细颗粒。右下角暂停键可以停下整幅插画，浏览器记住偏好。系统减少动态效果或 WebGL 2 不可用时展示同一场景的预渲染书本，复习功能仍可用。
 
-颜色、间距和圆角在 [theme.css](frontend/src/styles/theme.css) 定义，通用表单、按钮和弹窗样式在 [app.css](frontend/src/app.css)。[布局状态](frontend/src/stores/layout.ts) 使用 Pinia 管理。登录后的主题保存在账号中，可以到个人设置选择跟随系统。登录页的深浅模式只保存在本机浏览器中。
+颜色、间距和圆角在 [theme.css](frontend/src/styles/theme.css) 定义，通用表单、按钮和弹窗样式在 [app.css](frontend/src/app.css)。液态玻璃表面、环境色和主题圆形展开在 [glass.css](frontend/src/styles/glass.css)，跟随指针的光斑在 [glass.ts](frontend/src/glass.ts)；不支持 View Transitions 或开启减少动态效果时自动回退为普通切换。[布局状态](frontend/src/stores/layout.ts) 使用 Pinia 管理。登录后的主题保存在账号中，可以到个人设置选择跟随系统。登录页的深浅模式只保存在本机浏览器中。
+
+界面字体为 HarmonyOS Sans SC，随项目放在 [frontend/src/assets/fonts](frontend/src/assets/fonts)，包含 Regular、Medium、Bold 三个字重及许可证文件，由 [fonts.css](frontend/src/styles/fonts.css) 声明并作为 `--font` 的首选字体；公式仍使用 KaTeX 自带字体。
+
+按钮、标签和登录页“记住邮箱”复选框使用 [TDesign Vue Next](https://tdesign.tencent.com/vue-next/)，[tdesign.css](frontend/src/styles/tdesign.css) 把它的设计变量映射到本项目的石墨色、玻璃和 HarmonyOS 字体，页面结构与原有配色保持不变；输入框、弹窗、下拉框和导航没有整体替换，保留原有的原生表单语义。
 
 ## 豆包与邮件
 

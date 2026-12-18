@@ -14,13 +14,13 @@ export const subjects = [
 export const causes = ['概念理解', '审题疏忽', '计算错误', '方法不当', '其他', '待确认'] as const;
 export const palette = [
   '#4387d4',
-  '#329a82',
+  '#6b6fd6',
   '#d38b43',
   '#c87588',
   '#8a78bc',
-  '#78a361',
+  '#b55fa8',
   '#bd8543',
-  '#438e9e',
+  '#5b88b0',
   '#80786c',
   '#b15e7d',
   '#747984',

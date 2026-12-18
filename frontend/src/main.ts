@@ -7,6 +7,8 @@ import Home from './Home.vue';
 import Notebook from './Notebook.vue';
 import type { Student } from './model';
 import { api, user, current, chatOpen, dialog } from './state';
+import 'tdesign-vue-next/es/style/index.css';
+import './styles/fonts.css';
 import './styles/theme.css';
 import './app.css';
 import './styles/shell.css';
@@ -22,6 +24,9 @@ import './styles/stats.css';
 import './styles/review.css';
 import './styles/controls.css';
 import './styles/motion.css';
+import './styles/glass.css';
+import './styles/tdesign.css';
+import { installGlassLight } from './glass';
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -64,3 +69,4 @@ router.afterEach((_to, _from, failure) => {
   dialog.value = null;
 });
 createApp(App).use(createPinia()).use(router).mount('#app');
+installGlassLight();

@@ -3,6 +3,7 @@ import { ask } from './confirm';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ChevronRight, Languages, LockKeyhole, Palette, Pencil, ShieldCheck } from 'lucide-vue-next';
+import { Button as TButton } from 'tdesign-vue-next/es/button';
 import SignOutButton from './components/SignOutButton.vue';
 import { user, api, t, profile, notify, failure } from './state';
 import type { Student } from './model';
@@ -71,7 +72,9 @@ async function consent(e: Event) {
           <small>{{ user.email }}</small>
         </div>
       </div>
-      <button class="secondary" @click="init('edit')"><Pencil />{{ t.profile }}</button>
+      <t-button variant="text" theme="default" type="button" class="secondary" @click="init('edit')"
+        ><Pencil />{{ t.profile }}</t-button
+      >
     </section>
     <section class="panel padded">
       <h2>{{ t.settings }}</h2>
@@ -174,8 +177,23 @@ async function consent(e: Event) {
         ></template>
       </form>
       <template #foot
-        ><button class="secondary" :disabled="busy" @click="panel = ''">{{ t.cancel }}</button
-        ><button class="primary" form="profile" :disabled="busy">{{ t.save }}</button></template
+        ><t-button
+          variant="text"
+          theme="default"
+          type="button"
+          class="secondary"
+          :disabled="busy"
+          @click="panel = ''"
+          >{{ t.cancel }}</t-button
+        ><t-button
+          variant="text"
+          theme="default"
+          type="submit"
+          class="primary"
+          form="profile"
+          :disabled="busy"
+          >{{ t.save }}</t-button
+        ></template
       >
     </Modal>
   </div>

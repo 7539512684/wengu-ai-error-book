@@ -3,6 +3,7 @@ import { ref, watch } from 'vue';
 import { useLayoutStore } from './stores/layout';
 import { ask } from './confirm';
 import { ChevronRight, Trash2 } from 'lucide-vue-next';
+import { Tag as TTag } from 'tdesign-vue-next/es/tag';
 import { api, failure, notify, t } from './state';
 import { useNotes, useSmallScreen } from './useNotes';
 import WelcomeBanner from './components/WelcomeBanner.vue';
@@ -46,7 +47,7 @@ async function discard(id: string, version: number) {
       <h2>{{ t.drafts }}</h2>
       <div v-for="d in data.drafts" :key="d.id" class="line draft">
         <RouterLink class="row" :to="'/notes/' + d.id"
-          ><span class="tag">{{ t.pending }}</span
+          ><t-tag class="tag" :title="false">{{ t.pending }}</t-tag
           >{{ d.questionText }}</RouterLink
         >
         <button class="iconbtn danger" :aria-label="t.discard" @click="discard(d.id, d.version)">

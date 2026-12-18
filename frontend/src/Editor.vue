@@ -19,6 +19,7 @@ import { t, api, current, dialog, causeName, subjectName, failure, notify } from
 import { blank, subjects, causes, type Note, type Fields } from './model';
 import { photo } from './image';
 import Modal from './Modal.vue';
+import { Button as TButton } from 'tdesign-vue-next/es/button';
 import { useUnsaved } from './useUnsaved';
 import FormulaPreview from './components/FormulaPreview.vue';
 const { initial } = defineProps<{ initial: Fields & Partial<Note> }>();
@@ -266,14 +267,25 @@ async function save() {
     </form>
     <template #foot>
       <small v-if="dirty" class="unsaved-hint">{{ t.dirtyLabel }}</small>
-      <button class="secondary" :disabled="busy" @click="dismiss">{{ t.cancel }}</button>
-      <button
+      <t-button
+        variant="text"
+        theme="default"
+        type="button"
+        class="secondary"
+        :disabled="busy"
+        @click="dismiss"
+        >{{ t.cancel }}</t-button
+      >
+      <t-button
+        variant="text"
+        theme="default"
+        type="submit"
         class="primary"
         form="note-editor"
         :disabled="busy || !note.subject || !note.questionText.trim()"
       >
         <LoaderCircle v-if="busy" class="spinning" /><Check v-else />{{ busy ? t.getting : t.save }}
-      </button>
+      </t-button>
     </template>
   </Modal>
 </template>

@@ -9,10 +9,16 @@ const props = defineProps<{ options: Record<string, unknown>; label: string }>()
 const emit = defineEmits<{ pick: [index: number] }>();
 const root = ref<HTMLElement>();
 let chart: echarts.ECharts | undefined;
+const font = getComputedStyle(document.body).fontFamily;
 const resize = new ResizeObserver(() => chart?.resize());
 function render() {
   chart?.setOption(
-    { animation: false, tooltip: { trigger: 'item', renderMode: 'richText' }, ...props.options },
+    {
+      animation: false,
+      textStyle: { fontFamily: font },
+      tooltip: { trigger: 'item', renderMode: 'richText', textStyle: { fontFamily: font } },
+      ...props.options,
+    },
     true,
   );
 }

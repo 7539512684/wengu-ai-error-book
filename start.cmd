@@ -30,7 +30,8 @@ exit /b 0
 call :health 70
 if errorlevel 1 exit /b 1
 :open
-start "" msedge.exe "http://localhost:3116/"
+rem A fresh query key bypasses any HTML shell the browser cached before the cache headers changed.
+start "" msedge.exe "http://localhost:3116/?v=%RANDOM%"
 exit /b 0
 :health
 node database\health.mjs %1

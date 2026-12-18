@@ -92,11 +92,10 @@
 }
 .wg .rail-link[aria-current],
 .wg .profile.router-link-active {
-  background: var(--wash);
-  color: var(--brand);
+  background: var(--hover);
+  color: inherit;
 }
 .wg .rail-link[aria-current] .lucide {
-  color: var(--brand);
   stroke-width: 2;
 }
 .wg .rail-link[aria-current] {

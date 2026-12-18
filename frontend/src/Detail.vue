@@ -33,6 +33,7 @@ import {
   localDate,
 } from './state';
 import { type Note, subjectColor } from './model';
+import { Tag as TTag } from 'tdesign-vue-next/es/tag';
 import SolutionSteps from './components/SolutionSteps.vue';
 import SubjectIcon from './components/SubjectIcon.vue';
 import TutorAvatar from './components/TutorAvatar.vue';
@@ -90,9 +91,10 @@ async function change(remove = false) {
   <div class="line detail-tools">
     <div class="row">
       <button class="link back" @click="back"><ArrowLeft />{{ t.back }}</button>
-      <span
+      <t-tag
         v-if="note"
         class="tag"
+        :title="false"
         :class="note.draft ? 'gray' : note.masteryLevel === 2 ? 'ok' : 'review'"
         >{{
           note.draft
@@ -102,7 +104,7 @@ async function change(remove = false) {
               : note.masteryLevel === 1
                 ? t.practice.grades[1]
                 : t.review
-        }}</span
+        }}</t-tag
       >
     </div>
     <button v-if="note?.draft" class="secondary" @click="open('text', note)"><Pencil />{{ t.change }}</button>
@@ -123,8 +125,8 @@ async function change(remove = false) {
         <h2 class="row">
           <span class="title-icon"><FileText /></span>{{ t.original }}
         </h2>
-        <span class="tag subject-badge"
-          ><SubjectIcon :subject="note.subject" />{{ subjectName(note.subject) }}</span
+        <t-tag class="tag subject-badge" :title="false"
+          ><SubjectIcon :subject="note.subject" />{{ subjectName(note.subject) }}</t-tag
         >
       </div>
       <button
@@ -153,7 +155,7 @@ async function change(remove = false) {
       <section class="knowledge-area" v-if="note.knowledgePoints.length">
         <h3 class="row"><Tags />{{ t.tags }}</h3>
         <div class="row wrap">
-          <span class="tag" v-for="tag in note.knowledgePoints" :key="tag">{{ tag }}</span>
+          <t-tag class="tag" :title="false" v-for="point in note.knowledgePoints" :key="point">{{ point }}</t-tag>
         </div>
       </section>
       <section v-if="note.userNotes" class="knowledge-area">
@@ -194,7 +196,7 @@ async function change(remove = false) {
         <section class="reason-box">
           <div class="line wrap">
             <h3 class="row"><Lightbulb />{{ t.reason }}</h3>
-            <span class="tag review">{{ causeName(note.errorType) }}</span>
+            <t-tag class="tag review" :title="false">{{ causeName(note.errorType) }}</t-tag>
           </div>
           <Content :value="note.mistakeAnalysis || (note.wrongAnswerText ? t.wrongUnclear : t.checkWrong)" />
         </section>

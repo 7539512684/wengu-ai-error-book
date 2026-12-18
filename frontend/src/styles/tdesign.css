@@ -1,0 +1,88 @@
+/* TDesign Vue Next supplies Button, Tag and Checkbox, skinned with this project's own tokens. */
+.wg {
+  --td-brand-color: var(--action);
+  --td-brand-color-hover: var(--action-hover);
+  --td-brand-color-active: var(--action-hover);
+  --td-brand-color-focus: var(--accent);
+  --td-brand-color-light: var(--wash);
+  --td-brand-color-light-hover: var(--wash);
+  --td-brand-color-disabled: var(--field-edge);
+  --td-text-color-primary: var(--ink);
+  --td-text-color-secondary: var(--soft);
+  --td-text-color-placeholder: var(--soft);
+  --td-text-color-disabled: var(--soft);
+  --td-bg-color-container: var(--paper);
+  --td-bg-color-container-hover: var(--shade);
+  --td-bg-color-component: var(--shade);
+  --td-bg-color-component-hover: var(--selected);
+  --td-bg-color-secondarycontainer: var(--shade);
+  --td-component-border: var(--glass-border);
+  --td-border-level-2-color: var(--field-edge);
+  --td-font-family: var(--font);
+  --td-font-family-medium: var(--font);
+  --td-radius-default: var(--radius-control);
+}
+
+/* Button: the existing classes own the look; only unwrap TDesign's text container. */
+.wg .t-button {
+  overflow: visible;
+  white-space: normal;
+}
+.wg .t-button__text {
+  display: contents;
+}
+.wg .t-ripple {
+  display: none;
+}
+
+/* Tag: keep the compact project tag and let its inner text span join the flex row. */
+.wg .t-tag {
+  height: auto;
+  border: 0;
+  line-height: inherit;
+  white-space: normal;
+  font-family: var(--font);
+}
+.wg .t-tag > span {
+  display: contents;
+}
+
+/* Checkbox: reuse the existing 13px label and 17px neutral box. */
+.wg .t-checkbox .t-checkbox__former {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  accent-color: auto;
+}
+.wg .remember-email {
+  gap: 10px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: inherit;
+  line-height: inherit;
+}
+.wg .remember-email .t-checkbox__label {
+  margin-left: 0;
+  color: inherit;
+  font: inherit;
+}
+.wg .remember-email .t-checkbox__input {
+  width: 17px;
+  height: 17px;
+  border-color: var(--field-edge);
+  border-radius: 4px;
+  background-color: var(--paper);
+  color: #fff;
+}
+.wg .remember-email:hover .t-checkbox__input {
+  border-color: var(--accent);
+}
+.wg .remember-email.t-is-checked .t-checkbox__input {
+  border-color: var(--action);
+  background-color: var(--action);
+}

@@ -1,48 +1,78 @@
-/* Use the deeper teal for links and light text, bright cyan with dark ink for the main action. */
+/* Graphite accents keep the interface monochrome; only the brand mark keeps its teal. */
 :root {
   color-scheme: light;
-  --cyan: #01d4e5;
-  --cyan-hover: #60deec;
+  --cyan: #22272d;
+  --cyan-hover: #343b43;
   --body: #41474d;
-  --accent: #068995;
-  --action: #006e78;
-  --action-hover: #005862;
-  --brand: #006b73;
+  --accent: #3f4954;
+  --action: #22272d;
+  --action-hover: #343b43;
+  --brand: #2d353e;
   --bg: #f7f6f4;
   --paper: #fff;
   --rail: #f1f0ed;
   --shade: #efeeeb;
   --ink: #131619;
-  --soft: #636a70;
+  --soft: #5c6369;
   --rule: #dfdeda;
   --field-edge: #c7c8c9;
   --hover: #1416150b;
   --selected: #18191812;
-  --wash: #d4f2ef;
-  --teal: #10714a;
-  --ok: #eaf7ef;
+  --wash: #e7e8e7;
+  --teal: #343c45;
+  --ok: #e9ebeb;
   --pending: #92500d;
   --pending-bg: #fff4e3;
   --danger: #bf2924;
   --shadow: none;
-  --glow: #00757e24;
+  --glow: #1a253026;
   --radius-control: 10px;
   --radius-panel: 17px;
   --radius-banner: 21px;
+  /* Liquid-glass surface recipe: translucent fill, bright rim, soft depth. */
+  --glass-fill: #ffffff66;
+  --glass-fill-strong: #ffffffc4;
+  --glass-fill-soft: #ffffff4d;
+  --glass-border: #1e273024;
+  --glass-line: #ffffffe0;
+  --glass-sheen: #ffffff73;
+  --glass-sheen-strong: #ffffffe6;
+  --glass-spot: #ffffff40;
+  --glass-inner:
+    inset 0 1px 0 #ffffffff, inset 0 -1px 0 #ffffff59, inset 0 0 0 1px #ffffff80,
+    inset 0 -12px 20px -18px #1b232c40;
+  --glass-shadow: 0 1px 2px #1b232c14, 0 12px 24px -16px #1b232c3d, 0 34px 64px -34px #1b232c80;
+  --glass-shadow-sm: 0 1px 2px #1b232c12, 0 10px 20px -14px #1b232c33, 0 24px 42px -26px #1b232c66;
+  --glass-rim: linear-gradient(
+    135deg,
+    #fffffff2 0%,
+    #ffffff80 18%,
+    #ffffff00 42%,
+    #ffffff00 66%,
+    #ffffff8c 100%
+  );
+  --glass-scrim: #0c101552;
+  --glass-blur: 22px;
+  --glass-sat: 190%;
+  --ambient-a: #b79bff4d;
+  --ambient-b: #ffc28f5c;
+  --ambient-c: #8ea8ff57;
+  --ambient-d: #ffa8ce5c;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --gutter: 22px;
   --quick: 150ms;
   --motion: 300ms;
   --nav-height: 0px;
   --font:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
-    sans-serif;
+    'HarmonyOS Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans CJK SC', sans-serif;
 }
 :root.dark {
   color-scheme: dark;
-  --accent: #40d4da;
-  --action: #05747e;
-  --action-hover: #00626b;
-  --brand: #69dce0;
+  --accent: #b6c2ce;
+  --action: #3b434d;
+  --action-hover: #4a535e;
+  --brand: #e2e7ed;
   --body: #d3d7db;
   --bg: #181a1c;
   --paper: #222528;
@@ -54,12 +84,40 @@
   --field-edge: #505055;
   --hover: #ffffff0e;
   --selected: #ffffff1c;
-  --wash: #103e43;
-  --teal: #79dfa8;
-  --ok: #1c3b2d;
+  --wash: #2e343b;
+  --teal: #d6dce3;
+  --ok: #2b3138;
   --pending: #ffc07a;
   --pending-bg: #45311e;
   --danger: #ff8b83;
+  --glow: #c7d2de24;
+  --glass-fill: #22272d8f;
+  --glass-fill-strong: #1e2328d6;
+  --glass-fill-soft: #262c3257;
+  --glass-border: #ffffff17;
+  --glass-line: #ffffff29;
+  --glass-sheen: #ffffff1a;
+  --glass-sheen-strong: #ffffff47;
+  --glass-spot: #ffffff0f;
+  --glass-inner:
+    inset 0 1px 0 #ffffff26, inset 0 -1px 0 #00000052, inset 0 0 0 1px #ffffff0f;
+  --glass-shadow: 0 22px 48px -26px #000000b8, 0 3px 12px -6px #00000073;
+  --glass-shadow-sm: 0 16px 34px -22px #000000a6, 0 2px 8px -6px #00000059;
+  --glass-rim: linear-gradient(
+    135deg,
+    #ffffff24 0%,
+    #ffffff0d 18%,
+    #ffffff00 42%,
+    #ffffff00 66%,
+    #ffffff12 100%
+  );
+  --glass-scrim: #04070a9e;
+  --glass-blur: 22px;
+  --glass-sat: 160%;
+  --ambient-a: #6b4fc44a;
+  --ambient-b: #8c52362e;
+  --ambient-c: #3852a83d;
+  --ambient-d: #803a662e;
 }
 @media (max-width: 760px) {
   :root {

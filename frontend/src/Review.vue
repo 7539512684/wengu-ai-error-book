@@ -19,6 +19,7 @@ import {
   RefreshCw,
 } from 'lucide-vue-next';
 import { t, lang, api, failure, localDate, subjectName, tutorId } from './state';
+import { Tag as TTag } from 'tdesign-vue-next/es/tag';
 import { subjectColor, type Round } from './model';
 import { useUnsaved } from './useUnsaved';
 import Content from './Content.vue';
@@ -143,8 +144,8 @@ async function grade(rating: number) {
               <span class="title-icon"><BookOpen /></span
               >{{ lang === 'zh' ? '第 ' + (finished + 1) + ' 题' : 'Question ' + (finished + 1) }}
             </h2>
-            <span class="tag" :style="{ backgroundColor: subjectColor(question.subject) + '22' }"
-              ><SubjectIcon :subject="question.subject" />{{ subjectName(question.subject) }}</span
+            <t-tag class="tag" :title="false" :style="{ backgroundColor: subjectColor(question.subject) + '22' }"
+              ><SubjectIcon :subject="question.subject" />{{ subjectName(question.subject) }}</t-tag
             >
           </div>
           <Content :value="question.questionText" class="practice-question" />
@@ -195,7 +196,7 @@ async function grade(rating: number) {
             <Content :value="question.mistakeAnalysis" />
           </section>
           <div class="row wrap" v-if="question.knowledgePoints.length">
-            <span class="tag" v-for="tag in question.knowledgePoints" :key="tag">{{ tag }}</span>
+            <t-tag class="tag" :title="false" v-for="point in question.knowledgePoints" :key="point">{{ point }}</t-tag>
           </div>
         </section>
         <section class="panel self-rating wide" v-if="visible" :aria-busy="saving">
@@ -267,9 +268,10 @@ async function grade(rating: number) {
             <Content :value="item.title" />
             <Content class="small muted" :value="item.attempt || c.onPaper" />
           </div>
-          <span class="tag" :class="'grade-' + item.rating">{{
+          <t-tag class="tag" :title="false" :class="'grade-' + item.rating">{{
             c.grades[item.rating ?? 0]
-          }}</span><ChevronRight />
+          }}</t-tag>
+          <ChevronRight />
         </RouterLink>
       </section>
     </template>

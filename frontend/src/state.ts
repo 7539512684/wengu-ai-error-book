@@ -73,13 +73,14 @@ export async function api<T = void>(
   return data as T;
 }
 // The API replaces the entire profile. Always merge with the most recent saved version.
-let updates = Promise.resolve();
-export function profile(patch: Partial<Student>) {
+let updates: Promise<unknown> = Promise.resolve();
+export function profile(patch: Partial<Student>, commit = true) {
   const id = user.value?.id;
   const request = updates.then(async () => {
     if (!id || user.value?.id !== id) throw Error('loginFailed');
     const saved = await api<Student>('/me', 'PUT', { ...user.value, ...patch });
-    if (user.value?.id === id) user.value = saved;
+    if (commit && user.value?.id === id) user.value = saved;
+    return saved;
   });
   updates = request.catch(() => {});
   return request;

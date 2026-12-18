@@ -1,0 +1,783 @@
+/* Liquid-glass surface layer. It loads last so it can refine the shared components.
+   Surfaces follow one material recipe — translucent fill, blurred backdrop, bright
+   top rim, soft coloured depth — and materials encode hierarchy: large containers
+   stay translucent, controls that sit on them use heavier fills, and inputs and
+   content cards stay solid so legibility never depends on two light panes stacked.
+   Motion is limited to transform, opacity and short colour/shadow transitions;
+   hover motion is fine-pointer only and every moving part respects reduced motion. */
+
+/* Registered without inheritance so the pointer light never recalculates children. */
+@property --glass-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --glass-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* ── Ambient stage: soft colour fields for the glass to bend ─────────────── */
+.wg {
+  position: relative;
+  isolation: isolate;
+}
+.wg::before {
+  content: '';
+  position: fixed;
+  inset: -18vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(36vmax 30vmax at 12% 6%, var(--ambient-a), transparent 68%),
+    radial-gradient(34vmax 28vmax at 88% 2%, var(--ambient-b), transparent 70%),
+    radial-gradient(40vmax 34vmax at 82% 90%, var(--ambient-c), transparent 70%),
+    radial-gradient(32vmax 28vmax at 8% 94%, var(--ambient-d), transparent 72%),
+    radial-gradient(26vmax 22vmax at 58% 76%, var(--ambient-a), transparent 74%),
+    radial-gradient(24vmax 20vmax at 30% 64%, var(--ambient-d), transparent 74%),
+    radial-gradient(30vmax 26vmax at 52% 26%, var(--ambient-c), transparent 74%),
+    radial-gradient(28vmax 24vmax at 38% 52%, var(--ambient-b), transparent 74%);
+}
+
+/* ── Shared glass recipe ─────────────────────────────────────────────────── */
+.wg .rail,
+.wg .shell-header,
+.wg .panel:not(.home-panel):not(.metric),
+.wg .metric-grid,
+.wg .today-summary a,
+.wg dialog,
+.wg .login-page {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+
+/* ── Sidebar rail ────────────────────────────────────────────────────────── */
+.wg .rail {
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 24%);
+  border-right-color: var(--glass-border);
+  box-shadow:
+    inset -1px 0 0 var(--glass-line),
+    16px 0 40px -32px #1b232c57;
+  -webkit-backdrop-filter: blur(24px) saturate(var(--glass-sat));
+  backdrop-filter: blur(24px) saturate(var(--glass-sat));
+}
+.wg .rail-add {
+  background-color: var(--ink);
+  background-image: linear-gradient(180deg, #ffffff3d, #ffffff00 52%);
+  box-shadow:
+    inset 0 1px 0 #ffffff52,
+    inset 0 -1px 0 #00000052,
+    0 12px 22px -14px #00000080;
+  transition:
+    background-color var(--quick),
+    box-shadow 160ms ease,
+    transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wg .rail-link:hover,
+  .wg .profile:hover {
+    background-color: color-mix(in srgb, var(--paper) 50%, transparent);
+    box-shadow: inset 0 1px 0 var(--glass-line);
+  }
+  .wg .rail-add:hover {
+    background-color: color-mix(in srgb, var(--ink) 88%, var(--bg));
+    background-image: linear-gradient(180deg, #ffffff33, #ffffff00 52%);
+    box-shadow:
+      inset 0 1px 0 #ffffff66,
+      inset 0 -1px 0 #00000052,
+      0 16px 26px -14px #0000008c;
+    transform: translateY(-1px);
+  }
+}
+.wg .rail-link[aria-current],
+.wg .profile.router-link-active {
+  background-color: color-mix(in srgb, var(--paper) 62%, transparent);
+  background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 68%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-line),
+    inset 0 0 0 1px var(--glass-border),
+    0 8px 16px -12px #1b232c3d;
+}
+.wg .rail-add:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ── Shell header and its controls ───────────────────────────────────────── */
+.wg .shell-header {
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--rule) 65%, transparent);
+  box-shadow:
+    inset 0 -1px 0 var(--glass-line),
+    0 12px 30px -28px #1b232c66;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.wg .home-workspace .shell-header {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 74%, transparent),
+    color-mix(in srgb, var(--bg) 42%, transparent)
+  );
+  box-shadow: inset 0 -1px 0 var(--glass-line);
+}
+.wg .search-trigger {
+  background-color: color-mix(in srgb, var(--paper) 92%, var(--shade));
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 55%);
+  border-color: var(--glass-border);
+  box-shadow:
+    var(--glass-inner),
+    0 8px 18px -14px #1b232c66;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    box-shadow 160ms ease,
+    transform 160ms var(--ease-out);
+}
+.wg kbd {
+  background-color: var(--paper);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-line);
+}
+.wg .shell-header .tool-account {
+  background-color: var(--ink);
+  background-image: radial-gradient(
+    circle at 32% 22%,
+    color-mix(in srgb, var(--ink) 72%, white),
+    transparent 62%
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    inset 0 -2px 5px #0000004d,
+    0 6px 14px -8px #00000080;
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wg .search-trigger:hover {
+    background-color: var(--paper);
+    background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 55%);
+    box-shadow:
+      var(--glass-inner),
+      0 10px 22px -14px #1b232c73;
+    transform: translateY(-1px);
+  }
+  .wg .shell-header .tool-account:hover {
+    box-shadow:
+      inset 0 1px 0 #ffffff73,
+      inset 0 -2px 5px #0000004d,
+      0 10px 18px -8px #00000080;
+    transform: translateY(-1px);
+  }
+}
+
+/* ── Panels and cards ────────────────────────────────────────────────────── */
+.wg .panel:not(.home-panel):not(.metric) {
+  position: relative;
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(155deg, var(--glass-sheen), transparent 38%);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+.wg .metric-grid {
+  position: relative;
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(155deg, var(--glass-sheen), transparent 38%);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wg .panel:not(.home-panel):not(.metric) {
+    transition:
+      background-color var(--motion),
+      border-color var(--motion),
+      color var(--motion),
+      box-shadow 200ms ease;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .wg .metric-grid a.metric:hover {
+    background-color: color-mix(in srgb, var(--wash) 55%, var(--paper));
+    color: var(--brand);
+  }
+}
+
+/* A narrow specular rim makes each pane edge read as thick glass. */
+.wg .panel:not(.home-panel):not(.metric)::before,
+.wg .metric-grid::before,
+.wg .today-summary a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Today's three measures become floating lenses instead of a ruled strip. */
+.wg .today-summary {
+  gap: clamp(10px, 1.1vw, 18px);
+  margin: clamp(26px, 2.6vw, 42px) 0 30px;
+  padding: 0;
+  border-bottom: 0;
+}
+.wg .today-summary a,
+.wg .today-summary a:first-child {
+  position: relative;
+  padding: clamp(15px, 1.5vw, 22px) clamp(16px, 1.7vw, 26px) clamp(14px, 1.4vw, 20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-panel);
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(160deg, var(--glass-sheen), transparent 46%);
+  box-shadow: var(--glass-inner), var(--glass-shadow-sm);
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-sat));
+  backdrop-filter: blur(16px) saturate(var(--glass-sat));
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 200ms ease,
+    background-color var(--quick);
+}
+.wg .today-summary a + a {
+  border-left-color: var(--glass-border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wg .today-summary a:hover {
+    background-color: var(--glass-fill-strong);
+    box-shadow:
+      var(--glass-inner),
+      0 22px 40px -24px #1b232c66,
+      0 4px 10px -8px #1b232c33;
+    transform: translateY(-3px);
+  }
+}
+.wg .today-summary a:active {
+  transform: translateY(-1px) scale(0.992);
+  transition-duration: 100ms;
+}
+
+/* Control trays on glass stay opaque so two light panes never stack. */
+.wg .book-toolbar .segments,
+.wg .period-tabs,
+.wg .book-search,
+.wg .advanced-options {
+  background-color: color-mix(in srgb, var(--shade) 76%, var(--paper));
+  box-shadow:
+    inset 0 1px 2px #1b232c1a,
+    inset 0 1px 0 var(--glass-line);
+}
+.wg .segments button[aria-pressed='true'],
+.wg .period-tabs .tab.on {
+  background-color: var(--paper);
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 70%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-line),
+    0 4px 10px -6px #1b232c59;
+}
+.wg .shelf-book {
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 60%);
+  box-shadow: inset 0 1px 0 var(--glass-line);
+  transition:
+    background-color var(--quick),
+    box-shadow var(--quick),
+    color var(--quick),
+    transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wg .shelf-book:hover {
+    background-color: var(--glass-fill-strong);
+    background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 60%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-line),
+      0 8px 16px -12px #1b232c59;
+    transform: translateY(-1px);
+  }
+}
+.wg .shelf-book[aria-pressed='true'] {
+  background-color: color-mix(in srgb, var(--wash) 78%, var(--paper));
+  background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 60%);
+  box-shadow:
+    inset 0 0 0 1.5px var(--brand),
+    inset 0 1px 0 var(--glass-line);
+}
+
+/* ── Inputs stay solid: they live on glass surfaces ──────────────────────── */
+.wg input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'])),
+.wg select,
+.wg textarea {
+  background-color: var(--paper);
+  border-color: var(--glass-border);
+  box-shadow:
+    inset 0 1px 2px #0a23300f,
+    inset 0 1px 0 var(--glass-line);
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    box-shadow 160ms ease;
+}
+.wg .book-search input,
+.wg .input-wrap input,
+.wg .chat-input textarea,
+.wg .omni input {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.wg .input-wrap {
+  background-color: var(--paper);
+  border-color: var(--glass-border);
+  box-shadow:
+    inset 0 1px 2px #0a23300f,
+    inset 0 1px 0 var(--glass-line);
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    box-shadow 160ms ease;
+}
+.wg .input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--glow),
+    inset 0 1px 0 var(--glass-line);
+}
+.wg .book-search:focus-within {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    inset 0 0 0 1px var(--glass-border);
+}
+
+/* ── Buttons: heavier controls on top of glass ───────────────────────────── */
+.wg .primary {
+  background-color: var(--action);
+  background-image: linear-gradient(180deg, #ffffff3d, #ffffff08 46%, #ffffff00 60%);
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    inset 0 -1px 0 #0000002b,
+    0 10px 22px -14px color-mix(in srgb, var(--action) 80%, transparent);
+}
+.wg a.primary:hover,
+.wg .primary:enabled:hover {
+  background-color: var(--action-hover);
+  background-image: linear-gradient(180deg, #ffffff4d, #ffffff0d 46%, #ffffff00 60%);
+}
+.wg .confirm-dialog .destructive:enabled:hover {
+  background-color: #ab231f;
+  background-image: linear-gradient(180deg, #ffffff4d, #ffffff0d 46%, #ffffff00 60%);
+}
+.wg .secondary {
+  background-color: color-mix(in srgb, var(--paper) 88%, var(--shade));
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 58%);
+  box-shadow:
+    var(--glass-inner),
+    0 6px 16px -12px #1b232c59;
+  transition:
+    background-color var(--quick),
+    color var(--quick),
+    box-shadow 160ms ease,
+    transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wg .secondary:hover {
+    background-color: var(--paper);
+    background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 58%);
+    box-shadow:
+      var(--glass-inner),
+      0 8px 18px -12px #1b232c59;
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .wg .iconbtn:enabled:hover {
+    background-color: var(--glass-fill-strong);
+    background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 58%);
+    box-shadow:
+      var(--glass-inner),
+      0 6px 14px -12px #1b232c59;
+    color: var(--ink);
+  }
+}
+.wg .secondary:active,
+.wg .primary:enabled:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ── Dialogs, menus and the toast ────────────────────────────────────────── */
+.wg dialog {
+  background-color: var(--glass-fill-strong);
+  border-color: var(--glass-border);
+  box-shadow:
+    var(--glass-inner),
+    0 36px 90px -30px #08202c99,
+    0 12px 30px -18px #08202c59;
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+}
+.wg dialog::backdrop {
+  background: var(--glass-scrim);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+.wg .create-menu,
+.wg .omni {
+  background-image: linear-gradient(160deg, var(--glass-sheen), transparent 40%);
+  box-shadow:
+    var(--glass-inner),
+    0 28px 70px -26px #08202c8c;
+}
+.wg .dialoghdr,
+.wg .dialogfoot {
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+.wg .editor-modal .modal-body {
+  background-color: color-mix(in srgb, var(--bg) 62%, transparent);
+}
+.wg .edit-block {
+  background-color: var(--paper);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-line);
+}
+.wg .toast {
+  background-color: color-mix(in srgb, #1c1f24 74%, transparent);
+  border: 1px solid #ffffff24;
+  box-shadow:
+    inset 0 1px 0 #ffffff2b,
+    0 16px 36px -18px #000000a6;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+.dark .wg .toast {
+  background-color: color-mix(in srgb, #f4f5f7 78%, transparent);
+  border-color: #ffffffb3;
+  box-shadow:
+    inset 0 1px 0 #ffffffeb,
+    0 16px 36px -18px #00000073;
+}
+
+/* ── Chat drawer: one glass sheet with solid bubbles ─────────────────────── */
+.wg .chat-drawer {
+  background: transparent;
+}
+.wg .chat-title {
+  background: linear-gradient(125deg, color-mix(in srgb, var(--wash) 58%, transparent), transparent);
+}
+.wg .chat-context {
+  background-color: transparent;
+  border-bottom-color: var(--glass-border);
+}
+.wg #history {
+  background-color: transparent;
+}
+.wg .chat-compose {
+  border-top-color: var(--glass-border);
+}
+.wg .bubble {
+  background-color: var(--paper);
+  border-color: var(--glass-border);
+  box-shadow: 0 8px 18px -14px #1b232c66;
+}
+.wg .chat-input {
+  background-color: color-mix(in srgb, var(--shade) 76%, var(--paper));
+  border-color: var(--glass-border);
+}
+
+/* ── Home hero ───────────────────────────────────────────────────────────── */
+.wg .welcome-banner {
+  border-radius: clamp(21px, 1.9vw, 32px);
+  box-shadow:
+    0 30px 64px -38px #18365c80,
+    0 10px 24px -18px #18365c40;
+}
+.wg .question-pager button {
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 60%);
+  border-color: #17212a40;
+  box-shadow:
+    inset 0 1px 0 #ffffffe6,
+    0 6px 14px -10px #1b2b3d66;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  transition:
+    background-color var(--quick),
+    box-shadow 160ms ease,
+    transform 160ms var(--ease-out);
+}
+.wg .welcome-copy .review-actions .review-action:not(.photo-action) {
+  background-color: var(--cyan);
+  background-image: linear-gradient(180deg, #ffffff8c, #ffffff26 44%, #ffffff00 58%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #ffffffe6,
+    inset 0 -1px 0 #00000040,
+    0 14px 26px -14px #00000059,
+    0 4px 8px -4px #00000026;
+  transition:
+    background-color var(--quick),
+    box-shadow 160ms ease,
+    transform 160ms var(--ease-out);
+}
+.wg .welcome-copy .review-actions .photo-action {
+  background-color: #ffffff40;
+  background-image: linear-gradient(180deg, #ffffff73, #ffffff14 58%);
+  border-color: #17212a;
+  box-shadow:
+    inset 0 1px 0 #ffffffb3,
+    0 10px 22px -16px #1b2b3d66;
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  transition:
+    background-color var(--quick),
+    box-shadow 160ms ease,
+    transform 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wg .question-pager button:enabled:hover {
+    background-color: #ffffff9e;
+    background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 60%);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 10px 18px -10px #1b2b3d73;
+    transform: translateY(-1px);
+  }
+  .wg .welcome-copy .review-actions .review-action:not(.photo-action):is(:enabled, a):hover {
+    background-color: var(--cyan-hover);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 -1px 0 #00000040,
+      0 20px 32px -14px #00000066,
+      0 6px 10px -4px #00000033;
+    transform: translateY(-2px);
+  }
+  .wg .welcome-copy .review-actions .photo-action:enabled:hover {
+    background-color: #ffffff73;
+    background-image: linear-gradient(180deg, #ffffffe6, #ffffff33 58%);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 16px 28px -16px #1b2b3d80;
+    transform: translateY(-2px);
+  }
+}
+.wg .welcome-copy .review-actions .review-action:not(.photo-action):is(:enabled, a):active {
+  box-shadow:
+    inset 0 1px 0 #ffffffe6,
+    0 8px 16px -12px #0000004d;
+  transform: translateY(0) scale(0.98);
+}
+
+/* ── Login card ──────────────────────────────────────────────────────────── */
+.wg.account-bg main {
+  width: min(100%, 420px);
+}
+.wg .login-page {
+  padding: clamp(22px, 4vw, 32px);
+  background-color: var(--glass-fill);
+  background-image: linear-gradient(160deg, var(--glass-sheen), transparent 44%);
+  border: 1px solid var(--glass-border);
+  border-radius: clamp(22px, 2.4vw, 28px);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+.wg .guest-theme {
+  background-color: var(--glass-fill-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 var(--glass-line);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* ── Mobile ──────────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .wg .mobile-nav {
+    background: var(--glass-fill-strong);
+    border-top-color: var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-line),
+      0 -14px 30px -24px #1b232c66;
+    -webkit-backdrop-filter: saturate(170%) blur(24px);
+    backdrop-filter: saturate(170%) blur(24px);
+  }
+  .wg .tool-actions .search-trigger {
+    box-shadow: none;
+  }
+  .wg .today-summary {
+    gap: 8px;
+    margin: 22px 0 24px;
+  }
+  .wg .today-summary a,
+  .wg .today-summary a:first-child {
+    padding: 12px 11px;
+    border-radius: 14px;
+  }
+  .wg .welcome-banner {
+    box-shadow:
+      0 22px 44px -30px #18365c73,
+      0 8px 18px -14px #18365c33;
+  }
+  .wg .login-page {
+    padding: 20px 18px;
+  }
+}
+
+/* ── Pointer light: a soft specular spot eases toward a fine pointer ─────── */
+@media (hover: hover) and (pointer: fine) {
+  .wg :is(.panel:not(.home-panel):not(.metric), .today-summary a, .metric-grid)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      240px circle at var(--glass-x, 50%) var(--glass-y, 0%),
+      var(--glass-spot),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .wg :is(.panel:not(.home-panel):not(.metric), .today-summary a, .metric-grid):hover::after {
+    opacity: 1;
+  }
+}
+
+/* ── Route change: a short upward glide instead of a hard cut ────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .wg #main-content > :not(.page-heading) {
+    animation: glass-page-in 220ms var(--ease-out) both;
+  }
+  @keyframes glass-page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+/* ── Theme change: the new palette opens from the switch as a circle ─────── */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-reveal 450ms var(--ease-out);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x, 100%) var(--theme-y, 0%));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 100%) var(--theme-y, 0%));
+  }
+}
+
+/* ── Accessibility preferences ───────────────────────────────────────────── */
+@media (prefers-reduced-transparency: reduce) {
+  .wg .rail,
+  .wg .shell-header,
+  .wg .panel:not(.home-panel):not(.metric),
+  .wg .metric-grid,
+  .wg .today-summary a,
+  .wg dialog,
+  .wg .login-page,
+  .wg .mobile-nav,
+  .wg .photo-action,
+  .wg .question-pager button,
+  .wg .search-trigger,
+  .wg .secondary,
+  .wg .guest-theme,
+  .wg .dialoghdr,
+  .wg .dialogfoot,
+  .wg .toast,
+  .wg .bubble {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .wg .rail {
+    background: var(--rail);
+    border-right-color: var(--rule);
+    box-shadow: none;
+  }
+  .wg .shell-header,
+  .wg .home-workspace .shell-header {
+    background: var(--bg);
+    border-bottom-color: var(--rule);
+    box-shadow: none;
+  }
+  .wg .panel:not(.home-panel):not(.metric),
+  .wg .metric-grid,
+  .wg .today-summary a,
+  .wg dialog,
+  .wg .login-page,
+  .wg .photo-action,
+  .wg .question-pager button,
+  .wg .search-trigger,
+  .wg .secondary,
+  .wg .guest-theme,
+  .wg .dialoghdr,
+  .wg .dialogfoot {
+    background-color: var(--paper);
+    background-image: none;
+    border-color: var(--rule);
+  }
+  .wg .mobile-nav {
+    background: var(--rail);
+    border-top-color: var(--rule);
+    box-shadow: none;
+  }
+  .wg .rail-link[aria-current],
+  .wg .profile.router-link-active {
+    background-color: color-mix(in srgb, var(--paper) 88%, var(--shade));
+    background-image: none;
+  }
+  .wg .toast {
+    background-color: #1c1f24;
+  }
+  .dark .wg .toast {
+    background-color: #f4f5f7;
+  }
+  .wg dialog::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .wg .panel:not(.home-panel):not(.metric),
+  .wg .metric-grid,
+  .wg .today-summary a,
+  .wg dialog,
+  .wg .login-page,
+  .wg .rail,
+  .wg .shell-header,
+  .wg .search-trigger,
+  .wg .secondary,
+  .wg .question-pager button {
+    border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}

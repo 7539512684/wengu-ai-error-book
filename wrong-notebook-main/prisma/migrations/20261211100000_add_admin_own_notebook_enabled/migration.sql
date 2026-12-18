@@ -1,1 +1,0 @@
-ALTER TABLE "User" ADD COLUMN "adminOwnNotebookEnabled" BOOLEAN NOT NULL DEFAULT true;

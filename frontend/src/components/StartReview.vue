@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowRight, LoaderCircle } from 'lucide-vue-next';
+import { Button as TButton } from 'tdesign-vue-next/es/button';
 import { api, failure, notify, t } from '../state';
 
 const props = defineProps<{
@@ -47,7 +48,14 @@ async function start() {
 }
 </script>
 <template>
-  <button type="button" class="review-start" :disabled="busy || props.disabled" @click="start">
+  <t-button
+    type="button"
+    class="review-start"
+    variant="text"
+    theme="default"
+    :disabled="busy || props.disabled"
+    @click="start"
+  >
     <slot>{{ t.practice.start }}</slot><LoaderCircle v-if="busy" class="spinning" /><ArrowRight v-else />
-  </button>
+  </t-button>
 </template>

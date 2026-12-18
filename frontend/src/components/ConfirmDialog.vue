@@ -2,6 +2,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { confirmation, answer } from '../confirm';
 import { t } from '../state';
+import { Button as TButton } from 'tdesign-vue-next/es/button';
 const popup = ref<HTMLDialogElement>();
 onMounted(() => popup.value?.showModal());
 onBeforeUnmount(() => {
@@ -20,14 +21,19 @@ onBeforeUnmount(() => {
   >
     <h2 id="confirm-message">{{ confirmation?.message }}</h2>
     <div class="row confirm-actions">
-      <button autofocus class="secondary" @click="answer()">{{ t.cancel }}</button>
-      <button
+      <t-button variant="text" theme="default" type="button" autofocus class="secondary" @click="answer()">{{
+        t.cancel
+      }}</t-button>
+      <t-button
+        variant="text"
+        theme="default"
+        type="button"
         class="primary confirm-accept"
         :class="{ destructive: confirmation?.destructive }"
         @click="answer(true)"
       >
         {{ confirmation?.label }}
-      </button>
+      </t-button>
     </div>
   </dialog>
 </template>

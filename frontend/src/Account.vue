@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Mail, LockKeyhole, Eye, EyeOff, ArrowRight, UserRound } from 'lucide-vue-next';
+import { Button as TButton } from 'tdesign-vue-next/es/button';
+import { Checkbox as TCheckbox } from 'tdesign-vue-next/es/checkbox';
 import { api, t, user, notify, failure } from './state';
 import type { Student } from './model';
 import LoginArtwork from './components/LoginArtwork.vue';
@@ -117,13 +119,13 @@ async function submit() {
             required
         /></label>
         <div v-if="login" class="line">
-          <label class="row small"><input type="checkbox" v-model="remember" />{{ t.remember }}</label
+          <t-checkbox v-model="remember" class="row small remember-email">{{ t.remember }}</t-checkbox
           ><RouterLink class="link" to="/recover">{{ t.forgot }}</RouterLink>
         </div>
         <div v-if="error" role="alert" class="mini-hint danger">{{ error }}</div>
-        <button class="primary full" :disabled="busy">
+        <t-button class="primary full" type="submit" variant="text" theme="default" :disabled="busy">
           {{ busy ? t.loading : login ? t.signin : reg ? t.signup : recover ? t.sendmail : t.setpw }}<ArrowRight />
-        </button>
+        </t-button>
         <div class="center small muted">
           <template v-if="login"
             >{{ t.noAccount }} <RouterLink class="link" to="/register">{{ t.signup }}</RouterLink></template

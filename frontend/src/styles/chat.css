@@ -48,7 +48,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #2cbc94;
+  background: var(--soft);
 }
 .wg .chat-context {
   padding: 13px 24px;
