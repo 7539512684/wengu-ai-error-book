@@ -51,6 +51,38 @@
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
 }
 
+/* ── Light stage: a light frame plus pastel ambient light for the glass ──── */
+@media (min-width: 761px) {
+  :root:not(.dark) {
+    --glass-blur: 28px;
+    --glass-sat: 205%;
+  }
+  :root:not(.dark) .wg {
+    --frame: #e9e7e0;
+  }
+  :root:not(.dark) .wg .workspace {
+    background-color: var(--frame);
+    background-image:
+      radial-gradient(48vmax 40vmax at 2% 0%, #c3afff80, transparent 66%),
+      radial-gradient(46vmax 38vmax at 98% 2%, #ffc7a380, transparent 68%),
+      radial-gradient(52vmax 44vmax at 98% 98%, #adc0ff80, transparent 68%),
+      radial-gradient(46vmax 40vmax at 4% 96%, #ffb7d480, transparent 70%);
+  }
+  :root:not(.dark) .wg .workspace-body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(46vmax 38vmax at 4% 2%, #c6b4ff66, transparent 66%),
+      radial-gradient(44vmax 36vmax at 98% 0%, #ffcfad66, transparent 68%),
+      radial-gradient(50vmax 42vmax at 96% 98%, #b6c8ff66, transparent 68%),
+      radial-gradient(46vmax 40vmax at 6% 96%, #ffbfd966, transparent 70%),
+      radial-gradient(36vmax 30vmax at 52% 52%, #ffe7c052, transparent 72%);
+  }
+  :root:not(.dark) .wg .shell-header {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  }
+}
+
 /* ── Sidebar rail: the original liquid-glass surface ─────────────────────── */
 @media (min-width: 761px) {
   .wg .rail {
@@ -77,11 +109,12 @@
       var(--rail-glass-sheen, var(--glass-sheen)),
       transparent 24%
     );
-    -webkit-backdrop-filter: blur(24px) saturate(var(--glass-sat));
-    backdrop-filter: blur(24px) saturate(var(--glass-sat));
+    -webkit-backdrop-filter: blur(var(--rail-glass-blur, 24px)) saturate(var(--glass-sat));
+    backdrop-filter: blur(var(--rail-glass-blur, 24px)) saturate(var(--glass-sat));
   }
   :root:not(.dark) .wg .rail {
-    --rail-glass-fill: #ffffffc7;
+    --rail-glass-fill: #ffffffb0;
+    --rail-glass-blur: 28px;
     --rail-glass-sheen: #ffffffeb;
     --soft: #66665f;
     --body: #42423e;
@@ -91,7 +124,10 @@
     --hover: #1416150b;
     --selected: #18191812;
     --wash: #e7e8e7;
-    border-color: #ffffffb3;
+    border-color: #ffffffcc;
+    box-shadow:
+      inset 0 1px 0 var(--glass-line),
+      0 22px 44px -28px #4a3f5f3d;
   }
   :root:not(.dark) .wg .rail :is(.rail-head, .subject-nav, .rail-footer) {
     --soft: #66665f;

@@ -88,6 +88,10 @@ test('六科书架与侧栏同色，小温展开后书本和换色面板仍在�
   const books = page.locator('.volumes .volume');
   await expect(books).toHaveCount(6);
   await expect(page.locator('.workspace-body')).toHaveCSS('background-color', 'rgb(247, 246, 239)');
+  await expect(page.locator('.workspace')).toHaveCSS('background-color', 'rgb(233, 231, 224)');
+  expect(
+    await page.locator('.workspace-body').evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toContain('radial-gradient');
   const rail = await page.locator('.rail').evaluate((el) => {
     const glass = getComputedStyle(el, '::before');
     return {
