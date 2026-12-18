@@ -8,8 +8,6 @@
     --rule: #e5e5df;
     --shade: #eceae0;
     --field-edge: #cfcec5;
-    --cyan: #bbeef0;
-    --cyan-hover: #9be6e8;
   }
   .wg {
     --radius-panel: 16px;
@@ -69,14 +67,14 @@
     --wash: #393939;
   }
   .wg .rail :is(button, a):focus-visible {
-    outline-color: #86e3e0;
+    outline-color: var(--accent);
   }
   .wg .rail-primary:not(.previewing) .rail-row.current {
     background: #383838;
     color: white;
   }
   .wg .rail .previewing .current::before {
-    background: #86e3e0;
+    background: var(--accent);
   }
   .wg .rail .rail-ink {
     background: #131619;
@@ -95,20 +93,8 @@
   .wg .rail .create-menu {
     color: var(--ink);
   }
-  .wg .rail .rail-add {
-    --cyan: #01d4e5;
-    --cyan-hover: #60deec;
-  }
   .wg :is(.primary, .secondary):not(.review-action) {
     border-radius: var(--radius-control);
-  }
-  :root:not(.dark) .wg .primary:not(.destructive) {
-    background: var(--cyan);
-    color: #132f30;
-    font-weight: 600;
-  }
-  :root:not(.dark) .wg .primary:not(.destructive):is(a, :enabled):hover {
-    background: var(--cyan-hover);
   }
   .wg .notebook-panel {
     border-radius: 20px;

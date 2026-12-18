@@ -51,9 +51,125 @@
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
 }
 
-/* The desktop rail and its hover capsules are owned by rail.css / paper.css.
-   Keep the rail free of backdrop-filter here: a filtered ancestor becomes the
-   containing block for the fixed shortcut panel and shifts it off the rail. */
+/* ── Sidebar rail: the original liquid-glass surface ─────────────────────── */
+@media (min-width: 761px) {
+  .wg .rail {
+    background: transparent;
+    border-color: var(--glass-border);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 var(--glass-line),
+      0 24px 48px -28px #00000080;
+    scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
+  }
+  /* Blur lives on a pseudo-element so the fixed shortcut panel stays fixed to
+     the viewport instead of moving with the rail. */
+  .wg .rail::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: var(--rail-glass-fill, var(--glass-fill));
+    background-image: linear-gradient(
+      180deg,
+      var(--rail-glass-sheen, var(--glass-sheen)),
+      transparent 24%
+    );
+    -webkit-backdrop-filter: blur(24px) saturate(var(--glass-sat));
+    backdrop-filter: blur(24px) saturate(var(--glass-sat));
+  }
+  :root:not(.dark) .wg .rail {
+    --rail-glass-fill: #ffffffc7;
+    --rail-glass-sheen: #ffffffeb;
+    --soft: #66665f;
+    --body: #42423e;
+    --rule: #e5e5df;
+    --ink: #191919;
+    --brand: #191919;
+    --hover: #1416150b;
+    --selected: #18191812;
+    --wash: #e7e8e7;
+    border-color: #ffffffb3;
+  }
+  :root:not(.dark) .wg .rail :is(.rail-head, .subject-nav, .rail-footer) {
+    --soft: #66665f;
+    --body: #42423e;
+    --rule: #e5e5df;
+    --ink: #191919;
+    --brand: #191919;
+    --hover: #1416150b;
+    --selected: #18191812;
+    --wash: #e7e8e7;
+  }
+  .wg .rail .rail-primary:not(.previewing) .rail-row.current {
+    background-color: color-mix(in srgb, var(--paper) 62%, transparent);
+    background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 68%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-line),
+      inset 0 0 0 1px var(--glass-border),
+      0 8px 16px -12px #1b232c3d;
+    color: var(--ink);
+  }
+  .wg .rail .rail-ink {
+    background-color: color-mix(in srgb, var(--paper) 72%, transparent);
+    background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 68%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-line),
+      inset 0 0 0 1px var(--glass-border),
+      0 8px 16px -12px #1b232c3d;
+  }
+  .wg .rail .rail-row.target {
+    color: var(--ink);
+  }
+  .wg .rail .previewing .rail-row.current:not(.target) {
+    color: var(--ink);
+  }
+  .wg .rail-add {
+    background-color: var(--ink);
+    background-image: linear-gradient(180deg, #ffffff3d, #ffffff00 52%);
+    color: var(--bg);
+    box-shadow:
+      inset 0 1px 0 #ffffff52,
+      inset 0 -1px 0 #00000052,
+      0 12px 22px -14px #00000080;
+    transition:
+      background-color var(--quick),
+      box-shadow 160ms ease,
+      transform 160ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wg .rail-add:hover {
+      background-color: color-mix(in srgb, var(--ink) 88%, var(--bg));
+      background-image: linear-gradient(180deg, #ffffff33, #ffffff00 52%);
+      box-shadow:
+        inset 0 1px 0 #ffffff66,
+        inset 0 -1px 0 #00000052,
+        0 16px 26px -14px #0000008c;
+      transform: translateY(-1px);
+    }
+    .wg .rail :is(.subject-nav, .rail-footer) :is(.rail-link, .profile):hover {
+      background-color: color-mix(in srgb, var(--paper) 50%, transparent);
+      box-shadow: inset 0 1px 0 var(--glass-line);
+    }
+  }
+  .wg .rail-add:active {
+    transform: translateY(0) scale(0.97);
+  }
+  .wg .rail :is(.subject-nav, .rail-footer) :is(.rail-link[aria-current], .profile.router-link-active) {
+    background-color: color-mix(in srgb, var(--paper) 62%, transparent);
+    background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 68%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-line),
+      inset 0 0 0 1px var(--glass-border),
+      0 8px 16px -12px #1b232c3d;
+  }
+  .wg .fly-action:enabled:hover,
+  .wg a.fly-action:hover {
+    background: #eeede9;
+  }
+}
 
 /* ── Shell header and its controls ───────────────────────────────────────── */
 .wg .shell-header {
@@ -631,6 +747,7 @@
 
 /* ── Accessibility preferences ───────────────────────────────────────────── */
 @media (prefers-reduced-transparency: reduce) {
+  .wg .rail::before,
   .wg .shell-header,
   .wg .panel:not(.home-panel):not(.metric),
   .wg .metric-grid,
@@ -676,6 +793,9 @@
     background: var(--rail);
     border-top-color: var(--rule);
     box-shadow: none;
+  }
+  .wg .rail::before {
+    background: var(--rail);
   }
   .wg .toast {
     background-color: #1c1f24;

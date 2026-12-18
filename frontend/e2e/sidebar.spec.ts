@@ -88,7 +88,22 @@ test('六科书架与侧栏同色，小温展开后书本和换色面板仍在�
   const books = page.locator('.volumes .volume');
   await expect(books).toHaveCount(6);
   await expect(page.locator('.workspace-body')).toHaveCSS('background-color', 'rgb(247, 246, 239)');
-  await expect(page.locator('.rail')).toHaveCSS('background-color', 'rgb(41, 41, 41)');
+  const rail = await page.locator('.rail').evaluate((el) => {
+    const glass = getComputedStyle(el, '::before');
+    return {
+      backdrop: glass.backdropFilter,
+      fill: glass.backgroundColor,
+      ownBackground: getComputedStyle(el).backgroundColor,
+    };
+  });
+  expect(rail.backdrop).toContain('blur');
+  expect(rail.fill).not.toBe('rgba(0, 0, 0, 0)');
+  expect(rail.ownBackground).toBe('rgba(0, 0, 0, 0)');
+  await expect(page.locator('.rail-add')).toHaveCSS('background-color', 'rgb(25, 25, 25)');
+  await expect(page.locator('.rail-add')).toHaveCSS('color', 'rgb(247, 246, 239)');
+  // Primary actions keep the interface neutrals instead of the removed cyan skin.
+  await expect(page.locator('.shelf-heading .primary')).toHaveCSS('background-color', 'rgb(236, 234, 224)');
+  await expect(page.locator('.book-result .primary')).toHaveCSS('background-color', 'rgb(231, 232, 231)');
   const colors = await books
     .locator('.jacket path:first-child')
     .evaluateAll((paths) => paths.map((path) => getComputedStyle(path).fill));
