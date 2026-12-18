@@ -122,12 +122,12 @@ test('空错题本能直接录入，全部掌握后显示完成状态', async ({
   await page.keyboard.press('Escape');
   mastered = true;
   await page.getByRole('navigation').getByRole('link', { name: '今天' }).click();
-  await expect(page.locator('.today-mastery strong')).toHaveText('100%');
+  await expect(page.locator('.today-summary')).toHaveCount(0);
   await expect(page.locator('.welcome-copy')).toContainText('全部错题都已掌握');
-  await expect(page.locator('.today-pending')).toHaveCount(0);
   await expect(page.locator('.review-action')).toHaveText('查看统计');
   await page.locator('.review-action').click();
   await expect(page).toHaveURL(/#\/stats$/);
+  await expect(page.locator('.metric-today strong')).toHaveText('1');
 });
 
 test('五门学科在侧栏宽度变化时都保留在筛选栏内', async ({ page }) => {
@@ -328,10 +328,12 @@ test('登录页切换注册、找回密码和密码可见性', async ({ page }) 
   await fitsScreen(page);
 });
 
-test('首页复习入口、书架、排序和视图选择会保留到详情返回后', async ({ page }) => {
+test('错题本复习筛选、书架、排序和视图选择会保留到详情返回后', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.today-mastery strong')).toHaveText('0%');
-  await page.getByRole('link', { name: '待复习 1 道' }).click();
+  await expect(page.locator('.today-summary')).toHaveCount(0);
+  await page.getByRole('navigation').getByRole('link', { name: '错题本' }).click();
+  await expect(page).toHaveURL(/\/notebooks$/);
+  await page.locator('.status-options').getByRole('button', { name: '待复习' }).click();
   await expect(page).toHaveURL(/status=review/);
   await expect(page.locator('.status-options button[aria-pressed=true]')).toHaveText('待复习');
   await page.getByRole('button', { name: '数学', exact: true }).click();
@@ -453,7 +455,9 @@ test('统计概览、推荐范围与日期筛选保持一致，空数据也能�
     }),
   );
   await page.goto('/#/stats?from=' + from + '&to=' + to);
-  await expect(page.locator('.metric strong')).toHaveText(['5', '2', '3', '40%']);
+  await expect(page.locator('.metric strong')).toHaveText(['1', '5', '2', '3', '40%']);
+  await expect(page.locator('.metric-today')).toContainText('今日录入');
+  await expect(page.locator('.metric-today')).toHaveAttribute('href', /from=2026-01-01&to=2026-01-01/);
   await expect(page.locator('.graph svg')).toHaveCount(3);
   await expect(page.locator('.advice-copy')).toContainText('方程');
   await expect(page.locator('.advice-actions a')).toHaveAttribute('href', /status=review/);
@@ -540,7 +544,7 @@ test('工具栏位置稳定，搜索范围有区分，减少动态效果时弹�
   await expect(page.locator('[name=questionText]')).toHaveValue('解方程');
 });
 
-test('今天页只预览，键盘开始复习前不会创建记录，日期入口打开当天的全部错题', async ({ page }) => {
+test('今天页只预览，键盘开始复习前不会创建记录，统计页今日录入打开当天的全部错题', async ({ page }) => {
   let starts = 0;
   const today = '2026-12-16';
   const note = {
@@ -593,10 +597,12 @@ test('今天页只预览，键盘开始复习前不会创建记录，日期入�
   await expect(page.locator('.recent-items .item')).toHaveCount(5);
   await expect(page.locator('.recent-items .katex')).toHaveCount(5);
   await fitsScreen(page);
-  await page.locator('.today-added').click();
+  await page.goto('/#/stats');
+  await expect(page.locator('.metric-today strong')).toHaveText('6');
+  await page.locator('.metric-today').click();
   await expect(page).toHaveURL(/from=2026-12-16&to=2026-12-16/);
   await expect(page.locator('.item')).toHaveCount(6);
-  await page.goBack();
+  await page.goto('/');
   const start = page.getByRole('button', { name: '开始复习' });
   await start.focus();
   await expect(start).toBeFocused();
@@ -605,7 +611,7 @@ test('今天页只预览，键盘开始复习前不会创建记录，日期入�
   await expect(page).toHaveURL(/#\/review\/fresh\?from=/);
   expect(starts).toBe(1);
 });
-test('跨过北京时间零点后刷新首页录入量和日期筛选', async ({ page }) => {
+test('跨过北京时间零点后刷新统计页今日录入和日期筛选', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-16T15:59:30Z') });
   let today = '2026-12-16';
   await page.route('**/api/notes?*', (r) =>
@@ -619,10 +625,13 @@ test('跨过北京时间零点后刷新首页录入量和日期筛选', async ({
       },
     }),
   );
-  await page.goto('/');
-  await expect(page.locator('.today-added')).toHaveAttribute('href', /from=2026-12-16/);
+  await page.goto('/#/stats');
+  const metric = page.locator('.metric-today');
+  await expect(metric).toContainText('今日录入');
+  await expect(metric).toContainText('1');
+  await expect(metric).toHaveAttribute('href', /from=2026-12-16/);
   today = '2026-12-17';
   await page.clock.fastForward(62000);
-  await expect(page.locator('.page-heading time')).toHaveAttribute('datetime', today);
-  await expect(page.locator('.today-added')).toHaveCount(0);
+  await expect(metric).toContainText('0');
+  await expect(metric).toHaveAttribute('href', /from=2026-12-17/);
 });

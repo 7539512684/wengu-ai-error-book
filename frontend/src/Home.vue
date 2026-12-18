@@ -7,7 +7,6 @@ import { Tag as TTag } from 'tdesign-vue-next/es/tag';
 import { api, failure, notify, t } from './state';
 import { useNotes, useSmallScreen } from './useNotes';
 import WelcomeBanner from './components/WelcomeBanner.vue';
-import StudyOverview from './components/StudyOverview.vue';
 import EntryActions from './components/EntryActions.vue';
 import NoteItems from './components/NoteItems.vue';
 
@@ -42,7 +41,6 @@ async function discard(id: string, version: number) {
       @refresh="load"
     />
     <EntryActions v-if="small" />
-    <StudyOverview :info="data.overview" :today="data.today" />
     <section v-if="data.drafts.length" class="panel home-panel drafts-panel">
       <h2>{{ t.drafts }}</h2>
       <div v-for="d in data.drafts" :key="d.id" class="line draft">

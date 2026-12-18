@@ -1,7 +1,7 @@
 /* Specular light that eases toward a fine pointer across glass panes. The
    registered --glass-x/--glass-y properties do not inherit, so each frame only
    recalculates the hovered pane; the loop stops as soon as the light settles. */
-const lit = '.panel:not(.home-panel):not(.metric), .today-summary a, .metric-grid';
+const lit = '.panel:not(.home-panel):not(.metric), .metric-grid';
 
 export function installGlassLight() {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;

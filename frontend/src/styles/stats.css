@@ -46,7 +46,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   min-width: 0;
 }
-.wg .metric-grid,
+.wg .metric-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 .wg .stats-loading {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -307,14 +309,17 @@
 }
 @media (max-width: 1190px) {
   .wg .metric {
-    gap: 11px;
+    gap: 8px;
     min-height: 96px;
-    padding: 15px;
+    padding: 12px;
   }
   .wg .metric-icon {
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     border-radius: 12px;
+  }
+  .wg .metric small {
+    font-size: 13px;
   }
   .wg .stat-block {
     padding: 20px;
@@ -329,22 +334,22 @@
 }
 @media (min-width: 761px) and (max-width: 940px) {
   .wg .metric {
-    padding: 12px;
-    gap: 8px;
+    padding: 9px;
+    gap: 6px;
   }
   .wg .metric-icon {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
   }
   .wg .metric-icon .lucide {
-    width: 19px;
-    height: 19px;
+    width: 17px;
+    height: 17px;
   }
   .wg .metric strong {
-    font-size: 23px;
+    font-size: 22px;
   }
   .wg .metric small {
-    font-size: 12px;
+    font-size: 11px;
   }
   .wg .dist {
     grid-template-columns: 1fr;
@@ -405,6 +410,9 @@
   .wg .stats-loading {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+  .wg .metric-grid .metric:nth-child(5) {
+    grid-column: 1/-1;
   }
   .wg .metric {
     min-height: 84px;

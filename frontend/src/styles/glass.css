@@ -44,7 +44,6 @@
 .wg .shell-header,
 .wg .panel:not(.home-panel):not(.metric),
 .wg .metric-grid,
-.wg .today-summary a,
 .wg dialog,
 .wg .login-page {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -292,8 +291,7 @@
 
 /* A narrow specular rim makes each pane edge read as thick glass. */
 .wg .panel:not(.home-panel):not(.metric)::before,
-.wg .metric-grid::before,
-.wg .today-summary a::before {
+.wg .metric-grid::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -310,44 +308,6 @@
     linear-gradient(#000 0 0);
   mask-composite: exclude;
   pointer-events: none;
-}
-
-/* Today's three measures become floating lenses instead of a ruled strip. */
-.wg .today-summary {
-  gap: clamp(10px, 1.1vw, 18px);
-  margin: clamp(26px, 2.6vw, 42px) 0 30px;
-  padding: 0;
-  border-bottom: 0;
-}
-.wg .today-summary a,
-.wg .today-summary a:first-child {
-  position: relative;
-  padding: clamp(15px, 1.5vw, 22px) clamp(16px, 1.7vw, 26px) clamp(14px, 1.4vw, 20px);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-panel);
-  background-color: var(--glass-fill);
-  background-image: linear-gradient(160deg, var(--glass-sheen), transparent 46%);
-  box-shadow: var(--glass-inner), var(--glass-shadow-sm);
-  -webkit-backdrop-filter: blur(14px) saturate(var(--glass-sat));
-  backdrop-filter: blur(14px) saturate(var(--glass-sat));
-  transition: transform 200ms var(--ease-out);
-}
-.wg .today-summary a + a {
-  border-left-color: var(--glass-border);
-}
-@media (hover: hover) and (pointer: fine) {
-  .wg .today-summary a:hover {
-    background-color: var(--glass-fill-strong);
-    box-shadow:
-      var(--glass-inner),
-      0 22px 40px -24px #1b232c66,
-      0 4px 10px -8px #1b232c33;
-    transform: translateY(-3px);
-  }
-}
-.wg .today-summary a:active {
-  transform: translateY(-1px) scale(0.992);
-  transition-duration: 100ms;
 }
 
 /* Control trays on glass stay opaque so two light panes never stack. */
@@ -662,15 +622,6 @@
   .wg .tool-actions .search-trigger {
     box-shadow: none;
   }
-  .wg .today-summary {
-    gap: 8px;
-    margin: 22px 0 24px;
-  }
-  .wg .today-summary a,
-  .wg .today-summary a:first-child {
-    padding: 12px 11px;
-    border-radius: 14px;
-  }
   .wg .welcome-banner {
     box-shadow:
       0 22px 44px -30px #18365c73,
@@ -683,7 +634,7 @@
 
 /* ── Pointer light: a soft specular spot eases toward a fine pointer ─────── */
 @media (hover: hover) and (pointer: fine) {
-  .wg :is(.panel:not(.home-panel):not(.metric), .today-summary a, .metric-grid)::after {
+  .wg :is(.panel:not(.home-panel):not(.metric), .metric-grid)::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -698,7 +649,7 @@
     opacity: 0;
     transition: opacity 200ms ease;
   }
-  .wg :is(.panel:not(.home-panel):not(.metric), .today-summary a, .metric-grid):hover::after {
+  .wg :is(.panel:not(.home-panel):not(.metric), .metric-grid):hover::after {
     opacity: 1;
   }
 }
@@ -734,7 +685,6 @@
   .wg .shell-header,
   .wg .panel:not(.home-panel):not(.metric),
   .wg .metric-grid,
-  .wg .today-summary a,
   .wg dialog,
   .wg .login-page,
   .wg .mobile-nav,
@@ -758,7 +708,6 @@
   }
   .wg .panel:not(.home-panel):not(.metric),
   .wg .metric-grid,
-  .wg .today-summary a,
   .wg dialog,
   .wg .login-page,
   .wg .photo-action,
@@ -794,7 +743,6 @@
 @media (prefers-contrast: more) {
   .wg .panel:not(.home-panel):not(.metric),
   .wg .metric-grid,
-  .wg .today-summary a,
   .wg dialog,
   .wg .login-page,
   .wg .rail,

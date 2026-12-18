@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import {
   BarChart3,
   BookMarked,
+  CalendarPlus,
   CalendarDays,
   CheckCheck,
   Clock3,
@@ -15,10 +16,12 @@ import {
 import { t, api, failure, localDate, subjectName, lang, open } from './state';
 import type { Stats } from './model';
 import { useCovers } from './stores/covers';
+import { useLayoutStore } from './stores/layout';
 import { useStatsCharts } from './useStatsCharts';
 import Chart from './Chart.vue';
 import ReviewAdvice from './components/ReviewAdvice.vue';
 const covers = useCovers();
+const layout = useLayoutStore();
 const route = useRoute(),
   router = useRouter();
 const today = localDate(),
@@ -32,6 +35,7 @@ const start = ref(from),
   validation = ref(''),
   data = ref<Stats>();
 const controller = new AbortController();
+const addedDay = computed(() => layout.summaryDay || layout.today);
 const { trend, ring, bars } = useStatsCharts(data);
 const rangeLabel = computed(() => {
   const format = (d: string) =>
@@ -80,6 +84,13 @@ const ratio = (count: number, total: number) => (total ? Math.round((100 * count
 const cards = computed(() => {
   const { total, mastered } = data.value || { total: 0, mastered: 0 };
   return [
+    {
+      label: t.value.shell.addedToday,
+      value: layout.overview?.addedToday ?? 0,
+      icon: CalendarPlus,
+      theme: 'today',
+      to: { path: '/notebooks', query: { from: addedDay.value, to: addedDay.value } },
+    },
     { label: t.value.recorded, value: total, icon: BookMarked, theme: 'saved', to: link() },
     {
       label: t.value.mastered,
