@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
-import { chatOpen, dialog, notice, t, user } from './state';
+import { chatOpen, current, dialog, notice, t, tutorId, user } from './state';
 import { useLayoutStore } from './stores/layout';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import { confirmation } from './confirm';
@@ -20,16 +20,16 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="wg" :class="{ 'account-bg': route.meta.guest }">
+  <div class="wg" :class="{ 'account-bg': route.meta.guest, 'with-tutor': chatOpen && !dialog }">
     <template v-if="route.meta.guest">
       <ThemeSwitch compact class="guest-theme" />
       <main><RouterView :key="route.fullPath" /></main>
     </template>
     <template v-else-if="user">
-      <AppShell><RouterView :key="route.name === 'book' ? 'book' : route.fullPath" /></AppShell>
+      <AppShell><RouterView :key="route.name === 'book' ? 'book' : route.fullPath.split('#')[0]" /></AppShell>
       <Editor v-if="dialog?.type === 'edit'" :initial="dialog.initial" />
       <Question v-else-if="dialog" :input="dialog" />
-      <Chat v-else-if="chatOpen" />
+      <Chat v-else-if="chatOpen" :key="current?.id || tutorId" />
     </template>
     <ConfirmDialog v-if="confirmation" />
     <div v-if="notice" class="toast" role="status">{{ notice }}</div>

@@ -15,7 +15,7 @@ const small = useSmallScreen();
 const displayId = ref('');
 const { data, error, load } = useNotes(() => new URLSearchParams({ limit: '5', preview: 'review' }));
 const layout = useLayoutStore();
-watch(() => layout.today, load);
+watch([() => layout.today, () => layout.revision], load);
 async function discard(id: string, version: number) {
   if (!(await ask(t.value.discardConfirm, t.value.shell.delete, true))) return;
   try {
@@ -56,7 +56,7 @@ async function discard(id: string, version: number) {
       </div>
     </section>
 
-    <section class="panel home-panel recent-panel">
+    <section id="recent" v-section class="panel home-panel recent-panel">
       <div class="line home-heading">
         <h2>{{ t.recent }}</h2>
         <RouterLink class="more" to="/notebooks">{{ t.all }}<ChevronRight /></RouterLink>

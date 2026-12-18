@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, nextTick, onScopeDispose, ref, watch, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, localDate, current, failure, notify, profile, t, user } from '../state';
-import type { Student, Overview } from '../model';
+import type { Student, Overview, Summary, ReviewPreview } from '../model';
 
 type RevealDocument = Document & {
   startViewTransition?: (update: () => void | Promise<void>) => { finished: Promise<void> };
@@ -52,11 +52,25 @@ export const useLayoutStore = defineStore('layout', () => {
 
   const today = ref(localDate());
   const overview = ref<Overview>();
+  const summaryDay = ref('');
+  const reviewPreview = ref<ReviewPreview>();
+  // Paging the hero changes Today's shortcut, never the unfinished review round.
+  const featured = ref<Pick<ReviewPreview, 'noteId' | 'subject' | 'knowledgePoints'>>();
+  const paused = ref(localStorage.getItem('wengu-pause-book') === 'yes');
+  watch(paused, (value) => localStorage.setItem('wengu-pause-book', value ? 'yes' : 'no'));
+  function publishSummary(result: Summary) {
+    overview.value = result.overview;
+    summaryDay.value = result.today;
+    reviewPreview.value = result.reviewPreview;
+  }
   const revision = ref(0);
   watch(
     () => user.value?.id,
     () => {
       overview.value = undefined;
+      summaryDay.value = '';
+      reviewPreview.value = undefined;
+      featured.value = undefined;
     },
   );
   const pageTitle = computed(() => {
@@ -134,6 +148,11 @@ export const useLayoutStore = defineStore('layout', () => {
     collapsed,
     today,
     overview,
+    summaryDay,
+    reviewPreview,
+    featured,
+    paused,
+    publishSummary,
     revision,
     pageTitle,
     isDark,

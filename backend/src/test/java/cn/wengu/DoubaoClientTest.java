@@ -52,6 +52,39 @@ class DoubaoClientTest {
     }
 
     @Test
+    void streamEmitsOnlyReplyAndHandlesSplitEscapes() throws Exception {
+        String text = "先看 \"方程\"。\n再算 $\\frac{1}{2}$。";
+        var payload = json.createObjectNode().put("content", text);
+        payload.putObject("suggestion").put("analysis", "只在最终结果中出现");
+        StringBuilder wire = new StringBuilder(": first\n\ndata: {\"choices\":[{\"delta\":{\"reasoning_content\":\"ignore\"}}]}\n\n");
+        String answer = payload.toString().replace("方", "\\u65b9");
+        for (String part : answer.split("")) {
+            wire.append("data: ").append(json.writeValueAsString(Map.of(
+                "choices", List.of(Map.of("delta", Map.of("content", part)))
+            ))).append("\n\n");
+        }
+        wire.append("data: [DONE]\n\n");
+        server.expect(requestTo(DoubaoClient.ENDPOINT)).andExpect(jsonPath("$.stream").value(true))
+            .andRespond(withSuccess(wire.toString(), MediaType.TEXT_EVENT_STREAM));
+        var parts = new ArrayList<String>();
+        var reply = client.ask("chat", false, json.createObjectNode(), "", parts::add);
+        assertEquals(payload, reply);
+        assertTrue(parts.size() > 2);
+        assertEquals(text, String.join("", parts));
+        server.verify();
+    }
+
+    @Test
+    void interruptedStreamCannotBeSavedAsCompleted() {
+        server.expect(requestTo(DoubaoClient.ENDPOINT)).andRespond(withSuccess(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"{\\\"content\\\":\\\"test\\\"}\"}}]}\n\n",
+            MediaType.TEXT_EVENT_STREAM));
+        var e = assertThrows(ApiError.class, () ->
+            client.ask("chat", false, json.createObjectNode(), "", s -> {}));
+        assertEquals("aiError", e.getMessage());
+    }
+
+    @Test
     void invalidResponse() {
         server
             .expect(requestTo(DoubaoClient.ENDPOINT))

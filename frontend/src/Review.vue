@@ -20,7 +20,8 @@ import {
 } from 'lucide-vue-next';
 import { t, lang, api, failure, localDate, subjectName, tutorId } from './state';
 import { Tag as TTag } from 'tdesign-vue-next/es/tag';
-import { subjectColor, type Round } from './model';
+import type { Round } from './model';
+import { useCovers } from './stores/covers';
 import { useUnsaved } from './useUnsaved';
 import Content from './Content.vue';
 import StartReview from './components/StartReview.vue';
@@ -31,6 +32,7 @@ import TutorAvatar from './components/TutorAvatar.vue';
 
 const route = useRoute();
 const layout = useLayoutStore();
+const covers = useCovers();
 const source = String(route.query.from || '');
 const back = source === '/' || /^\/(stats|notebooks)(\?|$)/.test(source) ? source : '/stats';
 const stats = back.startsWith('/stats') ? back : '/stats';
@@ -144,7 +146,7 @@ async function grade(rating: number) {
               <span class="title-icon"><BookOpen /></span
               >{{ lang === 'zh' ? '第 ' + (finished + 1) + ' 题' : 'Question ' + (finished + 1) }}
             </h2>
-            <t-tag class="tag" :title="false" :style="{ backgroundColor: subjectColor(question.subject) + '22' }"
+            <t-tag class="tag" :title="false" :style="{ backgroundColor: covers.accent(question.subject) + '22' }"
               ><SubjectIcon :subject="question.subject" />{{ subjectName(question.subject) }}</t-tag
             >
           </div>

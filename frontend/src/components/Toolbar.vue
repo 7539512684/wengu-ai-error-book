@@ -19,7 +19,7 @@ const canVisit = (where: 'back' | 'forward') =>
     return (
       !!route.fullPath &&
       typeof dest === 'string' &&
-      /^\/(?:notebooks|notes\/[^/?]+|stats|profile|review\/[^/?]+)?(?:\?|$)/.test(dest)
+      /^\/(?:notebooks|notes\/[^/?]+|stats|profile|review\/[^/?]+)?(?:[?#]|$)/.test(dest)
     );
   });
 const back = canVisit('back'),

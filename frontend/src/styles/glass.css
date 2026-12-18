@@ -41,7 +41,6 @@
 }
 
 /* ── Shared glass recipe ─────────────────────────────────────────────────── */
-.wg .rail,
 .wg .shell-header,
 .wg .panel:not(.home-panel):not(.metric),
 .wg .metric-grid,
@@ -52,57 +51,9 @@
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
 }
 
-/* ── Sidebar rail ────────────────────────────────────────────────────────── */
-.wg .rail {
-  background-color: var(--glass-fill);
-  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 24%);
-  border-right-color: var(--glass-border);
-  box-shadow:
-    inset -1px 0 0 var(--glass-line),
-    16px 0 40px -32px #1b232c57;
-  -webkit-backdrop-filter: blur(24px) saturate(var(--glass-sat));
-  backdrop-filter: blur(24px) saturate(var(--glass-sat));
-}
-.wg .rail-add {
-  background-color: var(--ink);
-  background-image: linear-gradient(180deg, #ffffff3d, #ffffff00 52%);
-  box-shadow:
-    inset 0 1px 0 #ffffff52,
-    inset 0 -1px 0 #00000052,
-    0 12px 22px -14px #00000080;
-  transition:
-    background-color var(--quick),
-    box-shadow 160ms ease,
-    transform 160ms var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .wg .rail-link:hover,
-  .wg .profile:hover {
-    background-color: color-mix(in srgb, var(--paper) 50%, transparent);
-    box-shadow: inset 0 1px 0 var(--glass-line);
-  }
-  .wg .rail-add:hover {
-    background-color: color-mix(in srgb, var(--ink) 88%, var(--bg));
-    background-image: linear-gradient(180deg, #ffffff33, #ffffff00 52%);
-    box-shadow:
-      inset 0 1px 0 #ffffff66,
-      inset 0 -1px 0 #00000052,
-      0 16px 26px -14px #0000008c;
-    transform: translateY(-1px);
-  }
-}
-.wg .rail-link[aria-current],
-.wg .profile.router-link-active {
-  background-color: color-mix(in srgb, var(--paper) 62%, transparent);
-  background-image: linear-gradient(180deg, var(--glass-sheen-strong), transparent 68%);
-  box-shadow:
-    inset 0 1px 0 var(--glass-line),
-    inset 0 0 0 1px var(--glass-border),
-    0 8px 16px -12px #1b232c3d;
-}
-.wg .rail-add:active {
-  transform: translateY(0) scale(0.97);
-}
+/* The desktop rail and its hover capsules are owned by rail.css / paper.css.
+   Keep the rail free of backdrop-filter here: a filtered ancestor becomes the
+   containing block for the fixed shortcut panel and shifts it off the rail. */
 
 /* ── Shell header and its controls ───────────────────────────────────────── */
 .wg .shell-header {
@@ -653,19 +604,6 @@
   }
 }
 
-/* ── Route change: a short upward glide instead of a hard cut ────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  .wg #main-content > :not(.page-heading) {
-    animation: glass-page-in 220ms var(--ease-out) both;
-  }
-  @keyframes glass-page-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-}
-
 /* ── Theme change: the new palette opens from the switch as a circle ─────── */
 ::view-transition {
   pointer-events: none;
@@ -693,7 +631,6 @@
 
 /* ── Accessibility preferences ───────────────────────────────────────────── */
 @media (prefers-reduced-transparency: reduce) {
-  .wg .rail,
   .wg .shell-header,
   .wg .panel:not(.home-panel):not(.metric),
   .wg .metric-grid,
@@ -712,11 +649,6 @@
   .wg .bubble {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  .wg .rail {
-    background: var(--rail);
-    border-right-color: var(--rule);
-    box-shadow: none;
   }
   .wg .shell-header,
   .wg .home-workspace .shell-header {
@@ -744,11 +676,6 @@
     background: var(--rail);
     border-top-color: var(--rule);
     box-shadow: none;
-  }
-  .wg .rail-link[aria-current],
-  .wg .profile.router-link-active {
-    background-color: color-mix(in srgb, var(--paper) 88%, var(--shade));
-    background-image: none;
   }
   .wg .toast {
     background-color: #1c1f24;

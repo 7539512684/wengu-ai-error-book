@@ -89,6 +89,18 @@ test('桌面端切题只更新文字，翻页不重建书本，小温与单题�
   expect(seen).toContain('/reviews/today?first=n1');
 });
 
+test('右侧栏跟随当前题，暂存的问题不会带到下一题', async ({ page }) => {
+  await install(page);
+  await page.locator('.tutor-button').click();
+  const input = page.locator('#chat textarea');
+  await input.fill('这一步怎么来的？');
+  await page.locator('.question-pager button').last().click();
+  await expect(page.locator('#chat .chat-context')).toHaveText('物理题 1。');
+  await expect(input).toHaveValue('');
+  await page.locator('.question-pager button').first().click();
+  await expect(input).toHaveValue('这一步怎么来的？');
+});
+
 test('连续跨页浏览、搜索和暂停插画互不干扰', async ({ page }) => {
   const seen = await install(page);
   await page.locator('.pause-scene').click();

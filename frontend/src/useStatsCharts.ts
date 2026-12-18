@@ -1,14 +1,16 @@
 import { computed, type Ref } from 'vue';
 import { useLayoutStore } from './stores/layout';
 import { causeName, subjectName, t } from './state';
-import { subjectColor, type Stats } from './model';
+import type { Stats } from './model';
+import { useCovers } from './stores/covers';
 
 export function useStatsCharts(data: Ref<Stats | undefined>) {
   const layout = useLayoutStore();
+  const covers = useCovers();
   const colors = computed(() =>
     layout.isDark
-      ? { label: '#b5b5bb', ink: '#f4f4ff', line: '#5aafff', bg: '#343436', paper: '#222225' }
-      : { label: '#68686d', ink: '#222225', line: '#0777dc', bg: '#eef0f7', paper: '#fff' },
+      ? { label: '#b5b5bb', ink: '#f4f4ff', line: '#80dce0', bg: '#343436', paper: '#222225' }
+      : { label: '#66665f', ink: '#191919', line: '#087f85', bg: '#eceae0', paper: '#fff' },
   );
   const axis = computed(() => ({
     axisLine: { show: false },
@@ -76,7 +78,7 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
         data: data.value?.subjects.map((s) => ({
           name: subjectName(s.name),
           value: s.count,
-          itemStyle: { color: subjectColor(s.name) },
+          itemStyle: { color: covers.accent(s.name) },
         })),
       },
     ],
@@ -111,7 +113,7 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
               y2: 0,
               colorStops: [
                 { offset: 0, color: c.line },
-                { offset: 1, color: layout.isDark ? '#428ee7' : '#559deb' },
+                { offset: 1, color: layout.isDark ? '#369da0' : '#81d6d4' },
               ],
             },
           },

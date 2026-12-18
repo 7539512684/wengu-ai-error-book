@@ -6,12 +6,13 @@ import Account from './Account.vue';
 import Home from './Home.vue';
 import Notebook from './Notebook.vue';
 import type { Student } from './model';
-import { api, user, current, chatOpen, dialog } from './state';
+import { api, user, current, chatOpen, dialog, tutorId } from './state';
 import 'tdesign-vue-next/es/style/index.css';
 import './styles/fonts.css';
 import './styles/theme.css';
 import './app.css';
 import './styles/shell.css';
+import './styles/rail.css';
 import './styles/menus.css';
 import './styles/entries.css';
 import './learn.css';
@@ -23,6 +24,7 @@ import './styles/chat.css';
 import './styles/stats.css';
 import './styles/review.css';
 import './styles/controls.css';
+import './styles/paper.css';
 import './styles/motion.css';
 import './styles/glass.css';
 import './styles/tdesign.css';
@@ -30,8 +32,16 @@ import { installGlassLight } from './glass';
 
 const router = createRouter({
   history: createWebHashHistory(),
-  scrollBehavior: (to, from, saved) =>
-    saved || (to.name === 'book' && from.name === 'book' ? false : { top: 0 }),
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved;
+    if (to.hash === '#recent' || to.hash === '#subjects') {
+      // Only the two sidebar destinations can be targeted. On a cold load
+      // the section mounts after its data arrives (see v-section below).
+      const section = document.getElementById(to.hash.slice(1));
+      if (section) return { el: section, top: 96 };
+    }
+    return to.name === 'book' && from.name === 'book' ? false : { top: 0 };
+  },
   routes: [
     ...['login', 'register', 'recover', 'reset'].map((name) => ({
       path: '/' + name,
@@ -62,11 +72,23 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: to.path === '/' ? {} : { next: to.fullPath } };
   if (user.value && to.meta.guest && to.name !== 'reset') return '/';
 });
-router.afterEach((_to, _from, failure) => {
+router.afterEach((to, from, failure) => {
   if (failure) return;
   current.value = null;
-  chatOpen.value = false;
+  const reading = (name: typeof to.name) => name === 'home' || name === 'book' || name === 'detail';
+  if (to.name === 'detail') tutorId.value = String(to.params.id);
+  else if (reading(to.name) && to.name !== from.name) tutorId.value = '';
+  if (!reading(to.name) || !reading(from.name) || !matchMedia('(min-width:961px)').matches)
+    chatOpen.value = false;
   dialog.value = null;
 });
-createApp(App).use(createPinia()).use(router).mount('#app');
+createApp(App)
+  .directive('section', {
+    mounted(el: HTMLElement) {
+      if (router.currentRoute.value.hash === '#' + el.id) el.scrollIntoView({ block: 'start' });
+    },
+  })
+  .use(createPinia())
+  .use(router)
+  .mount('#app');
 installGlassLight();

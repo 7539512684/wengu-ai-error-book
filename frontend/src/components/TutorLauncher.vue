@@ -9,7 +9,7 @@ import TutorAvatar from './TutorAvatar.vue';
     type="button"
     :title="t.tutor"
     :aria-label="t.tutor + ' · ' + t.tutorLabel"
-    aria-haspopup="dialog"
+    :aria-controls="chatOpen ? 'chat' : undefined"
     :aria-expanded="chatOpen"
     @click="chatOpen = true"
   >

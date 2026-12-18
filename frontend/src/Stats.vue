@@ -13,10 +13,12 @@ import {
   RefreshCw,
 } from 'lucide-vue-next';
 import { t, api, failure, localDate, subjectName, lang, open } from './state';
-import { subjectColor, type Stats } from './model';
+import type { Stats } from './model';
+import { useCovers } from './stores/covers';
 import { useStatsCharts } from './useStatsCharts';
 import Chart from './Chart.vue';
 import ReviewAdvice from './components/ReviewAdvice.vue';
+const covers = useCovers();
 const route = useRoute(),
   router = useRouter();
 const today = localDate(),
@@ -184,7 +186,7 @@ const cards = computed(() => {
           </div>
           <Chart :options="trend" :label="t.trend" @pick="(i) => visit('day', data?.days[i]?.name)" />
         </section>
-        <section class="panel stat-block">
+        <section id="subjects" v-section class="panel stat-block">
           <h2>{{ t.distribution }}</h2>
           <div class="dist">
             <div class="ring">
@@ -199,7 +201,7 @@ const cards = computed(() => {
             </div>
             <div class="legend">
               <RouterLink v-for="s in data.subjects" :key="s.name" :to="link('subject', s.name)">
-                <i :style="{ background: subjectColor(s.name) }"></i><span>{{ subjectName(s.name) }}</span
+                <i :style="{ background: covers.accent(s.name) }"></i><span>{{ subjectName(s.name) }}</span
                 ><b>{{ s.count }}</b
                 ><small>{{ ((100 * s.count) / data.total).toFixed(1) }}%</small>
               </RouterLink>
@@ -224,7 +226,7 @@ const cards = computed(() => {
               <span>{{ subjectName(s.name) }}</span>
               <span class="mastery-track"
                 ><span
-                  :style="{ width: ratio(s.mastered, s.count) + '%', background: subjectColor(s.name) }"
+                  :style="{ width: ratio(s.mastered, s.count) + '%', background: covers.accent(s.name) }"
                 ></span
               ></span>
               <small>{{ s.mastered }} / {{ s.count }}</small

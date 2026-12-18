@@ -185,6 +185,121 @@ test('解析分步显示，聊天可跳过逐字效果，草稿仅更新勾选�
   await expect(page.locator('.answer-box')).toContainText(note.answerText);
 });
 
+test('桌面小温点击才出现，独立右栏让出主区，关闭后恢复', async ({ page }) => {
+  await page.goto('/#/notes/q');
+  await expect(page.locator('.work')).toBeVisible();
+  const launcher = page.locator('.tutor-button');
+  const body = page.locator('.workspace-body');
+  const initial = (await body.boundingBox())!.width;
+  await launcher.hover();
+  await expect(page.locator('#chat')).toHaveCount(0);
+  await launcher.click();
+  const aside = page.locator('aside#chat');
+  await expect(aside).toBeVisible();
+  await expect(launcher).toBeHidden();
+  for (const width of [1366, 1280, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(aside).toBeVisible();
+    await expect
+      .poll(async () => {
+        const [center, right] = await Promise.all([body.boundingBox(), aside.boundingBox()]);
+        return center!.x + center!.width < right!.x && right!.x + right!.width <= width;
+      })
+      .toBeTruthy();
+    await noOverflow(page);
+  }
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.locator('.rail-row .rail-link').nth(1).hover();
+  await expect(page.locator('#rail-shortcuts')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(aside).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(aside).toHaveCount(0);
+  await expect(launcher).toBeVisible();
+  await expect.poll(async () => (await body.boundingBox())!.width).toBe(initial);
+});
+
+test('流式正文跨字节到达，先出字，最后才显示可采纳建议', async ({ page }) => {
+  // A controlled server boundary: hold the final event until the first text is on screen.
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = async (url, options) => {
+      if (!String(url).endsWith('/tutor/q/chat')) return original(url, options);
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        start(controller) {
+          const prefix = '先看这个式子，';
+          const line = (data: unknown) => encoder.encode(JSON.stringify(data) + '\n');
+          const first = line({ delta: prefix });
+          controller.enqueue(first.slice(0, 11));
+          controller.enqueue(first.slice(11));
+          window.addEventListener(
+            'finish-tutor-stream',
+            () => {
+              const rest = '令 $x=2$，再验算。';
+              controller.enqueue(line({ delta: rest }));
+              controller.enqueue(
+                line({
+                  done: {
+                    role: 'assistant',
+                    baseVersion: 1,
+                    content: prefix + rest,
+                    suggestion: { answerText: '2' },
+                  },
+                }),
+              );
+              controller.close();
+            },
+            { once: true },
+          );
+        },
+      });
+      return new Response(stream, { headers: { 'Content-Type': 'application/x-ndjson;charset=UTF-8' } });
+    };
+  });
+  await page.goto('/#/notes/q');
+  await expect(page.locator('.work')).toBeVisible();
+  await page.locator('.tutor-button').click();
+  await button(page, '请验算答案').click();
+  await expect(page.locator('.live-reply')).toContainText('先看这个式子');
+  await expect(page.locator('.suggestion')).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-tutor-stream')));
+  await expect(page.locator('.bubble .katex')).toBeVisible();
+  await expect(page.locator('.patch-choice')).toContainText('2');
+  await expect(page.locator('.bubble.me')).toHaveCount(1);
+  await expect(page.locator('.live-reply')).toHaveCount(0);
+});
+
+test('长回复按字显示且不会在 3.8 秒内整段跳出，断流后可重试', async ({ page }) => {
+  const content = '一个字一个字地读完这一段。'.repeat(80);
+  let calls = 0;
+  await page.route('**/api/tutor/q/chat', (route) => {
+    expect(route.request().postDataJSON().stream).toBe(true);
+    if (!calls++)
+      return route.fulfill({
+        contentType: 'application/x-ndjson',
+        body: JSON.stringify({ delta: '未完成' }) + '\n',
+      });
+    return route.fulfill({ json: { role: 'assistant', content, baseVersion: 1 } });
+  });
+  await page.goto('/#/notes/q');
+  await expect(page.locator('.work')).toBeVisible();
+  await page.locator('.tutor-button').click();
+  const input = page.locator('#chat textarea');
+  await input.fill('继续讲');
+  await input.press('Enter');
+  await expect(page.locator('#chat [role=alert]')).toContainText('中断');
+  await expect(input).toHaveValue('继续讲');
+  await input.press('Enter');
+  const live = page.locator('.live-reply .typing-copy');
+  await expect(live).toContainText('一个字');
+  const early = (await live.innerText()).length;
+  expect(early).toBeLessThan(25);
+  await expect.poll(async () => (await live.innerText()).length).toBeGreaterThan(early + 4);
+  await button(page, '显示全文').click();
+  await expect(page.locator('.bubble').last()).toHaveText(content);
+});
+
 test('已入本的题目会先带入表单，能恢复原文和保留未发消息', async ({ page }) => {
   await page.route('**/api/notes/q', (r) => r.fulfill({ json: { ...note, draft: false } }));
   await page.setViewportSize({ width: 375, height: 812 });

@@ -71,7 +71,7 @@
   align-items: center;
   gap: 13px;
   min-height: 44px;
-  border-radius: 10px;
+  border-radius: 24px;
   padding: 0 13px;
   transition: background-color var(--quick);
 }
@@ -88,7 +88,7 @@
 }
 .wg .rail-link:hover,
 .wg .profile:hover {
-  background: var(--hover);
+  background: var(--selected);
 }
 .wg .rail-link[aria-current],
 .wg .profile.router-link-active {
@@ -98,28 +98,19 @@
 .wg .rail-link[aria-current] .lucide {
   stroke-width: 2;
 }
-.wg .rail-link[aria-current] {
-  animation: rail-in 230ms ease-out;
-}
-@keyframes rail-in {
-  from {
-    background-color: transparent;
-    transform: translateX(-3px);
-  }
-}
 .wg .rail-add {
   margin: 5px 15px 8px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--cyan);
+  color: #131619;
   height: 44px;
   flex: none;
   font-weight: 600;
-  border-radius: 11px;
+  border-radius: 24px;
   gap: 8px;
   white-space: nowrap;
 }
 .wg .rail-add:hover {
-  background: color-mix(in srgb, var(--ink) 85%, var(--bg));
+  background: var(--cyan-hover);
 }
 .wg .rail-menu {
   right: auto;
