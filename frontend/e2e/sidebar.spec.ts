@@ -104,8 +104,8 @@ test('六科书架与侧栏同色，小温展开后书本和换色面板仍在�
   expect(rail.fill).not.toBe('rgba(0, 0, 0, 0)');
   expect(rail.ownBackground).toBe('rgba(0, 0, 0, 0)');
   for (const selector of ['.rail-upload', '.rail-add:not(.rail-upload)']) {
-    await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(25, 25, 25)');
-    await expect(page.locator(selector)).toHaveCSS('color', 'rgb(247, 246, 239)');
+    await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(252, 251, 250)');
+    await expect(page.locator(selector)).toHaveCSS('color', 'rgb(25, 25, 25)');
   }
   // Primary actions keep the interface neutrals instead of the removed cyan skin.
   await expect(page.locator('.shelf-heading .primary')).toHaveCSS('background-color', 'rgb(236, 234, 224)');
