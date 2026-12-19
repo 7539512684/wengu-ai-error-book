@@ -31,25 +31,6 @@
 .wg .choice:active {
   transform: scale(0.995);
 }
-.wg .choice-upload {
-  --entry-tint: #52d5de;
-  background-color: color-mix(in srgb, var(--entry-tint) 10%, var(--paper));
-  background-image: linear-gradient(
-    120deg,
-    color-mix(in srgb, var(--entry-tint) 12%, transparent),
-    transparent 72%
-  );
-  border-color: color-mix(in srgb, var(--entry-tint) 36%, var(--rule));
-}
-.dark .wg .choice-upload {
-  background-color: color-mix(in srgb, var(--entry-tint) 10%, var(--paper));
-  background-image: linear-gradient(
-    120deg,
-    color-mix(in srgb, var(--entry-tint) 12%, transparent),
-    transparent 72%
-  );
-  border-color: color-mix(in srgb, var(--entry-tint) 30%, var(--rule));
-}
 .wg .entry-icon {
   display: grid;
   place-items: center;
@@ -59,15 +40,6 @@
   border-radius: 11px;
   background: var(--shade);
   color: var(--ink);
-}
-.wg .choice-upload .entry-icon {
-  background: color-mix(in srgb, var(--paper) 86%, white);
-  color: #1498a2;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #1498a2 14%, transparent);
-}
-.dark .wg .choice-upload .entry-icon {
-  background: color-mix(in srgb, #58d5de 16%, var(--paper));
-  color: #7de7ee;
 }
 .wg .entry-icon .lucide {
   width: 20px;
