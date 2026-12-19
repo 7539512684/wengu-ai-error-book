@@ -83,11 +83,10 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('手动输入预览公式，取消离开时保留输入，转为手动录入时带入已填内容', async ({ page }) => {
+test('手动录入预览公式，取消离开保留输入，切换拍照上传与手动填写后仍带入已填内容', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.rail-add').click();
-  await page.getByText('手动输题', { exact: true }).first().click();
-  const field = page.locator('#question-text');
+  await page.locator('.choice-write').click();
+  const field = page.locator('[name=questionText]');
   await field.fill(question);
   await expect(page.locator('.formula-preview .katex')).toBeVisible();
   await page.evaluate(() => {
@@ -97,6 +96,8 @@ test('手动输入预览公式，取消离开时保留输入，转为手动录�
   await page.locator('.confirm-dialog .secondary').click();
   await expect(page).toHaveURL(/#\/$/);
   await expect(field).toHaveValue(question);
+  await button(page, '改为拍照上传').click();
+  await expect(page.locator('.capture-modal')).toBeVisible();
   await button(page, '改为手动填写').click();
   await expect(page.locator('[name=questionText]')).toHaveValue(question);
   await expect(page.locator('.edit-block')).toHaveCount(4);

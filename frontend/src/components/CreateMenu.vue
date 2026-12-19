@@ -25,7 +25,7 @@ async function create() {
   align();
   menu.value?.showModal();
 }
-function choose(kind: 'photo' | 'text' | 'edit') {
+function choose(kind: 'photo' | 'edit') {
   menu.value?.close();
   const subject = String(route.query.subject || '');
   open(kind, kind === 'edit' && subjects.some((s) => s === subject) ? { subject } : {});

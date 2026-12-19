@@ -31,11 +31,6 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await click('识别题目');
   const field = page.locator('dialog textarea').first();
   await expect(field).toHaveValue(/2x\s*\+\s*8\s*=\s*20/i, { timeout: 25000 });
-  await click('关闭');
-  await accept();
-  await page.locator('.rail-add').click();
-  await get('手动输题').click();
-  await click('填入例题');
   await click('开始解析');
   await expect(get('尚未保存')).toBeVisible();
   await click('继续追问');
@@ -44,13 +39,14 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await expect(page.locator('#chat')).toHaveCount(0);
   await click('录入错题本');
   const analysis = page.locator('[name=analysis]');
-  await expect(analysis).toHaveValue(/因式分解/);
+  const prefill = await analysis.inputValue();
+  expect(prefill.trim()).not.toBe('');
   await click('清空重写');
   await accept();
   await expect(analysis).toHaveValue('');
   await click('恢复解析');
   await accept();
-  await expect(analysis).toHaveValue(/因式分解/);
+  await expect(analysis).toHaveValue(prefill);
   await click('确认保存');
   await expect(get('错题详情')).toBeVisible();
   const learned = async () => (await (await page.request.get('/api/notes')).json()).overview.mastered;

@@ -355,7 +355,7 @@ test('错题本复习筛选、书架、排序和视图选择会保留到详情�
   await expect(page.locator('.note-cards')).toHaveCount(0);
 });
 
-test('今天页顶部精简、Banner 仅保留复习按钮，并展示两个录入入口', async ({ page }) => {
+test('今天页入口精简，新建菜单与拍照/手动切换符合新流程', async ({ page }) => {
   await page.route('**/api/notes?*', (route) =>
     route.fulfill({
       json: {
@@ -368,6 +368,13 @@ test('今天页顶部精简、Banner 仅保留复习按钮，并展示两个录�
     }),
   );
   await page.goto('/');
+  await page.locator('.rail-add').click();
+  const menu = page.locator('.create-menu');
+  await expect(menu.getByRole('button', { name: '拍照识题' })).toBeVisible();
+  await expect(menu.getByRole('button', { name: '直接录入' })).toBeVisible();
+  await expect(menu.getByRole('button', { name: '手动输题' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
   await expect(page.locator('.desktop-tools')).toHaveCount(0);
   await expect(page.locator('.tool-account')).toHaveCount(0);
   await expect(page.locator('.tool-actions [role=switch]')).toHaveCount(0);
@@ -377,7 +384,7 @@ test('今天页顶部精简、Banner 仅保留复习按钮，并展示两个录�
   const cards = page.locator('.choices .choice');
   await expect(cards).toHaveCount(2);
   await expect(cards.nth(0)).toContainText('上传错题');
-  await expect(cards.nth(0)).toContainText('拍照上传（OCR 识别）或手动录入，提交 AI 解析');
+  await expect(cards.nth(0)).toContainText('拍照上传（OCR 识别），提交 AI 解析');
   await expect(cards.nth(1)).toContainText('录入错题');
   await expect(cards.nth(1)).toContainText('直接进入录入页，自己填写题目与订正');
   const order = await page
@@ -390,12 +397,26 @@ test('今天页顶部精简、Banner 仅保留复习按钮，并展示两个录�
   await expect(page.locator('.drafts-panel')).toContainText('待确认的解析');
   await cards.nth(1).click();
   await expect(page.locator('#note-editor')).toBeVisible();
+  const switchPhoto = page.getByRole('button', { name: '改为拍照上传' });
+  await expect(switchPhoto).toBeVisible();
+  const cancel = page.locator('.editor-modal').getByRole('button', { name: '取消', exact: true });
+  expect((await switchPhoto.boundingBox())!.x).toBeLessThan((await cancel.boundingBox())!.x);
+  await switchPhoto.click();
+  await expect(page.locator('.capture-modal')).toBeVisible();
+  await expect(page.locator('.editor-modal')).toHaveCount(0);
+  await page.getByRole('button', { name: '改为手动填写' }).click();
+  await expect(page.locator('.editor-modal')).toBeVisible();
+  await expect(page.locator('.capture-modal')).toHaveCount(0);
+  await expect(page.locator('#question-text')).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await cards.nth(0).click();
   await expect(page.locator('.capture-modal')).toBeVisible();
   await page.getByRole('button', { name: '改为手动填写' }).click();
-  await expect(page.locator('#question-text')).toBeVisible();
-  await expect(page.getByRole('button', { name: '开始解析' })).toBeVisible();
+  await expect(page.locator('.editor-modal')).toBeVisible();
+  await expect(page.locator('.capture-modal')).toHaveCount(0);
+  await expect(page.locator('#question-text')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '开始解析' })).toHaveCount(0);
 });
 
 test('深浅主题与跟随系统仅通过个人管理的外观主题设置', async ({ page }) => {

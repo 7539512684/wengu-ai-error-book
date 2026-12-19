@@ -168,7 +168,7 @@ function fields() {
   return { questionText: q.value.trim(), wrongAnswerText: wrong.value.trim(), originalImageUrl: image.value };
 }
 function manualEntry() {
-  open(input.type === 'photo' && !image.value ? 'text' : 'edit', fields());
+  open('edit', { ...input.initial, ...fields() });
 }
 async function submit(read = false) {
   if (busy.value || (read ? !image.value : !q.value.trim())) return;

@@ -3,6 +3,7 @@ import { ask } from './confirm';
 import { computed, ref, reactive, nextTick } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import {
+  Camera,
   Check,
   Eraser,
   ImagePlus,
@@ -15,7 +16,7 @@ import {
   BookCheck,
   Bookmark,
 } from 'lucide-vue-next';
-import { t, api, current, dialog, causeName, subjectName, failure, notify } from './state';
+import { t, api, current, dialog, causeName, subjectName, failure, notify, open } from './state';
 import { blank, subjects, causes, type Note, type Fields } from './model';
 import { photo } from './image';
 import Modal from './Modal.vue';
@@ -84,6 +85,9 @@ async function pick(e: Event) {
 }
 function removePoint(tag: string) {
   tags.value = points.value.filter((v) => v !== tag).join('、');
+}
+function toPhoto() {
+  open('photo', { ...note, knowledgePoints: points.value });
 }
 async function save() {
   if (busy.value || !note.subject || !note.questionText.trim()) return;
@@ -266,7 +270,20 @@ async function save() {
       </fieldset>
     </form>
     <template #foot>
-      <small v-if="dirty" class="unsaved-hint">{{ t.dirtyLabel }}</small>
+      <div class="foot-start">
+        <t-button
+          v-if="!old"
+          variant="text"
+          theme="default"
+          type="button"
+          class="secondary photo-switch"
+          :disabled="busy"
+          @click="toPhoto"
+        >
+          <Camera aria-hidden="true" />{{ t.toPhoto }}
+        </t-button>
+        <small v-if="dirty" class="unsaved-hint">{{ t.dirtyLabel }}</small>
+      </div>
       <t-button
         variant="text"
         theme="default"
