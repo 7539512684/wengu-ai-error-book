@@ -585,18 +585,20 @@ test('统计概览、推荐范围与日期筛选保持一致，空数据也能�
   await page.getByRole('button', { name: '录入错题', exact: true }).click();
   await expect(page.locator('#note-editor')).toBeVisible();
 });
-test('学科数量、前进后退、键盘搜索和新建入口保留当前上下文', async ({ page }) => {
+test('学科数量、返回前进、键盘搜索和新建入口保留当前上下文', async ({ page }) => {
   await page.goto('/');
   const math = page.locator('.subject-nav a').first();
   await expect(math.locator('small')).toHaveText('1');
   await math.click();
   await expect(page).toHaveURL(/subject=/);
   await expect(math).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.desktop-tools')).toHaveCount(0);
+  await expect(page.locator('.tool-account')).toHaveCount(0);
   await page.locator('.rail-create .rail-add:not(.rail-upload)').click();
   await expect(page.locator('[name=subject]')).toHaveValue('数学');
   await page.keyboard.press('Escape');
   await expect(page.locator('.editor-modal')).toHaveCount(0);
-  await page.getByRole('button', { name: '后退', exact: true }).click();
+  await page.goBack();
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.locator('.desktop-tools')).toHaveCount(0);
   await page.goForward();
@@ -617,6 +619,24 @@ test('学科数量、前进后退、键盘搜索和新建入口保留当前上�
   await field.fill('方程');
   await field.press('Enter');
   await expect(page.getByRole('searchbox')).toHaveValue('方程');
+});
+
+test('错题本与学习统计顶部只保留标题和搜索', async ({ page }) => {
+  await page.goto('/');
+  const search = page.getByRole('button', { name: '搜索全部错题' });
+  await page.locator('.rail-link[href="#/notebooks"]').click();
+  await expect(page.locator('.shell-header .page-heading h1')).toHaveText('错题本');
+  await expect(page.locator('.desktop-tools')).toHaveCount(0);
+  await expect(page.locator('.tool-account')).toHaveCount(0);
+  await expect(page.locator('.tool-actions > i')).toHaveCount(0);
+  const notebookSearch = (await search.boundingBox())!;
+  await page.locator('.rail-link[href="#/stats"]').click();
+  await expect(page.locator('.stats-page')).toBeVisible();
+  await expect(page.locator('.desktop-tools')).toHaveCount(0);
+  await expect(page.locator('.tool-account')).toHaveCount(0);
+  await expect(page.locator('.tool-actions > i')).toHaveCount(0);
+  expect((await search.boundingBox())!.x).toBeCloseTo(notebookSearch.x, 0);
+  await expect(page.locator('.shell-header .page-heading h1')).toHaveText('学习统计');
 });
 
 test('工具栏位置稳定，搜索范围有区分，减少动态效果时弹窗直接显示', async ({ page }) => {

@@ -11,6 +11,8 @@ const route = useRoute(),
   router = useRouter();
 const searching = ref(false);
 const initial = computed(() => Array.from(user.value?.name || user.value?.email || '')[0]?.toUpperCase());
+// Today, notebooks and insights keep the top bar focused on the page title.
+const cleanHeader = computed(() => ['home', 'book', 'stats'].includes(String(route.name)));
 const ios = /Mac|iPhone|iPad/.test(navigator.platform);
 const canVisit = (where: 'back' | 'forward') =>
   computed(() => {
@@ -59,7 +61,7 @@ onBeforeUnmount(() => {
 <template>
   <header class="shell-header">
     <slot />
-    <div v-if="route.name !== 'home'" class="desktop-tools row">
+    <div v-if="!cleanHeader" class="desktop-tools row">
       <button
         class="iconbtn"
         :disabled="!back"
@@ -92,10 +94,10 @@ onBeforeUnmount(() => {
         <Search /><span>{{ t.shell.search }}</span
         ><kbd>{{ ios ? '⌘ K' : 'Ctrl K' }}</kbd>
       </button>
-      <i v-if="small || route.name !== 'home'"></i>
+      <i v-if="small || !cleanHeader"></i>
       <CreateMenu v-if="small" />
       <RouterLink
-        v-else-if="route.name !== 'home'"
+        v-else-if="!cleanHeader"
         class="avatar tool-account"
         :to="{ name: 'me' }"
         :aria-label="user?.name || t.me"
