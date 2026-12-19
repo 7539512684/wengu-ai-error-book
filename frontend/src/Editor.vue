@@ -11,6 +11,8 @@ import {
   Undo2,
   NotebookPen,
   LoaderCircle,
+  Mic,
+  Square,
   Tags,
   FileText,
   BookCheck,
@@ -21,6 +23,7 @@ import { blank, subjects, causes, type Note, type Fields } from './model';
 import { photo } from './image';
 import Modal from './Modal.vue';
 import { Button as TButton } from 'tdesign-vue-next/es/button';
+import { useDictation } from './useDictation';
 import { useUnsaved } from './useUnsaved';
 import FormulaPreview from './components/FormulaPreview.vue';
 const { initial } = defineProps<{ initial: Fields & Partial<Note> }>();
@@ -47,6 +50,20 @@ const dirty = computed(
 const busy = ref(false),
   error = ref(''),
   picker = ref<HTMLInputElement>();
+const questionEl = ref<HTMLTextAreaElement>();
+const {
+  listening: voiceOn,
+  error: voiceError,
+  toggle: toggleVoice,
+  stop: stopVoice,
+  rememberCursor,
+} = useDictation({
+  element: questionEl,
+  getText: () => note.questionText,
+  setText: (value) => {
+    note.questionText = value;
+  },
+});
 const hasPrefill = !!(initial.questionText || initial.originalImageUrl || initial.wrongAnswerText);
 const allowClose = useUnsaved(
   () => dirty.value || (!initial.id && hasPrefill),
@@ -56,6 +73,7 @@ async function dismiss() {
   if (await allowClose()) dialog.value = null;
 }
 async function reset(restore: boolean) {
+  if (voiceOn.value) stopVoice();
   if (
     !(await ask(
       restore ? t.value.restoreConfirm : t.value.clearConfirm,
@@ -87,10 +105,12 @@ function removePoint(tag: string) {
   tags.value = points.value.filter((v) => v !== tag).join('、');
 }
 function toPhoto() {
+  if (voiceOn.value) stopVoice();
   open('photo', { ...note, knowledgePoints: points.value });
 }
 async function save() {
   if (busy.value || !note.subject || !note.questionText.trim()) return;
+  if (voiceOn.value) stopVoice();
   busy.value = true;
   error.value = '';
   try {
@@ -184,13 +204,39 @@ async function save() {
           <label class="field"
             >{{ t.question }} *<textarea
               v-model="note.questionText"
+              ref="questionEl"
               name="questionText"
               rows="4"
               required
+              :readonly="voiceOn"
               maxlength="20000"
               :placeholder="t.inputQuestion"
+              @focus="rememberCursor"
+              @click="rememberCursor"
+              @keyup="rememberCursor"
+              @select="rememberCursor"
+              @input="rememberCursor"
+              @blur="rememberCursor"
             />
           </label>
+          <div class="voice-box">
+            <button
+              type="button"
+              class="voice-bar"
+              :class="{ listening: voiceOn }"
+              :aria-pressed="voiceOn"
+              :aria-label="voiceOn ? t.voiceListening : t.voiceStart"
+              :disabled="busy"
+              @click="toggleVoice"
+            >
+              <span class="voice-icon">
+                <Mic v-if="!voiceOn" aria-hidden="true" /><Square v-else aria-hidden="true" />
+              </span>
+              <strong>{{ voiceOn ? t.voiceListening : t.voiceStart }}</strong>
+              <small>{{ t.voiceHint }}</small>
+            </button>
+            <p v-if="voiceError" class="voice-error" role="alert">{{ voiceError }}</p>
+          </div>
           <FormulaPreview :value="note.questionText" />
           <label class="field"
             >{{ t.wrong

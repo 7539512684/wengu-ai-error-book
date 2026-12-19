@@ -803,3 +803,143 @@
     display: none;
   }
 }
+.wg .voice-box {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.wg .voice-bar {
+  --voice-bg: #dff5f1;
+  --voice-bg-2: #d2efea;
+  --voice-line: #aee0d9;
+  --voice-ink: #123e3b;
+  --voice-hint: #47716d;
+  --voice-icon-bg: #0e918d;
+  --voice-icon-ink: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 11px;
+  width: 100%;
+  min-height: 54px;
+  padding: 9px 14px;
+  border: 1px solid var(--voice-line);
+  border-radius: 12px;
+  background-color: var(--voice-bg);
+  background-image: linear-gradient(120deg, var(--voice-bg), var(--voice-bg-2));
+  color: var(--voice-ink);
+  text-align: left;
+  box-shadow: inset 0 1px 0 #ffffff9e;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+.dark .wg .voice-bar {
+  --voice-bg: #153b3a;
+  --voice-bg-2: #123231;
+  --voice-line: #28605d;
+  --voice-ink: #e4fcf9;
+  --voice-hint: #9cc9c4;
+  --voice-icon-bg: #2bc7c0;
+  --voice-icon-ink: #062e2c;
+  box-shadow: inset 0 1px 0 #ffffff1f;
+}
+.wg .voice-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--voice-icon-bg);
+  color: var(--voice-icon-ink);
+  box-shadow: 0 6px 12px -8px color-mix(in srgb, var(--voice-icon-bg) 70%, transparent);
+}
+.wg .voice-icon .lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+.wg .voice-bar strong {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--voice-ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.wg .voice-bar small {
+  flex: 0 1 auto;
+  margin-left: auto;
+  color: var(--voice-hint);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: right;
+}
+.wg .voice-bar.listening {
+  border-color: color-mix(in srgb, var(--voice-icon-bg) 58%, var(--voice-line));
+}
+.wg .voice-bar.listening .voice-icon {
+  animation: voice-ring 1.5s ease-out infinite;
+}
+.wg .voice-bar:disabled {
+  opacity: 0.6;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wg .voice-bar:not(:disabled):hover {
+    background-image: linear-gradient(120deg, var(--voice-bg-2), var(--voice-bg));
+    transform: translateY(-1px);
+  }
+}
+.wg .voice-bar:not(:disabled):active {
+  transform: scale(0.995);
+}
+.wg .voice-error {
+  margin: 0 2px;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@keyframes voice-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--voice-icon-bg) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--voice-icon-bg) 0%, transparent);
+  }
+}
+@media (max-width: 900px) {
+  .wg .voice-bar small {
+    flex-basis: 100%;
+    margin-left: 47px;
+    text-align: left;
+  }
+}
+@media (max-width: 380px) {
+  .wg .voice-bar {
+    padding-inline: 12px;
+  }
+  .wg .voice-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .wg .voice-bar strong {
+    font-size: 13px;
+  }
+  .wg .voice-icon .lucide {
+    width: 17px;
+    height: 17px;
+  }
+  .wg .voice-bar small {
+    margin-left: 43px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg .voice-bar.listening .voice-icon {
+    animation: none;
+  }
+}

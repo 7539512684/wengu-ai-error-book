@@ -115,6 +115,92 @@ test('手动录入预览公式，取消离开保留输入，切换拍照上传�
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 });
 
+test('语音识别实时转写并插入题目光标处，停止后保留文本', async ({ page }) => {
+  await page.addInitScript(() => {
+    class FakeRecognition {
+      lang = '';
+      continuous = false;
+      interimResults = false;
+      maxAlternatives = 1;
+      onstart: (() => void) | null = null;
+      onresult: ((event: any) => void) | null = null;
+      onerror: ((event: any) => void) | null = null;
+      onend: (() => void) | null = null;
+      results: any[] = [];
+      start() {
+        (window as any).__voice = this;
+        this.onstart?.();
+      }
+      stop() {
+        this.onend?.();
+      }
+      abort() {
+        this.onend?.();
+      }
+      emit(text: string, final: boolean) {
+        const last = this.results[this.results.length - 1];
+        if (final) {
+          if (last && !last.isFinal) {
+            last[0] = { transcript: text };
+            last.isFinal = true;
+          } else {
+            const item: any = [{ transcript: text }];
+            item.isFinal = true;
+            this.results.push(item);
+          }
+        } else {
+          if (last && !last.isFinal) last[0] = { transcript: text };
+          else {
+            const item: any = [{ transcript: text }];
+            item.isFinal = false;
+            this.results.push(item);
+          }
+        }
+        this.onresult?.({ results: this.results });
+      }
+    }
+    (window as any).SpeechRecognition = FakeRecognition;
+    (window as any).webkitSpeechRecognition = FakeRecognition;
+  });
+  await page.goto('/');
+  await page.locator('.choice-write').click();
+  const editor = page.locator('.editor-modal');
+  const field = editor.locator('[name=questionText]');
+  await field.fill('前缀后缀');
+  await field.evaluate((el: HTMLTextAreaElement) => {
+    el.focus();
+    el.setSelectionRange(2, 2);
+  });
+  const bar = editor.locator('.voice-bar');
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText('点击语音输入题目');
+  await expect(bar).toContainText('语音识别文本将插入当前光标处');
+  await expect(bar).toHaveAttribute('aria-pressed', 'false');
+  await bar.click();
+  await expect(bar).toHaveAttribute('aria-pressed', 'true');
+  await expect(bar).toContainText('正在聆听，点击停止');
+  await page.evaluate(() => (window as any).__voice.emit('正在', false));
+  await expect(field).toHaveValue('前缀正在后缀');
+  await page.evaluate(() => (window as any).__voice.emit('正在输入', true));
+  await expect(field).toHaveValue('前缀正在输入后缀');
+  await page.evaluate(() => (window as any).__voice.emit('内容', false));
+  await expect(field).toHaveValue('前缀正在输入内容后缀');
+  await bar.click();
+  await expect(bar).toHaveAttribute('aria-pressed', 'false');
+  await expect(bar).toContainText('点击语音输入题目');
+  await expect(field).toHaveValue('前缀正在输入内容后缀');
+  await page.evaluate(() => (window as any).__voice.emit('最后', true));
+  await expect(field).toHaveValue('前缀正在输入内容后缀');
+  await bar.click();
+  await page.evaluate(() => {
+    const voice = (window as any).__voice;
+    voice.onerror?.({ error: 'not-allowed' });
+    voice.onend?.();
+  });
+  await expect(editor.locator('.voice-error')).toContainText('麦克风权限被拒绝');
+  await expect(bar).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
