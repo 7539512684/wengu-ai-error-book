@@ -75,6 +75,7 @@
   --book-size: min(84%, clamp(88px, 11.8vh, 114px));
   position: relative;
   min-width: 0;
+  perspective: 760px;
 }
 .wg .volume .shelf-book {
   background: none;
@@ -94,6 +95,36 @@
   perspective: 480px;
   width: var(--book-size);
   aspect-ratio: 126 / 160;
+  transform: rotateY(-10deg) rotateX(1.5deg);
+  transform-origin: 50% 100%;
+  transition: transform 280ms cubic-bezier(0.23, 0.96, 0.32, 1);
+}
+/* Spine shading and a soft ground shadow keep the closed book three-dimensional. */
+.wg .volume-cover::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  width: 9%;
+  border-radius: 9px 0 0 9px;
+  background: linear-gradient(90deg, #00000038, #ffffff2e 32%, #00000014 68%, transparent);
+  box-shadow:
+    inset 1px 0 0 #ffffff40,
+    inset -1px 0 0 #00000012;
+  pointer-events: none;
+}
+.wg .volume-cover::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 2%;
+  right: -2%;
+  bottom: -8px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #0000004d, transparent 70%);
+  filter: blur(2px);
+  pointer-events: none;
 }
 .wg .volume-cover > :is(.leaf, .jacket) {
   position: absolute;
@@ -118,18 +149,46 @@
   top: 3.4%;
   height: 93%;
 }
+.wg .volume-cover .rear {
+  background: #f1efea;
+  box-shadow:
+    1px 0 0 #dbd8d1,
+    2px 0 0 #faf9f6,
+    3px 0 0 #cfccc4,
+    0 0 0 0.8px #00000010;
+}
 .dark .wg .volume-cover .leaf {
   background: #c2c3c6;
 }
 .dark .wg .volume-cover .inner {
   background: #e1e2e4;
 }
+.dark .wg .volume-cover .rear {
+  background: #b6b9bd;
+  box-shadow:
+    1px 0 0 #8f9398,
+    2px 0 0 #d6d8db,
+    3px 0 0 #858990,
+    0 0 0 0.8px #00000038;
+}
+.dark .wg .volume-cover::before {
+  background: linear-gradient(90deg, #00000073, #ffffff29 34%, #00000029 70%, transparent);
+  box-shadow:
+    inset 1px 0 0 #ffffff26,
+    inset -1px 0 0 #00000033;
+}
+.dark .wg .volume-cover::after {
+  background: radial-gradient(ellipse at center, #000000a6, transparent 70%);
+}
 .wg .jacket {
   left: 0;
   top: 0;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 1px 1px #0000000a) drop-shadow(0 4px 8px #29221a10);
+  filter: drop-shadow(0 1px 1px #00000014) drop-shadow(0 4px 8px #29221a1c);
+}
+.dark .wg .jacket {
+  filter: drop-shadow(0 2px 2px #00000080) drop-shadow(0 8px 12px #00000059);
 }
 .wg .volume:is(:hover, :has(:focus-visible, .cover-picker)) .jacket {
   transform: translate(-2%, -2%) rotate(-1.8deg);
@@ -181,6 +240,9 @@
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
+  .wg .volume-cover {
+    transition: none;
+  }
   .wg .volume .shelf-book .volume-cover > :is(.leaf, .jacket) {
     transform: none;
   }
