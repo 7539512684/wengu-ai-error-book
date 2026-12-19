@@ -27,6 +27,27 @@ const name = ref(''),
   error = ref('');
 const token = String(route.query.token || '');
 if (reset) history.replaceState(history.state, '', location.pathname + '#/reset');
+let lit: HTMLElement | null = null;
+function glint(event: PointerEvent) {
+  const target =
+    (event.target as HTMLElement | null)?.closest<HTMLElement>(
+      '.input-wrap, .account-form .primary',
+    ) ?? null;
+  if (lit && lit !== target) {
+    lit.style.removeProperty('--lx');
+    lit.style.removeProperty('--ly');
+  }
+  lit = target;
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  target.style.setProperty('--lx', (((event.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
+  target.style.setProperty('--ly', (((event.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
+}
+function unglint() {
+  lit?.style.removeProperty('--lx');
+  lit?.style.removeProperty('--ly');
+  lit = null;
+}
 async function submit() {
   if (busy.value) return;
   if ((reg || reset) && password.value !== again.value) {
@@ -62,9 +83,27 @@ async function submit() {
 </script>
 <template>
   <div class="login">
-    <LoginArtwork />
-    <div class="login-page">
-      <form class="account-form stack" @submit.prevent="submit">
+    <svg class="lens-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="lens-field" x="-6%" y="-8%" width="112%" height="116%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="lens-action" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="2" seed="3" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="24" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+    <div class="login-panel">
+      <LoginArtwork />
+      <div class="login-page">
+        <form
+          class="account-form stack"
+          @submit.prevent="submit"
+          @pointermove="glint"
+          @pointerleave="unglint"
+        >
         <div class="account-heading">
           <h1>{{ title }}</h1>
           <p class="muted">
@@ -110,14 +149,15 @@ async function submit() {
         ></label>
         <label v-if="reset || reg" class="field"
           >{{ t.checkPw
-          }}<input
-            type="password"
-            name="confirm"
-            v-model="again"
-            autocomplete="new-password"
-            maxlength="128"
-            required
-        /></label>
+          }}<span class="input-wrap"
+            ><LockKeyhole /><input
+              type="password"
+              name="confirm"
+              v-model="again"
+              autocomplete="new-password"
+              maxlength="128"
+              required /></span
+        ></label>
         <div v-if="login" class="line">
           <t-checkbox v-model="remember" class="row small remember-email">{{ t.remember }}</t-checkbox
           ><RouterLink class="link" to="/recover">{{ t.forgot }}</RouterLink>
@@ -131,7 +171,8 @@ async function submit() {
             >{{ t.noAccount }} <RouterLink class="link" to="/register">{{ t.signup }}</RouterLink></template
           ><RouterLink v-else class="link" to="/login">{{ t.backLogin }}</RouterLink>
         </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 </template>

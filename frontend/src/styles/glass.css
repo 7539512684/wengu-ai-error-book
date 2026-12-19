@@ -44,8 +44,7 @@
 .wg .shell-header,
 .wg .panel:not(.home-panel):not(.metric),
 .wg .metric-grid,
-.wg dialog,
-.wg .login-page {
+.wg dialog {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
 }
@@ -612,18 +611,8 @@
   transform: translateY(0) scale(0.98);
 }
 
-/* ── Login card ──────────────────────────────────────────────────────────── */
-.wg.account-bg main {
-  width: min(100%, 420px);
-}
-.wg .login-page {
-  padding: clamp(22px, 4vw, 32px);
-  background-color: var(--glass-fill);
-  background-image: linear-gradient(160deg, var(--glass-sheen), transparent 44%);
-  border: 1px solid var(--glass-border);
-  border-radius: clamp(22px, 2.4vw, 28px);
-  box-shadow: var(--glass-inner), var(--glass-shadow);
-}
+/* Login surfaces are composed by account.css: photo backdrop, frosted side
+   panel and liquid-glass controls. */
 .wg .guest-theme {
   background-color: var(--glass-fill-strong);
   border: 1px solid var(--glass-border);
@@ -649,9 +638,6 @@
     box-shadow:
       0 22px 44px -30px #18365c73,
       0 8px 18px -14px #18365c33;
-  }
-  .wg .login-page {
-    padding: 20px 18px;
   }
 }
 
@@ -709,7 +695,6 @@
   .wg .panel:not(.home-panel):not(.metric),
   .wg .metric-grid,
   .wg dialog,
-  .wg .login-page,
   .wg .mobile-nav,
   .wg .photo-action,
   .wg .question-pager button,
@@ -732,7 +717,6 @@
   .wg .panel:not(.home-panel):not(.metric),
   .wg .metric-grid,
   .wg dialog,
-  .wg .login-page,
   .wg .photo-action,
   .wg .question-pager button,
   .wg .search-trigger,
@@ -767,7 +751,6 @@
   .wg .panel:not(.home-panel):not(.metric),
   .wg .metric-grid,
   .wg dialog,
-  .wg .login-page,
   .wg .rail,
   .wg .shell-header,
   .wg .search-trigger,

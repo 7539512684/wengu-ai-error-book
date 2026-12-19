@@ -328,6 +328,64 @@ test('登录页切换注册、找回密码和密码可见性', async ({ page }) 
   await fitsScreen(page);
 });
 
+test('登录页使用校园照片分栏与液态玻璃控件，暗色和手机端保持可读', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '退出登录' }).click();
+  await expect(page.locator('.login')).toBeVisible();
+  await expect(page.locator('.login-panel .login-art .brand-name')).toHaveText('温故');
+  const design = await page.evaluate(() => {
+    const login = document.querySelector('.login')!;
+    const panel = document.querySelector('.login-panel')!;
+    const input = document.querySelector('.input-wrap')!;
+    const button = document.querySelector('.account-form .primary')!;
+    const inputStyle = getComputedStyle(input);
+    const buttonStyle = getComputedStyle(button);
+    return {
+      cover: getComputedStyle(login).backgroundImage,
+      panelX: panel.getBoundingClientRect().x,
+      width: window.innerWidth,
+      inputRadius: inputStyle.borderRadius,
+      inputBackdrop: inputStyle.backdropFilter,
+      buttonRadius: buttonStyle.borderRadius,
+      buttonBackdrop: buttonStyle.backdropFilter,
+      buttonBg: buttonStyle.backgroundImage,
+      cardBorder: getComputedStyle(document.querySelector('.login-page')!).borderTopWidth,
+    };
+  });
+  expect(design.cover).toContain('/images/login-campus.jpg');
+  expect(design.panelX).toBeGreaterThan(design.width / 2);
+  expect(design.inputRadius).toBe('14px');
+  expect(design.inputBackdrop).toContain('blur');
+  expect(design.inputBackdrop).toContain('lens-field');
+  expect(design.buttonRadius).toBe('14px');
+  expect(design.buttonBackdrop).toContain('blur');
+  expect(design.buttonBackdrop).toContain('lens-action');
+  expect(design.buttonBg).toContain('linear-gradient');
+  expect(design.cardBorder).toBe('0px');
+
+  await page.locator('.remember-email').click();
+  await expect(page.locator('.remember-email')).toHaveClass(/t-is-checked/);
+  expect(
+    await page
+      .locator('.remember-email .t-checkbox__input')
+      .evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toContain('linear-gradient');
+  await page.locator('input[name=email]').focus();
+  expect(
+    await page.locator('input[name=email]').evaluate((el) => getComputedStyle(el).outlineStyle),
+  ).toBe('none');
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await fitsScreen(page);
+  expect(
+    await page.locator('.login-panel').evaluate((el) => Math.round(el.getBoundingClientRect().x)),
+  ).toBe(0);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('.login-art .mark-dark')).toBeVisible();
+  await fitsScreen(page);
+});
+
 test('错题本复习筛选、书架、排序和视图选择会保留到详情返回后', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.today-summary')).toHaveCount(0);

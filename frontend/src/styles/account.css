@@ -1,60 +1,702 @@
+/* Guest account pages: campus photo, frosted right panel and liquid-glass controls. */
 .wg.account-bg {
-  display: grid;
-  place-items: center;
+  --login-ink: #12242f;
+  --login-label: #112530;
+  --login-soft: #536b7a;
+  --login-icon: #345362;
+  --login-link: #297583;
+  --login-teal: #2f7886;
+  --login-teal-hi: #3e96a4;
+  --login-teal-deep: #235f6c;
+  --login-rim: rgba(255, 255, 255, 0.84);
+  --login-spring: cubic-bezier(0.2, 0.9, 0.25, 1.22);
+  display: block;
   min-height: 100dvh;
-  padding: 76px 24px;
+  padding: 0;
+  overflow-x: hidden;
+  background: #dfe9f3;
+  color: var(--login-label);
 }
-.wg .guest-theme {
-  position: absolute;
-  right: 24px;
-  top: 20px;
+:root.dark .wg.account-bg {
+  --login-ink: #f1f7fc;
+  --login-label: #eef5fb;
+  --login-soft: #b8c9d7;
+  --login-icon: #d2e1ec;
+  --login-link: #92dce6;
+  --login-teal: #2e7d8b;
+  --login-teal-hi: #43a0ae;
+  --login-teal-deep: #20606d;
+  --login-rim: rgba(255, 255, 255, 0.26);
+  background: #0d151d;
 }
 .wg.account-bg main {
-  width: min(100%, 368px);
+  width: 100%;
   min-width: 0;
+}
+.wg .login {
+  --td-brand-color: var(--login-teal);
+  --td-brand-color-hover: var(--login-teal-hi);
+  --td-brand-color-focus: var(--login-teal);
+  --td-brand-color-active: var(--login-teal-deep);
+  --td-brand-color-disabled: #9db8bd;
+  --td-text-color-primary: var(--login-label);
+  --td-text-color-secondary: var(--login-soft);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(430px, 34vw);
+  min-height: 100dvh;
+  color: var(--login-label);
+  background: #dce8f3 url('/images/login-campus.jpg') center 48% / cover no-repeat;
+}
+/* The photograph stays sharp on the left and dissolves into a frosted pale panel on the right. */
+.wg .login::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 19, 31, 0.24) 0%,
+      rgba(7, 19, 31, 0.06) 24%,
+      rgba(7, 19, 31, 0) 46%,
+      rgba(232, 241, 250, 0.08) 58%,
+      rgba(232, 240, 250, 0.5) 70%,
+      rgba(235, 242, 249, 0.82) 83%,
+      rgba(238, 243, 248, 0.93) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(7, 19, 31, 0.18) 0%,
+      rgba(7, 19, 31, 0) 24%,
+      rgba(7, 19, 31, 0) 76%,
+      rgba(7, 19, 31, 0.18) 100%
+    );
+}
+.wg .login::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 43%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 65% at 72% 18%, rgba(224, 237, 250, 0.62), transparent 70%),
+    linear-gradient(
+      90deg,
+      rgba(235, 243, 251, 0) 0%,
+      rgba(235, 243, 251, 0.38) 26%,
+      rgba(236, 243, 250, 0.76) 55%,
+      rgba(238, 244, 250, 0.92) 100%
+    );
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 32%, #000 100%);
+}
+.wg .login-panel {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  min-width: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(26px, 5vh, 54px) clamp(26px, 4vw, 76px);
+}
+/* Soft optical orbs behind the controls give the glass something to bend and tint. */
+.wg .login-panel::before {
+  content: '';
+  position: absolute;
+  inset: 6% 2%;
+  z-index: -1;
+  border-radius: 44px;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 34% at 18% 28%, rgba(255, 255, 255, 0.72), transparent 72%),
+    radial-gradient(42% 34% at 88% 20%, rgba(196, 221, 246, 0.65), transparent 72%),
+    radial-gradient(48% 38% at 78% 84%, rgba(203, 220, 240, 0.55), transparent 74%),
+    radial-gradient(38% 30% at 32% 78%, rgba(250, 236, 217, 0.55), transparent 72%);
+  filter: blur(10px);
+}
+.wg .lens-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 .wg .login-art,
 .wg .account-heading {
   text-align: center;
 }
 .wg .login-art {
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 .wg .login-art .brand {
   flex-direction: column;
-  gap: 13px;
+  gap: 10px;
 }
 .wg .login-art .mark {
-  width: 84px;
-  height: 84px;
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 10px 16px rgba(18, 42, 62, 0.22));
 }
 .wg .login-art .brand-name {
   font-size: 23px;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--login-label);
+}
+.wg .login-page {
+  width: 100%;
+  max-width: 352px;
+  min-width: 0;
 }
 .wg .account-heading h1 {
-  font-size: 28px;
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  color: var(--login-label);
 }
 .wg .account-heading p {
+  margin: 7px 0 2px;
+  color: var(--login-soft);
   font-size: 14px;
-  margin: 5px 0 11px;
+  font-weight: 450;
 }
 .wg .account-form {
-  gap: 18px;
+  gap: 16px;
+  position: relative;
 }
-.wg .account-form .primary {
-  min-height: 49px;
-  font-size: 16px;
+.wg .login .account-form .field {
+  color: var(--login-label);
+  font-size: 14px;
+  font-weight: 650;
+  gap: 7px;
 }
-.wg .account-form .link,
-.wg .account-form .small {
+.wg .login .account-form .field > .input-wrap {
+  font-weight: 500;
+}
+.wg .login .account-form > .line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 28px;
+}
+.wg .login .link {
+  color: var(--login-link);
+  font-weight: 600;
+  transition: color 180ms ease, text-shadow 180ms ease;
+}
+.wg .login .link:hover {
+  color: var(--login-teal-deep);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--login-teal) 34%, transparent);
+}
+:root.dark .wg .login .link:hover {
+  color: #b6eef5;
+}
+.wg .login .remember-email {
+  color: var(--login-label);
+  font-weight: 500;
   font-size: 14px;
 }
-.wg .account-form .line {
-  flex-wrap: wrap;
+.wg .login .remember-email .t-checkbox__label {
+  font-size: 14px;
 }
-.wg .account-form .input-wrap {
-  background: var(--paper);
+.wg .login .remember-email .t-checkbox__input {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.34));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 3px 8px -5px rgba(12, 35, 55, 0.42);
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 260ms var(--login-spring);
+}
+.wg .login .remember-email:hover .t-checkbox__input {
+  transform: scale(1.06);
+  border-color: #fff;
+}
+.wg .login .remember-email.t-is-checked .t-checkbox__input {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: linear-gradient(135deg, #3d8e9b 0%, #2e7684 48%, #23606c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 5px 12px -5px rgba(18, 66, 78, 0.6),
+    0 0 12px -4px rgba(62, 152, 168, 0.55);
+}
+.wg .login .remember-email .t-checkbox__input svg {
+  color: #fff;
+}
+:root.dark .wg .login .remember-email .t-checkbox__input {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 4px 10px -6px rgba(0, 0, 0, 0.72);
+}
+:root.dark .wg .login .remember-email.t-is-checked .t-checkbox__input {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: linear-gradient(135deg, #3e96a4 0%, #2e7e8c 48%, #20616e 100%);
+}
+.wg .login .account-form > .center {
+  margin-top: 1px;
+  color: var(--login-soft);
+  font-size: 14px;
+}
+
+/* ── Liquid-glass text fields ─────────────────────────────────────────────── */
+.wg.account-bg .login .input-wrap {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 8px 0 15px;
+  gap: 10px;
+  color: var(--login-icon);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 46%, rgba(255, 255, 255, 0.3) 100%);
+  border: 1px solid var(--login-rim);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 -12px 20px -16px rgba(28, 62, 86, 0.42),
+    0 12px 24px -16px rgba(12, 35, 55, 0.42),
+    0 2px 6px -3px rgba(12, 35, 55, 0.16);
+  -webkit-backdrop-filter: blur(8px) saturate(165%);
+  backdrop-filter: blur(8px) saturate(165%);
+  -webkit-backdrop-filter: blur(8px) saturate(165%) url(#lens-field);
+  backdrop-filter: blur(8px) saturate(165%) url(#lens-field);
+  transition:
+    transform 320ms var(--login-spring),
+    border-color 220ms ease,
+    box-shadow 260ms ease;
+}
+/* Specular rim and a cursor-following lens glint inside each field. */
+.wg.account-bg .login .input-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.3) 16%,
+      transparent 38%,
+      transparent 70%,
+      rgba(255, 255, 255, 0.38) 100%
+    ),
+    radial-gradient(
+      125% 150% at var(--lx, 24%) var(--ly, 10%),
+      rgba(255, 255, 255, 0.78),
+      transparent 48%
+    );
+  opacity: 0.72;
+  transition: opacity 240ms ease;
+}
+.wg.account-bg .login .input-wrap::after {
+  content: '';
+  position: absolute;
+  inset: -35% -12%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--lx, 24%) var(--ly, 18%),
+    rgba(255, 255, 255, 0.66),
+    rgba(255, 255, 255, 0) 46%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.wg.account-bg .login .input-wrap:hover {
+  border-color: rgba(255, 255, 255, 0.98);
+  transform: translateY(-1px) scale(1.006);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    inset 0 -12px 20px -16px rgba(28, 62, 86, 0.4),
+    0 16px 28px -16px rgba(12, 35, 55, 0.46),
+    0 3px 8px -3px rgba(12, 35, 55, 0.18);
+}
+.wg.account-bg .login .input-wrap:hover::after,
+.wg.account-bg .login .input-wrap:focus-within::after {
+  opacity: 0.9;
+}
+.wg.account-bg .login .input-wrap:focus-within {
+  border-color: rgba(141, 214, 224, 0.95);
+  transform: translateY(-1px) scale(1.006);
+  box-shadow:
+    0 0 0 3px rgba(49, 124, 137, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.36),
+    inset 0 -12px 20px -16px rgba(28, 62, 86, 0.4),
+    0 16px 30px -15px rgba(12, 35, 55, 0.48),
+    0 0 22px -8px rgba(55, 145, 160, 0.45);
+}
+.wg.account-bg .login .input-wrap:focus-within::before {
+  opacity: 0.95;
+}
+.wg .login .input-wrap > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--login-icon);
+  opacity: 0.92;
+  transition: color 200ms ease, transform 260ms var(--login-spring);
+}
+.wg .login .input-wrap:focus-within > svg {
+  color: var(--login-teal);
+  transform: scale(1.06);
+}
+.wg .login .input-wrap input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--login-ink);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  caret-color: var(--login-teal);
+}
+.wg .login .input-wrap input:focus,
+.wg .login .input-wrap input:focus-visible {
+  outline: none;
+}
+.wg .login .input-wrap input::placeholder {
+  color: color-mix(in srgb, var(--login-soft) 88%, transparent);
+  font-weight: 400;
+}
+.wg .login .input-wrap input:-webkit-autofill,
+.wg .login .input-wrap input:-webkit-autofill:hover,
+.wg .login .input-wrap input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--login-ink);
+  caret-color: var(--login-teal);
+  transition: background-color 99999s ease-out 0s;
+}
+.wg .login .input-wrap .iconbtn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  color: var(--login-icon);
+  background: transparent;
+  transition: background-color 180ms ease, color 180ms ease, transform 260ms var(--login-spring);
+}
+.wg .login .input-wrap .iconbtn:hover {
+  color: var(--login-teal);
+  background: rgba(255, 255, 255, 0.42);
+}
+.wg .login .input-wrap .iconbtn:active {
+  transform: scale(0.92);
+}
+.wg .login .input-wrap .iconbtn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Liquid-glass primary action ──────────────────────────────────────────── */
+.wg.account-bg .login .account-form .primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 20px;
+  margin-top: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  border-radius: 14px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-shadow: 0 1px 2px rgba(8, 38, 47, 0.35);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0) 65%),
+    linear-gradient(135deg, #36828f 0%, #2d7481 46%, #235d69 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.64),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 16px 30px -14px rgba(15, 58, 70, 0.62),
+    0 4px 10px -4px rgba(15, 58, 70, 0.32),
+    0 0 24px -12px rgba(61, 152, 168, 0.7);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%) url(#lens-action);
+  backdrop-filter: blur(10px) saturate(160%) url(#lens-action);
+  transition:
+    transform 320ms var(--login-spring),
+    box-shadow 260ms ease,
+    filter 220ms ease;
+}
+.wg.account-bg .login .account-form .primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      95% 150% at var(--lx, 28%) var(--ly, 6%),
+      rgba(255, 255, 255, 0.5),
+      transparent 58%
+    ),
+    linear-gradient(112deg, transparent 20%, rgba(255, 255, 255, 0.22) 42%, transparent 60%);
+  opacity: 0.86;
+  transition: opacity 240ms ease;
+}
+.wg.account-bg .login .account-form .primary::after {
+  content: '';
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 2px;
+  height: 1px;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  opacity: 0.9;
+}
+.wg.account-bg .login .account-form .primary:hover:enabled {
+  transform: translateY(-1px);
+  filter: brightness(1.07) saturate(1.06);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 65%),
+    linear-gradient(135deg, #3d8b98 0%, #327d8a 46%, #276774 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.74),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 20px 34px -14px rgba(15, 58, 70, 0.68),
+    0 6px 12px -4px rgba(15, 58, 70, 0.34),
+    0 0 34px -10px rgba(74, 170, 186, 0.82);
+}
+.wg.account-bg .login .account-form .primary:active:enabled {
+  transform: translateY(0) scale(0.982);
+  filter: brightness(0.98);
+}
+.wg.account-bg .login .account-form .primary:disabled {
+  opacity: 0.56;
+  filter: saturate(0.72);
+  transform: none;
+}
+.wg .login .account-form .primary svg {
+  transition: transform 320ms var(--login-spring);
+}
+.wg .login .account-form .primary:hover:enabled svg {
+  transform: translateX(3px);
+}
+.wg .login .account-form .mini-hint.danger {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.62);
+  color: #b42318;
+}
+.wg .login .account-form :is(button, a, .remember-email):focus-visible {
+  outline: 2px solid rgba(61, 152, 168, 0.82);
+  outline-offset: 3px;
+}
+.wg .login .account-form .remember-email:focus-visible {
+  border-radius: 8px;
+}
+.wg .guest-theme {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  z-index: 2;
+}
+
+/* ── Dark glass over the same photo ───────────────────────────────────────── */
+:root.dark .wg .login {
+  background-color: #0d151d;
+}
+:root.dark .wg .login::before {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(3, 9, 16, 0.42) 0%,
+      rgba(3, 9, 16, 0.14) 26%,
+      rgba(3, 9, 16, 0.02) 48%,
+      rgba(13, 22, 32, 0.22) 60%,
+      rgba(13, 23, 34, 0.72) 74%,
+      rgba(15, 25, 37, 0.9) 88%,
+      rgba(17, 28, 41, 0.95) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(3, 9, 16, 0.34) 0%,
+      rgba(3, 9, 16, 0) 24%,
+      rgba(3, 9, 16, 0) 76%,
+      rgba(3, 9, 16, 0.32) 100%
+    );
+}
+:root.dark .wg .login::after {
+  background:
+    radial-gradient(90% 65% at 72% 18%, rgba(71, 109, 150, 0.35), transparent 70%),
+    linear-gradient(
+      90deg,
+      rgba(15, 26, 39, 0) 0%,
+      rgba(15, 26, 39, 0.42) 26%,
+      rgba(16, 27, 40, 0.8) 55%,
+      rgba(18, 29, 42, 0.94) 100%
+    );
+}
+:root.dark .wg .login-panel::before {
+  background:
+    radial-gradient(48% 36% at 20% 30%, rgba(70, 160, 178, 0.22), transparent 72%),
+    radial-gradient(42% 34% at 86% 22%, rgba(74, 116, 170, 0.24), transparent 72%),
+    radial-gradient(46% 36% at 78% 84%, rgba(52, 120, 134, 0.2), transparent 74%);
+}
+:root.dark .wg .login-art .mark {
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.46));
+}
+:root.dark .wg.account-bg .login .input-wrap {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.075) 46%, rgba(255, 255, 255, 0.035) 100%);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -12px 20px -16px rgba(0, 0, 0, 0.7),
+    0 14px 28px -18px rgba(0, 0, 0, 0.74);
+}
+:root.dark .wg.account-bg .login .input-wrap::before {
+  opacity: 0.34;
+}
+:root.dark .wg.account-bg .login .input-wrap:hover {
+  border-color: rgba(255, 255, 255, 0.38);
+}
+:root.dark .wg.account-bg .login .input-wrap:focus-within {
+  border-color: rgba(137, 220, 231, 0.82);
+  box-shadow:
+    0 0 0 3px rgba(74, 164, 180, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 -12px 20px -16px rgba(0, 0, 0, 0.7),
+    0 18px 32px -18px rgba(0, 0, 0, 0.78),
+    0 0 24px -8px rgba(72, 170, 188, 0.38);
+}
+:root.dark .wg .login .input-wrap .iconbtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+:root.dark .wg.account-bg .login .account-form .primary {
+  border-color: rgba(255, 255, 255, 0.28);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0) 65%),
+    linear-gradient(135deg, #398894 0%, #2c7683 46%, #205c68 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 18px 34px -16px rgba(0, 0, 0, 0.82),
+    0 0 30px -10px rgba(63, 158, 174, 0.55);
+}
+:root.dark .wg.account-bg .login .account-form .primary:hover:enabled {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0) 65%),
+    linear-gradient(135deg, #41909c 0%, #33808d 46%, #266f7c 100%);
+}
+:root.dark .wg .login .account-form .mini-hint.danger {
+  background: rgba(40, 20, 22, 0.6);
+  color: #ffb4ab;
+}
+
+/* ── Responsive: full-bleed frosted photograph on smaller screens ─────────── */
+@media (max-width: 900px) {
+  .wg .login {
+    grid-template-columns: minmax(0, 1fr);
+    background-position: center 34%;
+  }
+  .wg .login::before {
+    background: linear-gradient(
+      180deg,
+      rgba(235, 243, 251, 0.34) 0%,
+      rgba(237, 244, 251, 0.66) 20%,
+      rgba(239, 245, 251, 0.88) 40%,
+      rgba(240, 246, 251, 0.97) 100%
+    );
+  }
+  .wg .login::after {
+    inset: 0;
+    width: auto;
+    background: linear-gradient(
+      180deg,
+      rgba(238, 244, 250, 0.1) 0%,
+      rgba(238, 244, 250, 0.44) 22%,
+      rgba(239, 245, 250, 0.8) 44%,
+      rgba(240, 245, 250, 0.94) 100%
+    );
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 100%);
+  }
+  :root.dark .wg .login::before {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 13, 21, 0.34) 0%,
+      rgba(8, 16, 25, 0.64) 20%,
+      rgba(10, 19, 29, 0.86) 40%,
+      rgba(12, 22, 33, 0.95) 100%
+    );
+  }
+  :root.dark .wg .login::after {
+    background: linear-gradient(
+      180deg,
+      rgba(13, 23, 35, 0.12) 0%,
+      rgba(13, 24, 36, 0.48) 22%,
+      rgba(15, 26, 39, 0.82) 44%,
+      rgba(17, 28, 41, 0.94) 100%
+    );
+  }
+  .wg .login-panel {
+    grid-column: 1;
+    min-height: 100dvh;
+    padding: 32px 20px 36px;
+    justify-content: center;
+  }
+  .wg .login-panel::before {
+    inset: 4% 2%;
+  }
+  .wg .login-page {
+    max-width: 380px;
+  }
+  .wg .login-art {
+    margin-bottom: 12px;
+  }
+  .wg .login-art .mark {
+    width: 64px;
+    height: 64px;
+  }
 }
 @media (max-width: 760px) {
   .wg .guest-theme {
@@ -62,13 +704,39 @@
     right: 10px;
   }
   .wg .account-heading h1 {
-    font-size: 24px;
+    font-size: 28px;
+  }
+  .wg .account-heading p {
+    font-size: 13px;
+    margin-top: 6px;
   }
   .wg .account-form {
-    gap: 16px;
+    gap: 14px;
+  }
+  .wg .account-form .primary {
+    min-height: 48px;
+  }
+}
+@media (max-width: 380px) {
+  .wg .login-panel {
+    padding: 24px 15px 28px;
   }
   .wg .login-art .mark {
-    width: 72px;
-    height: 72px;
+    width: 58px;
+    height: 58px;
+  }
+  .wg .account-heading h1 {
+    font-size: 26px;
+  }
+  .wg .login .account-form .field {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg .login *,
+  .wg .login *::before,
+  .wg .login *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
   }
 }
