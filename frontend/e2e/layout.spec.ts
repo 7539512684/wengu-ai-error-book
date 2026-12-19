@@ -121,14 +121,12 @@ test('空错题本能直接录入，全部掌握后显示完成状态', async ({
   await page.getByRole('navigation').getByRole('link', { name: '错题本' }).click();
   await expect(page.locator('.shelf-empty')).toBeVisible();
   await expect(page.locator('.book-footer')).toHaveCount(0);
-  await page.getByRole('button', { name: '录入错题' }).click();
+  await page.locator('.rail-add.ghost').click();
   await expect(page.locator('#note-editor')).toBeVisible();
   await page.keyboard.press('Escape');
   mastered = true;
   await page.getByRole('navigation').getByRole('link', { name: '今天' }).click();
-  await expect(page.locator('.today-mastery strong')).toHaveText('100%');
   await expect(page.locator('.welcome-copy')).toContainText('全部错题都已掌握');
-  await expect(page.locator('.today-pending')).toHaveCount(0);
   await expect(page.locator('.review-action')).toHaveText('查看统计');
   await page.locator('.review-action').click();
   await expect(page).toHaveURL(/#\/stats$/);
@@ -343,8 +341,9 @@ test('登录页切换注册、找回密码和密码可见性', async ({ page }) 
 
 test('首页复习入口、书架、排序和视图选择会保留到详情返回后', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.today-mastery strong')).toHaveText('0%');
-  await page.getByRole('link', { name: '待复习 1 道' }).click();
+  // 首页不再展示今日录入/待复习/掌握率，待复习清单改从侧栏快捷入口进入。
+  await page.locator('.rail-row').first().hover();
+  await page.locator('#rail-shortcuts').getByRole('link', { name: /待复习/ }).click();
   await expect(page).toHaveURL(/status=review/);
   await expect(page.locator('.status-options button[aria-pressed=true]')).toHaveText('待复习');
   await page.getByRole('button', { name: '打开数学错题本', exact: true }).click();
@@ -369,28 +368,30 @@ test('首页复习入口、书架、排序和视图选择会保留到详情返�
 
 test('深浅主题、跟随系统和登录页偏好互相独立', async ({ page }) => {
   await page.goto('/');
-  const toggle = page.getByRole('switch', { name: '深色模式' });
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
-  await toggle.click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
-  await page.reload();
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  // 顶栏不再提供主题切换，主题只在个人管理里修改。
+  await expect(page.getByRole('switch', { name: '深色模式' })).toHaveCount(0);
   await page.getByRole('link', { name: '个人管理' }).click();
   const theme = page.getByRole('combobox', { name: '外观主题' });
-  await expect(theme).toHaveValue('dark');
-  await theme.selectOption('system');
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(theme).toHaveValue('system');
+  await theme.selectOption('dark');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: '外观主题' })).toHaveValue('dark');
+  await page.getByRole('combobox', { name: '外观主题' }).selectOption('system');
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  await toggle.click();
-  await expect(theme).toHaveValue('light');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.getByRole('combobox', { name: '外观主题' }).selectOption('light');
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
   await page.getByRole('button', { name: '退出登录' }).click();
   await expect(page.getByRole('navigation')).toHaveCount(0);
   await expect(page.locator('input[type=email]')).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  await toggle.click();
+  // 登录页仍保留自己的开关，且与账号偏好互相独立。
+  const guest = page.getByRole('switch', { name: '深色模式' });
+  await expect(guest).toHaveAttribute('aria-checked', 'true');
+  await guest.click();
   await page.reload();
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('switch', { name: '深色模式' })).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByRole('link', { name: '立即注册' })).toBeVisible();
 });
 
@@ -399,9 +400,9 @@ test('手机底栏、小温、平板和英文布局不会横向溢出', async ({
   await page.goto('/');
   const nav = page.getByRole('navigation');
   await expect(nav.getByRole('link')).toHaveCount(4);
-  await expect(page.locator('.choice')).toHaveCount(3);
+  await expect(page.locator('.quick-card')).toHaveCount(2);
   await expect(page.getByRole('button', { name: '收起侧栏' })).toBeHidden();
-  await expect(page.getByRole('switch')).toHaveCount(1);
+  await expect(page.getByRole('switch')).toHaveCount(0);
   expect((await nav.boundingBox())!.y).toBeGreaterThan(750);
   const assistant = nav.getByRole('button', { name: '问问小温' });
   await expect(assistant).toHaveText('AI 助手');
@@ -503,8 +504,7 @@ test('我的错题本、浏览器历史、键盘搜索和新建入口保留当�
   await math.click();
   await expect(page).toHaveURL(/subject=/);
   await expect(math).toHaveAttribute('aria-current', 'page');
-  await page.locator('.new-trigger').click();
-  await page.locator('.create-menu').getByRole('button', { name: '直接录入' }).click();
+  await page.locator('.rail-add.ghost').click();
   await expect(page.locator('[name=subject]')).toHaveValue('数学');
   await page.keyboard.press('Escape');
   await expect(page.locator('.editor-modal')).toHaveCount(0);
@@ -611,7 +611,9 @@ test('今天页只预览，键盘开始复习前不会创建记录，日期入�
   await expect(page.locator('.recent-items .item')).toHaveCount(5);
   await expect(page.locator('.recent-items .katex')).toHaveCount(5);
   await fitsScreen(page);
-  await page.locator('.today-added').click();
+  // 当天收录的入口改从侧栏快捷入口进入。
+  await page.locator('.rail-row').nth(1).hover();
+  await page.locator('#rail-shortcuts').getByRole('link', { name: /今日录入/ }).click();
   await expect(page).toHaveURL(/from=2026-12-16&to=2026-12-16/);
   await expect(page.locator('.item')).toHaveCount(6);
   await page.goBack();
@@ -637,10 +639,18 @@ test('跨过北京时间零点后刷新首页录入量和日期筛选', async ({
       },
     }),
   );
+  const added = async () => {
+    await page.locator('.rail-row').nth(1).hover();
+    return page.locator('#rail-shortcuts').getByRole('link', { name: /今日录入/ });
+  };
   await page.goto('/');
-  await expect(page.locator('.today-added')).toHaveAttribute('href', /from=2026-12-16/);
+  await expect(page.locator('.page-heading time')).toHaveAttribute('datetime', today);
+  await expect(await added()).toHaveAttribute('href', /from=2026-12-16/);
   today = '2026-12-17';
   await page.clock.fastForward(62000);
   await expect(page.locator('.page-heading time')).toHaveAttribute('datetime', today);
-  await expect(page.locator('.today-added')).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  const next = await added();
+  await expect(next).toHaveAttribute('href', /from=2026-12-17&to=2026-12-17/);
+  await expect(next.locator('small')).toHaveText('0');
 });

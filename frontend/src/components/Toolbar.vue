@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import { Search } from 'lucide-vue-next';
-import { t, dialog, chatOpen, user } from '../state';
-import CreateMenu from './CreateMenu.vue';
-import ThemeSwitch from './ThemeSwitch.vue';
+import { t, dialog, chatOpen } from '../state';
 import AppBrand from './AppBrand.vue';
 import GlobalSearch from './GlobalSearch.vue';
+// The bar keeps only the page heading and search. Theme lives in Profile and the account entry
+// stays in the sidebar, so nothing else belongs here.
 defineProps<{ small: boolean }>();
 const route = useRoute();
 const searching = ref(false);
-const initial = computed(() => Array.from(user.value?.name || user.value?.email || '')[0]?.toUpperCase());
 const ios = /Mac|iPhone|iPad/.test(navigator.platform);
 function keys(e: KeyboardEvent) {
   if (
@@ -61,18 +60,6 @@ onBeforeUnmount(() => {
         <Search /><span>{{ t.shell.search }}</span
         ><kbd>{{ ios ? '⌘ K' : 'Ctrl K' }}</kbd>
       </button>
-      <i></i>
-      <ThemeSwitch compact />
-
-      <CreateMenu v-if="small" />
-      <RouterLink
-        v-else
-        class="avatar tool-account"
-        :to="{ name: 'me' }"
-        :aria-label="user?.name || t.me"
-        :title="user?.name"
-        >{{ initial }}</RouterLink
-      >
     </div>
     <GlobalSearch v-if="searching" @close="searching = false" />
   </header>

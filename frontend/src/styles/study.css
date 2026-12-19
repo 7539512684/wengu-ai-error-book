@@ -92,6 +92,175 @@
 .wg .capture-modal.proofing {
   width: min(960px, 95vw);
 }
+/* One dialog, two ways in. The switch keeps the chosen photos while the student changes method. */
+.wg .mode-tabs {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--shade);
+}
+.wg .mode-tabs button {
+  padding: 7px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: var(--soft);
+  min-height: 36px;
+}
+.wg .mode-tabs button.on {
+  background: var(--paper);
+  color: var(--brand);
+  font-weight: 600;
+  box-shadow: 0 1px 3px #00000014;
+}
+.wg .mode-tabs .lucide {
+  width: 16px;
+  height: 16px;
+}
+.wg .pick-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.wg .pick-row .secondary {
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.wg .upload-queue {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 232px;
+  overflow-y: auto;
+}
+.wg .queue-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 118px auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.wg .queue-row.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+.wg .queue-thumb {
+  width: 44px;
+  height: 34px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--shade);
+}
+.wg .queue-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wg .queue-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg .queue-name small,
+.wg .queue-progress small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+}
+.wg .queue-progress {
+  display: grid;
+  gap: 4px;
+}
+.wg .queue-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--shade);
+  overflow: hidden;
+}
+.wg .queue-bar i {
+  display: block;
+  height: 100%;
+  background: var(--action);
+  transition: width 0.2s ease;
+}
+.wg .voice-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--wash);
+  color: var(--brand);
+  font-size: 14px;
+}
+.wg .voice-bar > div {
+  min-width: 0;
+}
+.wg .voice-bar b {
+  display: block;
+  font-weight: 600;
+}
+.wg .voice-bar small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.wg .voice-mic {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--action);
+  color: #fff;
+}
+.wg .voice-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  margin-left: auto;
+}
+.wg .voice-wave i {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--action);
+  height: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wg .voice-wave i {
+    animation: wg-wave 1s ease-in-out infinite;
+  }
+  .wg .voice-wave i:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .wg .voice-wave i:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .wg .voice-wave i:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+  .wg .voice-wave i:nth-child(5) {
+    animation-delay: 0.4s;
+  }
+}
+@keyframes wg-wave {
+  0%,
+  100% {
+    height: 6px;
+  }
+  50% {
+    height: 22px;
+  }
+}
 .wg .capture-grid {
   display: grid;
   min-width: 0;
@@ -381,8 +550,11 @@
 .wg .editor-modal .dialogfoot .line {
   justify-content: flex-end;
 }
-.wg .editor-modal .unsaved-hint {
+.wg .editor-modal .dialogfoot .foot-clear {
   margin-right: auto;
+  font-size: 13px;
+}
+.wg .editor-modal .unsaved-hint {
   display: flex;
   align-items: center;
   gap: 8px;

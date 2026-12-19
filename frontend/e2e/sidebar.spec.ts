@@ -299,7 +299,7 @@ test('面板保留首页按钮间隙，离开时不跳回首项，暂停动效�
   const bounds = (await surface.boundingBox())!;
   const actions = (await page.locator('.review-actions').boundingBox())!;
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(actions.y - 14);
-  await page.locator('.rail-add').hover();
+  await page.locator('.rail-add').first().hover();
   await expect(panel(page)).toBeHidden();
   const pill = (await page.locator('.rail-ink').boundingBox())!;
   expect(pill.y).toBeCloseTo((await row(page, 1).boundingBox())!.y, 0);

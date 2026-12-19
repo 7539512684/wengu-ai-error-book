@@ -22,7 +22,18 @@ export async function photo(blob: Blob) {
     image.close();
   }
 }
-export async function recognize(image: string) {
+function clean(text: string) {
+  return text
+    .trim()
+    .replace(/[ \t]+/g, ' ')
+    .replace(/([\u4e00-\u9fff]) +(?=[\u4e00-\u9fff])/g, '$1');
+}
+
+/**
+ * One worker for a batch of images. Loading the language data dominates the cost, so a folder of
+ * questions must reuse a single worker instead of paying that price per page.
+ */
+export async function createReader(onProgress?: (ratio: number) => void) {
   const { createWorker, OEM, PSM } = await import('tesseract.js');
   const url = location.origin + '/ocr';
   const worker = await createWorker('chi_sim+eng', OEM.LSTM_ONLY, {
@@ -30,17 +41,33 @@ export async function recognize(image: string) {
     langPath: url,
     corePath: url,
     workerBlobURL: false,
+    logger: (message) => {
+      if (message.status === 'recognizing text') onProgress?.(message.progress);
+    },
   });
+  let disposed = false;
+  return {
+    async read(image: string) {
+      if (disposed) throw Error('ocrFailed');
+      await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, user_defined_dpi: '180' });
+      const { data } = await worker.recognize(image);
+      const questionText = clean(data.text);
+      if (!questionText || questionText.length > 20000) throw Error('ocrFailed');
+      return questionText;
+    },
+    async dispose() {
+      if (disposed) return;
+      disposed = true;
+      await worker.terminate().catch(() => {});
+    },
+  };
+}
+
+export async function recognize(image: string) {
+  const reader = await createReader();
   try {
-    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, user_defined_dpi: '180' });
-    const { data } = await worker.recognize(image);
-    const questionText = data.text
-      .trim()
-      .replace(/[ \t]+/g, ' ')
-      .replace(/([\u4e00-\u9fff]) +(?=[\u4e00-\u9fff])/g, '$1');
-    if (!questionText || questionText.length > 20000) throw Error('ocrFailed');
-    return { questionText, wrongAnswerText: '' };
+    return { questionText: await reader.read(image), wrongAnswerText: '' };
   } finally {
-    await worker.terminate();
+    await reader.dispose();
   }
 }

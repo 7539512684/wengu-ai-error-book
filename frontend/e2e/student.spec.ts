@@ -13,7 +13,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await page.locator('input[name=email]').fill(email);
   await page.locator('input[name=password]').fill(password);
   await click('登录');
-  await expect(get('拍照识题')).toBeVisible();
+  await expect(button('上传错题')).toBeVisible();
   const before = await (await page.request.get('/api/notes')).json();
   const account = await (await page.request.get('/api/me')).json();
   expect(account.configured, '离线测试请使用未配置模型的本机服务').toBe(false);
@@ -23,20 +23,20 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   );
   const img = await sheet.locator('div').screenshot();
   await sheet.close();
-  await get('拍照识题').click();
+  await page.locator('.rail-add').first().click();
   await page
     .locator('dialog input[type=file]')
     .first()
     .setInputFiles({ name: 'equation.png', mimeType: 'image/png', buffer: img });
-  await click('识别题目');
+  // 上传后自动识别，识别结果落在校对框里。
   const field = page.locator('dialog textarea').first();
   await expect(field).toHaveValue(/2x\s*\+\s*8\s*=\s*20/i, { timeout: 25000 });
   await click('关闭');
   await accept();
-  await page.locator('.rail-add').click();
-  await get('手动输题').click();
+  await page.locator('.rail-add').first().click();
+  await page.locator('.mode-tabs button').nth(1).click();
   await click('填入例题');
-  await click('开始解析');
+  await click('提交 AI 解析');
   await expect(get('尚未保存')).toBeVisible();
   await click('继续追问');
   await click('换一种解法');
@@ -64,8 +64,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await click('关闭');
   await click('删除');
   await accept();
-  await page.locator('.rail-add').click();
-  await get('直接录入').click();
+  await page.locator('.rail-add.ghost').click();
   const label = '速度练习 ' + randomUUID();
   await page.locator('[name=subject]').selectOption('物理');
   await page.locator('[name=questionText]').fill(label);

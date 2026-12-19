@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
-import { ArrowRight, ArrowLeft, Camera } from 'lucide-vue-next';
+import { ArrowRight, ArrowLeft } from 'lucide-vue-next';
 import { t, lang, open, subjectName, tutorId, notify, failure, api, chatOpen, dialog } from '../state';
 import type { Entry, Overview, ReviewPreview, Summary } from '../model';
 import { useCovers } from '../stores/covers';
-import { useSmallScreen } from '../useNotes';
 import { useLayoutStore } from '../stores/layout';
 import StartReview from './StartReview.vue';
 import TodayFigure from './TodayFigure.vue';
 
-const small = useSmallScreen();
 const layout = useLayoutStore();
 const covers = useCovers();
 const Content = defineAsyncComponent(() => import('../Content.vue'));
@@ -198,9 +196,6 @@ onBeforeUnmount(() => {
         </RouterLink>
         <button v-else class="primary review-action" @click="open('edit')">
           {{ t.addFirst }}<ArrowRight aria-hidden="true" />
-        </button>
-        <button v-if="!small" class="secondary photo-action" @click="open('photo')">
-          <Camera />{{ t.photo }}
         </button>
       </div>
       <div class="question-pager row" v-if="preview && remaining > 1" :aria-busy="loading">

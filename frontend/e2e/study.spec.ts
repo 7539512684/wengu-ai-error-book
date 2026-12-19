@@ -83,11 +83,11 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('手动输入预览公式，取消离开时保留输入，转为手动录入时带入已填内容', async ({ page }) => {
+test('手动输入预览公式，取消离开时保留输入，切换方式不会丢失内容', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.rail-add').click();
-  await page.getByText('手动输题', { exact: true }).first().click();
-  const field = page.locator('#question-text');
+  await page.locator('.rail-add').first().click();
+  await page.locator('.mode-tabs button').nth(1).click();
+  const field = page.locator('#manual-question');
   await field.fill(question);
   await expect(page.locator('.formula-preview .katex')).toBeVisible();
   await page.evaluate(() => {
@@ -97,18 +97,27 @@ test('手动输入预览公式，取消离开时保留输入，转为手动录�
   await page.locator('.confirm-dialog .secondary').click();
   await expect(page).toHaveURL(/#\/$/);
   await expect(field).toHaveValue(question);
-  await button(page, '改为手动填写').click();
-  await expect(page.locator('[name=questionText]')).toHaveValue(question);
+  // 切到拍照上传再切回来，已填内容必须原样保留。
+  await page.locator('.mode-tabs button').nth(0).click();
+  await expect(page.locator('.drop-zone')).toBeVisible();
+  await page.locator('.mode-tabs button').nth(1).click();
+  await expect(field).toHaveValue(question);
+  await page.keyboard.press('Escape');
+  await page.locator('.confirm-dialog .confirm-accept').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  // 录入错题弹窗沿用原有表单。
+  await page.locator('.rail-add.ghost').click();
   await expect(page.locator('.edit-block')).toHaveCount(4);
   await expect(button(page, '确认保存')).toBeDisabled();
   await page.locator('[name=subject]').selectOption('数学');
+  await page.locator('[name=questionText]').fill(question);
   await page.locator('[name=tags]').fill('代数、代数，移项');
   await expect(page.locator('.tag-choices button')).toHaveCount(2);
   await button(page, '删除 移项').click();
   await expect(page.locator('[name=tags]')).toHaveValue('代数');
   await page.keyboard.press('Escape');
   await page.locator('.confirm-dialog .secondary').click();
-  await expect(page.locator('[name=questionText]')).toHaveValue(question);
+  await expect(page.locator('[name=tags]')).toHaveValue('代数');
   await button(page, '取消').click();
   await page.locator('.confirm-dialog .confirm-accept').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
@@ -117,7 +126,8 @@ test('手动输入预览公式，取消离开时保留输入，转为手动录�
 test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
-  await page.getByText('拍照识题', { exact: true }).first().click();
+  // 手机端没有侧栏，入口在首页的两张卡片上。
+  await page.locator('.quick-card.primary').click();
   const data = await page.evaluateHandle(() => {
     const transfer = new DataTransfer(),
       canvas = document.createElement('canvas');
@@ -132,6 +142,10 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
   });
   await expect(page.locator('input[capture]')).toHaveAttribute('capture', 'environment');
   await page.locator('.drop-zone').dispatchEvent('drop', { dataTransfer: data });
+  // 上传后自动逐张识别，队列显示进度。
+  await expect(page.locator('.queue-row')).toHaveCount(1);
+  const field = page.locator('#photo-question');
+  await expect(field).toHaveValue('2x + 8 = 2O');
   await button(page, '裁剪与旋转').click();
   await button(page, '向右旋转 90°').click();
   await button(page, '应用').click();
@@ -142,12 +156,14 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
     return img.naturalHeight / img.naturalWidth;
   });
   expect(ratio).toBeCloseTo(2, 1);
-  await button(page, '移除图片').click();
+  // 重新裁剪后会自动再识别一次。
+  await expect(field).toHaveValue('2x + 8 = 2O');
+  await button(page, '移除这张图片').click();
+  await expect(page.locator('.drop-zone')).toBeVisible();
   await page.locator('.drop-zone').evaluate((el, clipboardData) => {
     el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
   }, data);
-  await button(page, '识别题目').click();
-  const field = page.locator('#question-text');
+  await expect(page.locator('.queue-row')).toHaveCount(1);
   await expect(field).toHaveValue('2x + 8 = 2O');
   await field.fill('2x + 8 = 20');
   await button(page, '重新识别').click();
@@ -155,7 +171,7 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
   await expect(field).toHaveValue('2x + 8 = 20');
   await noOverflow(page);
   const submit = page.waitForRequest('**/api/tutor/solve');
-  await button(page, '开始解析').click();
+  await button(page, '提交 AI 解析').click();
   expect((await submit).postDataJSON()).toMatchObject({
     questionText: '2x + 8 = 20',
     wrongAnswerText: '7',

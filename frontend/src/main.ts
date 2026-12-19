@@ -12,7 +12,6 @@ import './app.css';
 import './styles/shell.css';
 import './styles/rail.css';
 import './styles/menus.css';
-import './styles/entries.css';
 import './learn.css';
 import './styles/account.css';
 import './styles/notebook.css';

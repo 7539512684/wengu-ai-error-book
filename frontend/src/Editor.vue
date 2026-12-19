@@ -14,6 +14,8 @@ import {
   FileText,
   BookCheck,
   Bookmark,
+  Mic,
+  MicOff,
 } from 'lucide-vue-next';
 import { t, api, current, dialog, causeName, subjectName, failure, notify, lang } from './state';
 import { blank, subjects, causes, type Note, type Fields, type Summary } from './model';
@@ -21,6 +23,7 @@ import { useLayoutStore } from './stores/layout';
 import { photo } from './image';
 import Modal from './Modal.vue';
 import { useUnsaved } from './useUnsaved';
+import { useSpeech } from './useSpeech';
 import FormulaPreview from './components/FormulaPreview.vue';
 const { initial } = defineProps<{ initial: Fields & Partial<Note> }>();
 const note = reactive({ ...initial });
@@ -83,11 +86,39 @@ const dirty = computed(
 );
 const busy = ref(false),
   error = ref(''),
-  picker = ref<HTMLInputElement>();
+  picker = ref<HTMLInputElement>(),
+  questionBox = ref<HTMLTextAreaElement>();
 const hasPrefill = !!(initial.questionText || initial.originalImageUrl || initial.wrongAnswerText);
 const allowClose = useUnsaved(
   () => dirty.value || (!initial.id && hasPrefill),
   () => busy.value,
+);
+// Dictation lands at the caret so a long question can be completed without retyping the start.
+const speech = useSpeech(
+  () => lang.value,
+  (text) => {
+    const box = questionBox.value;
+    const value = note.questionText;
+    if (!box) {
+      note.questionText = value + text;
+      return;
+    }
+    const start = box.selectionStart ?? value.length,
+      end = box.selectionEnd ?? value.length;
+    note.questionText = value.slice(0, start) + text + value.slice(end);
+    void nextTick(() => {
+      const caret = start + text.length;
+      box.setSelectionRange(caret, caret);
+      box.focus();
+    });
+  },
+);
+const speechError = computed(() =>
+  speech.failure.value === 'denied'
+    ? t.value.voiceDenied
+    : speech.failure.value === 'failed'
+      ? t.value.voiceFailed
+      : '',
 );
 async function dismiss() {
   if (await allowClose()) dialog.value = null;
@@ -168,7 +199,7 @@ async function save() {
 <template>
   <Modal
     class="study-modal editor-modal"
-    :title="old ? t.edit : t.entry"
+    :title="old ? t.edit : t.add"
     :error="error"
     :busy="busy"
     @close="dismiss"
@@ -182,7 +213,6 @@ async function save() {
         <button class="link" v-if="hasPrefill" :disabled="busy" @click="reset(true)">
           <Undo2 />{{ initial.draft ? t.restore : t.originalAgain }}
         </button>
-        <button class="link" :disabled="busy" @click="reset(false)"><Eraser />{{ t.clear }}</button>
       </div>
     </div>
     <form id="note-editor" @submit.prevent="save">
@@ -270,6 +300,7 @@ async function save() {
           </div>
           <label class="field"
             >{{ t.question }} *<textarea
+              ref="questionBox"
               v-model="note.questionText"
               name="questionText"
               rows="4"
@@ -279,6 +310,26 @@ async function save() {
             />
           </label>
           <FormulaPreview :value="note.questionText" />
+          <div v-if="speech.supported.value" class="voice-bar" :class="{ on: speech.listening.value }">
+            <button
+              type="button"
+              class="voice-mic"
+              :aria-label="speech.listening.value ? t.voiceStop : t.voiceStart"
+              :aria-pressed="speech.listening.value"
+              :disabled="busy"
+              @click="speech.listening.value ? speech.stop() : speech.start()"
+            >
+              <MicOff v-if="speech.listening.value" /><Mic v-else />
+            </button>
+            <div>
+              <b>{{ speech.listening.value ? t.voiceListening : t.voiceStart }}</b>
+              <small>{{ t.voiceHint }}</small>
+            </div>
+            <div v-if="speech.listening.value" class="voice-wave" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <p v-if="speechError" class="mini-hint danger" role="alert">{{ speechError }}</p>
           <label class="field"
             >{{ t.wrong
             }}<textarea
@@ -358,6 +409,7 @@ async function save() {
     </form>
     <template #foot>
       <small v-if="dirty" class="unsaved-hint">{{ t.dirtyLabel }}</small>
+      <button class="link foot-clear" :disabled="busy" @click="reset(false)"><Eraser />{{ t.clear }}</button>
       <button class="secondary" :disabled="busy" @click="dismiss">
         {{ t.cancel }}
       </button>

@@ -113,6 +113,14 @@
 .wg .rail-add:hover {
   background: var(--cyan-hover);
 }
+.wg .rail-add.ghost {
+  margin-top: 0;
+  background: var(--shade);
+  color: var(--ink);
+}
+.wg .rail-add.ghost:hover {
+  background: var(--selected);
+}
 .wg .rail-menu {
   right: auto;
   transform-origin: top left;

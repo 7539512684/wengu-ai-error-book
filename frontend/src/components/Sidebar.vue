@@ -8,12 +8,13 @@ import {
   ChevronRight,
   PanelLeft,
   Settings2,
+  SquarePen,
+  Upload,
 } from 'lucide-vue-next';
-import { t, lang, subjectName } from '../state';
+import { t, lang, subjectName, open } from '../state';
 import { useCovers } from '../stores/covers';
 import { useLayoutStore } from '../stores/layout';
 import AppBrand from './AppBrand.vue';
-import CreateMenu from './CreateMenu.vue';
 import SignOutButton from './SignOutButton.vue';
 import RailShortcuts from './RailShortcuts.vue';
 import { useRailHover } from './useRailHover';
@@ -58,6 +59,12 @@ const links = computed(
       { id: 'stats', text: t.value.stats, icon: ChartNoAxesCombined, to: '/stats' },
     ] as const,
 );
+// Both entries keep the notebook the student is currently looking at as their destination.
+function create(kind: 'photo' | 'edit') {
+  const subject = String(route.query.subject || '');
+  const folder = route.query.unfiled === '1' ? '' : String(route.query.folder || '') || null;
+  open(kind, subject ? { subject, folder } : {});
+}
 </script>
 <template>
   <aside id="navigation-panel" class="rail" :class="{ mini: props.mini, 'rail-quiet': layout.paused }">
@@ -77,7 +84,12 @@ const links = computed(
         <PanelLeft />
       </button>
     </div>
-    <CreateMenu rail />
+    <button class="rail-add" :aria-label="t.uploadEntry" :title="t.uploadEntry" @click="create('photo')">
+      <Upload /><span>{{ t.uploadEntry }}</span>
+    </button>
+    <button class="rail-add ghost" :aria-label="t.add" :title="t.add" @click="create('edit')">
+      <SquarePen /><span>{{ t.add }}</span>
+    </button>
     <nav :aria-label="t.navigation" class="rail-body" @scroll="close">
       <div
         ref="group"

@@ -268,50 +268,73 @@
   opacity: 0;
   transform: translateX(-22px);
 }
-.wg .today-summary {
-  margin: clamp(34px, 3.2vw, 56px) 0 28px;
+/* The two ways into a new note sit directly under the hero. */
+.wg .quick-entries {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 0 0 clamp(21px, 1.9vw, 32px);
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: clamp(24px, 2.4vw, 34px) 0 6px;
 }
-.wg .today-summary a {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding-left: clamp(32px, 4.6vw, 80px);
-}
-.wg .today-summary a:first-child {
-  padding-left: clamp(0px, 1.2vw, 24px);
-}
-.wg .today-summary a + a {
-  border-left: 1px solid var(--rule);
-}
-.wg .today-summary a span {
+.wg .quick-card {
   display: flex;
   align-items: center;
-  gap: 7px;
-  color: var(--soft);
-  font-size: 15px;
-  font-weight: 500;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  padding: 18px 20px;
+  text-align: left;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--rule);
+  background: var(--paper);
 }
-.wg .today-summary .lucide {
-  width: 15px;
-  height: 15px;
-  transition: transform 0.18s;
+.wg .quick-card.primary {
+  background: var(--wash);
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--paper));
 }
-.wg .today-summary a:hover .lucide {
-  transform: translate(2px, -2px);
+.wg .quick-card:hover {
+  background: var(--selected);
 }
-.wg .today-summary a:hover span {
+.wg .quick-card.primary:hover {
+  background: color-mix(in srgb, var(--wash) 80%, var(--paper));
+}
+.wg .quick-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--shade);
   color: var(--brand);
 }
-.wg .today-summary strong {
-  font-size: clamp(33px, 2.8vw, 46px);
-  line-height: 1.08;
-  font-weight: 650;
-  letter-spacing: -0.045em;
+.wg .quick-card.primary .quick-icon {
+  background: var(--paper);
+}
+.wg .quick-icon .lucide {
+  width: 22px;
+  height: 22px;
+}
+.wg .quick-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.wg .quick-text b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.wg .quick-text small {
+  color: var(--soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.wg .quick-go {
+  color: var(--soft);
+  flex: none;
+}
+.wg .quick-card:hover .quick-go {
+  color: var(--brand);
 }
 .wg .home-heading .more {
   color: var(--soft);
@@ -414,14 +437,6 @@
   .wg .question-pager {
     margin-top: 20px;
   }
-  .wg .today-summary {
-    margin-top: 34px;
-    padding-bottom: 20px;
-    margin-bottom: 22px;
-  }
-  .wg .today-summary strong {
-    font-size: 34px;
-  }
 }
 @media (min-width: 761px) and (max-width: 1200px) {
   .wg .welcome-banner {
@@ -476,16 +491,18 @@
   .wg .welcome-banner .book-scene {
     display: none;
   }
-  .wg .today-summary a,
-  .wg .today-summary a:first-child {
-    padding-left: 8px;
+  .wg .quick-entries {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 18px 0 4px;
   }
-  .wg .today-summary a span {
-    font-size: 12px;
-    gap: 2px;
+  .wg .quick-card {
+    padding: 14px 15px;
+    gap: 13px;
   }
-  .wg .today-summary strong {
-    font-size: 24px;
+  .wg .quick-icon {
+    width: 40px;
+    height: 40px;
   }
   .wg .recent-items .item {
     grid-template-columns: 9px minmax(0, 1fr) auto;

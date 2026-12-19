@@ -4,13 +4,11 @@ import { useLayoutStore } from './stores/layout';
 import { ask } from './confirm';
 import { ChevronRight, Trash2 } from 'lucide-vue-next';
 import { api, failure, notify, t } from './state';
-import { useNotes, useSmallScreen } from './useNotes';
+import { useNotes } from './useNotes';
 import WelcomeBanner from './components/WelcomeBanner.vue';
-import StudyOverview from './components/StudyOverview.vue';
-import EntryActions from './components/EntryActions.vue';
+import HomeEntries from './components/HomeEntries.vue';
 import NoteItems from './components/NoteItems.vue';
 
-const small = useSmallScreen();
 const displayId = ref('');
 const { data, error, load } = useNotes(() => new URLSearchParams({ limit: '5', preview: 'review' }));
 const layout = useLayoutStore();
@@ -40,8 +38,7 @@ async function discard(id: string, version: number) {
       @focus-note="displayId = $event"
       @refresh="load"
     />
-    <EntryActions v-if="small" />
-    <StudyOverview :info="data.overview" :today="data.today" />
+    <HomeEntries />
     <section v-if="data.drafts.length" class="panel home-panel drafts-panel">
       <h2>{{ t.drafts }}</h2>
       <div v-for="d in data.drafts" :key="d.id" class="line draft">

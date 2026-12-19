@@ -75,7 +75,7 @@ test('选科后的主导航仍有胶囊，移出淡出，点击回到全部错�
   await fixture(page);
   const row = page.locator('.rail-row').nth(1);
   await expect(row).toHaveClass(/current/);
-  await expect(page.locator('.rail-add')).toHaveCSS('border-radius', '24px');
+  await expect(page.locator('.rail-add').first()).toHaveCSS('border-radius', '24px');
   const ink = page.locator('.rail-ink');
   await page.locator('.rail-row').first().hover();
   await expect(ink).toHaveCSS('opacity', '1');
