@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-vue-next';
 import { t, dialog, chatOpen, user } from '../state';
 import CreateMenu from './CreateMenu.vue';
-import ThemeSwitch from './ThemeSwitch.vue';
 import AppBrand from './AppBrand.vue';
 import GlobalSearch from './GlobalSearch.vue';
 defineProps<{ small: boolean }>();
@@ -60,7 +59,7 @@ onBeforeUnmount(() => {
 <template>
   <header class="shell-header">
     <slot />
-    <div v-if="route.name !== 'home' || back || forward" class="desktop-tools row">
+    <div v-if="route.name !== 'home'" class="desktop-tools row">
       <button
         class="iconbtn"
         :disabled="!back"
@@ -93,12 +92,10 @@ onBeforeUnmount(() => {
         <Search /><span>{{ t.shell.search }}</span
         ><kbd>{{ ios ? '⌘ K' : 'Ctrl K' }}</kbd>
       </button>
-      <i></i>
-      <ThemeSwitch compact />
-
+      <i v-if="small || route.name !== 'home'"></i>
       <CreateMenu v-if="small" />
       <RouterLink
-        v-else
+        v-else-if="route.name !== 'home'"
         class="avatar tool-account"
         :to="{ name: 'me' }"
         :aria-label="user?.name || t.me"

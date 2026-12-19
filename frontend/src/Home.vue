@@ -5,12 +5,11 @@ import { ask } from './confirm';
 import { ChevronRight, Trash2 } from 'lucide-vue-next';
 import { Tag as TTag } from 'tdesign-vue-next/es/tag';
 import { api, failure, notify, t } from './state';
-import { useNotes, useSmallScreen } from './useNotes';
+import { useNotes } from './useNotes';
 import WelcomeBanner from './components/WelcomeBanner.vue';
 import EntryActions from './components/EntryActions.vue';
 import NoteItems from './components/NoteItems.vue';
 
-const small = useSmallScreen();
 const displayId = ref('');
 const { data, error, load } = useNotes(() => new URLSearchParams({ limit: '5', preview: 'review' }));
 const layout = useLayoutStore();
@@ -40,7 +39,7 @@ async function discard(id: string, version: number) {
       @focus-note="displayId = $event"
       @refresh="load"
     />
-    <EntryActions v-if="small" />
+    <EntryActions />
     <section v-if="data.drafts.length" class="panel home-panel drafts-panel">
       <h2>{{ t.drafts }}</h2>
       <div v-for="d in data.drafts" :key="d.id" class="line draft">

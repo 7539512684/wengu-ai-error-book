@@ -286,7 +286,7 @@
   opacity: 0;
   transform: translateX(-22px);
 }
-.wg .home-content > .welcome-banner + :is(.drafts-panel, .recent-panel, .choices) {
+.wg .home-content > .welcome-banner + :is(.drafts-panel, .recent-panel) {
   margin-top: clamp(30px, 3vw, 46px);
 }
 .wg .home-heading .more {
@@ -444,7 +444,7 @@
   .wg .welcome-banner .book-scene {
     display: none;
   }
-  .wg .home-content > .welcome-banner + :is(.drafts-panel, .recent-panel, .choices) {
+  .wg .home-content > .welcome-banner + :is(.drafts-panel, .recent-panel) {
     margin-top: 22px;
   }
   .wg .recent-items .item {

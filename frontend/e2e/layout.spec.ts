@@ -355,31 +355,71 @@ test('错题本复习筛选、书架、排序和视图选择会保留到详情�
   await expect(page.locator('.note-cards')).toHaveCount(0);
 });
 
-test('深浅主题、跟随系统和登录页偏好互相独立', async ({ page }) => {
+test('今天页顶部精简、Banner 仅保留复习按钮，并展示两个录入入口', async ({ page }) => {
+  await page.route('**/api/notes?*', (route) =>
+    route.fulfill({
+      json: {
+        items: [],
+        drafts: [{ id: 'draft', questionText: '待确认的解析题', version: 1 }],
+        total: 0,
+        today: '2026-01-01',
+        overview: { total: 0, mastered: 0, addedToday: 0, subjects: [] },
+      },
+    }),
+  );
   await page.goto('/');
-  const toggle = page.getByRole('switch', { name: '深色模式' });
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
-  await toggle.click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
-  await page.reload();
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.desktop-tools')).toHaveCount(0);
+  await expect(page.locator('.tool-account')).toHaveCount(0);
+  await expect(page.locator('.tool-actions [role=switch]')).toHaveCount(0);
+  await expect(page.locator('.photo-action')).toHaveCount(0);
+  await expect(page.locator('.question-pager')).toHaveCount(0);
+  await expect(page.locator('.review-actions > *')).toHaveCount(1);
+  const cards = page.locator('.choices .choice');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText('上传错题');
+  await expect(cards.nth(0)).toContainText('拍照上传（OCR 识别）或手动录入，提交 AI 解析');
+  await expect(cards.nth(1)).toContainText('录入错题');
+  await expect(cards.nth(1)).toContainText('直接进入录入页，自己填写题目与订正');
+  const order = await page
+    .locator('.home-content > *')
+    .evaluateAll((els) => els.map((el) => el.className));
+  expect(order[0]).toContain('welcome-banner');
+  expect(order[1]).toContain('choices');
+  expect(order[2]).toContain('drafts-panel');
+  expect(order[3]).toContain('recent-panel');
+  await expect(page.locator('.drafts-panel')).toContainText('待确认的解析');
+  await cards.nth(1).click();
+  await expect(page.locator('#note-editor')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await cards.nth(0).click();
+  await expect(page.locator('.capture-modal')).toBeVisible();
+  await page.getByRole('button', { name: '改为手动填写' }).click();
+  await expect(page.locator('#question-text')).toBeVisible();
+  await expect(page.getByRole('button', { name: '开始解析' })).toBeVisible();
+});
+
+test('深浅主题与跟随系统仅通过个人管理的外观主题设置', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  await expect(page.locator('.tool-account')).toHaveCount(0);
   await page.getByRole('link', { name: '个人管理' }).click();
   const theme = page.getByRole('combobox', { name: '外观主题' });
+  await expect(theme).toHaveValue('system');
+  await theme.selectOption('dark');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.reload();
   await expect(theme).toHaveValue('dark');
   await theme.selectOption('system');
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  await toggle.click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await theme.selectOption('light');
   await expect(theme).toHaveValue('light');
   await page.getByRole('button', { name: '退出登录' }).click();
   await expect(page.getByRole('navigation')).toHaveCount(0);
   await expect(page.locator('input[type=email]')).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  await toggle.click();
-  await page.reload();
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByRole('link', { name: '立即注册' })).toBeVisible();
+  await expect(page.getByRole('switch')).toHaveCount(0);
 });
 
 test('手机底栏、小温、平板和英文布局不会横向溢出', async ({ page }) => {
@@ -387,9 +427,9 @@ test('手机底栏、小温、平板和英文布局不会横向溢出', async ({
   await page.goto('/');
   const nav = page.getByRole('navigation');
   await expect(nav.getByRole('link')).toHaveCount(4);
-  await expect(page.locator('.choice')).toHaveCount(3);
+  await expect(page.locator('.choice')).toHaveCount(2);
   await expect(page.getByRole('button', { name: '收起侧栏' })).toBeHidden();
-  await expect(page.getByRole('switch')).toHaveCount(1);
+  await expect(page.getByRole('switch')).toHaveCount(0);
   expect((await nav.boundingBox())!.y).toBeGreaterThan(750);
   const assistant = nav.getByRole('button', { name: '问问小温' });
   await expect(assistant).toHaveText('AI 助手');
@@ -497,7 +537,8 @@ test('学科数量、前进后退、键盘搜索和新建入口保留当前上�
   await expect(page.locator('.editor-modal')).toHaveCount(0);
   await page.getByRole('button', { name: '后退', exact: true }).click();
   await expect(page).toHaveURL(/#\/$/);
-  await page.getByRole('button', { name: '前进', exact: true }).click();
+  await expect(page.locator('.desktop-tools')).toHaveCount(0);
+  await page.goForward();
   await expect(page).toHaveURL(/subject=/);
   await page.keyboard.press('Control+k');
   const field = page.locator('.omni input');
@@ -521,10 +562,14 @@ test('工具栏位置稳定，搜索范围有区分，减少动态效果时弹�
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const search = page.getByRole('button', { name: '搜索全部错题' });
-  const left = (await search.boundingBox())!.x;
   await page.locator('.rail-link[href="#/notebooks"]').click();
   await expect(page.getByRole('searchbox', { name: '在当前列表中搜索' })).toBeVisible();
+  const left = (await search.boundingBox())!.x;
+  await page.locator('.rail-link[href="#/stats"]').click();
+  await expect(page.locator('.stats-page')).toBeVisible();
   expect((await search.boundingBox())!.x).toBeCloseTo(left, 0);
+  await page.locator('.rail-link[href="#/notebooks"]').click();
+  await expect(page.getByRole('searchbox', { name: '在当前列表中搜索' })).toBeVisible();
   await search.click();
   const box = page.getByRole('combobox', { name: '搜索全部错题' });
   await box.fill('方程');
@@ -589,7 +634,6 @@ test('今天页只预览，键盘开始复习前不会创建记录，统计页�
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.question-pager')).toContainText('01/04');
   await expect(page.locator('.question-excerpt .katex')).toBeVisible();
   await expect(page.locator('.book-art img')).toBeVisible();
   await expect(page.locator('.pause-scene')).toHaveCount(0);

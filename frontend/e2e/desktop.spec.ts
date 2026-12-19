@@ -65,23 +65,22 @@ test('桌面端切题只更新文字，翻页不重建书本，小温与单题�
   const frame = page.locator('.book-art canvas');
   await expect(frame).toBeVisible();
   const canvas = await frame.elementHandle();
-  const pager = page.locator('.question-pager b');
   const start = page.locator('.review-action');
   const before = await start.boundingBox();
   await page.keyboard.press('ArrowRight');
-  await expect(pager).toHaveText('02');
+  await expect(page.locator('#review-title')).toHaveText('骑行的平均速率');
   await expect(page.locator('.question-excerpt')).toHaveText('物理题 1。');
   await expect(start).toHaveText('复习这道题');
   expect((await start.boundingBox())!.y).toBeCloseTo(before!.y, 0);
   expect(await canvas!.evaluate((el) => el.isConnected)).toBe(true);
   await page.locator('.tutor-button').click();
   await expect(page.locator('#chat .chat-context')).toHaveText('物理题 1。');
-  await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Escape');
-  await expect(pager).toHaveText('02');
+  await expect(page.locator('.question-excerpt')).toHaveText('物理题 1。');
   await page.keyboard.press('ArrowLeft');
-  await expect(pager).toHaveText('01');
-  await page.locator('.question-pager button').last().click();
+  await expect(page.locator('#review-title')).toHaveText('不放回抽样');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.question-excerpt')).toHaveText('物理题 1。');
   expect(seen.some((path) => path.startsWith('/reviews'))).toBe(false);
   expect(seen.filter((path) => path.includes('status=review'))).toHaveLength(1);
   await start.click();
@@ -94,10 +93,12 @@ test('右侧栏跟随当前题，暂存的问题不会带到下一题', async ({
   await page.locator('.tutor-button').click();
   const input = page.locator('#chat textarea');
   await input.fill('这一步怎么来的？');
-  await page.locator('.question-pager button').last().click();
+  await input.blur();
+  await page.keyboard.press('ArrowRight');
   await expect(page.locator('#chat .chat-context')).toHaveText('物理题 1。');
   await expect(input).toHaveValue('');
-  await page.locator('.question-pager button').first().click();
+  await input.blur();
+  await page.keyboard.press('ArrowLeft');
   await expect(input).toHaveValue('这一步怎么来的？');
 });
 
@@ -105,17 +106,15 @@ test('连续跨页浏览、搜索和暂停插画互不干扰', async ({ page }) 
   const seen = await install(page);
   await page.locator('.pause-scene').click();
   await expect(page.locator('.book-scene')).toHaveClass(/is-paused/);
-  const pager = page.locator('.question-pager b');
   for (let i = 1; i <= 26; i++) {
     await page.keyboard.press('ArrowRight');
-    await expect(pager).toHaveText(String(i + 1).padStart(2, '0'));
+    await expect(page.locator('.question-excerpt')).toHaveText('物理题 ' + i + '。');
   }
-  await expect(page.locator('.question-pager button').last()).toBeDisabled();
+  await expect(page.locator('#review-title')).toHaveText('骑行的平均速率');
   expect(seen.filter((path) => path.includes('status=review'))).toHaveLength(2);
   await page.keyboard.press('Control+k');
   await expect(page.locator('.omni input')).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(pager).toHaveText('27');
   await page.keyboard.press('Escape');
   await expect(page.locator('.question-excerpt')).toHaveText('物理题 26。');
   await page.reload();

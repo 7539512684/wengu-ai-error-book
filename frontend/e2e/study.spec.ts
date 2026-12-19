@@ -117,7 +117,7 @@ test('手动输入预览公式，取消离开时保留输入，转为手动录�
 test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
-  await page.getByText('拍照识题', { exact: true }).first().click();
+  await page.getByText('上传错题', { exact: true }).first().click();
   const data = await page.evaluateHandle(() => {
     const transfer = new DataTransfer(),
       canvas = document.createElement('canvas');

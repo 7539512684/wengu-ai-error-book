@@ -13,7 +13,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await page.locator('input[name=email]').fill(email);
   await page.locator('input[name=password]').fill(password);
   await click('登录');
-  await expect(get('拍照识题')).toBeVisible();
+  await expect(get('上传错题')).toBeVisible();
   const before = await (await page.request.get('/api/notes')).json();
   const account = await (await page.request.get('/api/me')).json();
   expect(account.configured, '离线测试请使用未配置模型的本机服务').toBe(false);
@@ -23,7 +23,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   );
   const img = await sheet.locator('div').screenshot();
   await sheet.close();
-  await get('拍照识题').click();
+  await get('上传错题').click();
   await page
     .locator('dialog input[type=file]')
     .first()

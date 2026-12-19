@@ -167,6 +167,9 @@ async function sample() {
 function fields() {
   return { questionText: q.value.trim(), wrongAnswerText: wrong.value.trim(), originalImageUrl: image.value };
 }
+function manualEntry() {
+  open(input.type === 'photo' && !image.value ? 'text' : 'edit', fields());
+}
 async function submit(read = false) {
   if (busy.value || (read ? !image.value : !q.value.trim())) return;
   if (
@@ -321,7 +324,7 @@ async function submit(read = false) {
         <button class="primary" :disabled="!cropReady" @click="end(true)"><Check />{{ t.apply }}</button>
       </template>
       <template v-else>
-        <button class="link" :disabled="busy" @click="open('edit', fields())">
+        <button class="link" :disabled="busy" @click="manualEntry">
           <PencilLine />{{ t.manual }}
         </button>
         <button

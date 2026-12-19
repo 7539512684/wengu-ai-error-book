@@ -167,7 +167,7 @@ test('连续悬停、斜穿留白、移开保持题目与路由，预览不请�
 
 test('箭头固定与键盘焦点，首页选题和上次复习保持独立', async ({ page }) => {
   await install(page);
-  await page.getByRole('button', { name: '下一题', exact: true }).click();
+  await page.keyboard.press('ArrowRight');
   await expect(page.locator('#review-title')).toHaveText('平均速率');
   await row(page, 0).press('ArrowRight');
   await expect(panel(page).getByRole('button', { name: '拍照识题' })).toBeFocused();
@@ -191,7 +191,7 @@ test('箭头固定与键盘焦点，首页选题和上次复习保持独立', as
 
 test('悬停无需创建记录，点击复习当前题后移入导航不会挡住作答', async ({ page }) => {
   const calls = await install(page);
-  await page.getByRole('button', { name: '下一题', exact: true }).click();
+  await page.keyboard.press('ArrowRight');
   await expect(page.locator('#review-title')).toHaveText('平均速率');
   await row(page, 0).hover();
   const start = panel(page).getByRole('button', { name: '复习这道题' });
