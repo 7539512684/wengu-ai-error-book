@@ -60,8 +60,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await click('关闭');
   await click('删除');
   await accept();
-  await page.locator('.rail-add').click();
-  await get('直接录入').click();
+  await page.locator('.rail-create .rail-add:not(.rail-upload)').click();
   const label = '速度练习 ' + randomUUID();
   await page.locator('[name=subject]').selectOption('物理');
   await page.locator('[name=questionText]').fill(label);

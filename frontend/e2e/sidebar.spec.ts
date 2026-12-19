@@ -103,8 +103,10 @@ test('六科书架与侧栏同色，小温展开后书本和换色面板仍在�
   expect(rail.backdrop).toContain('blur');
   expect(rail.fill).not.toBe('rgba(0, 0, 0, 0)');
   expect(rail.ownBackground).toBe('rgba(0, 0, 0, 0)');
-  await expect(page.locator('.rail-add')).toHaveCSS('background-color', 'rgb(25, 25, 25)');
-  await expect(page.locator('.rail-add')).toHaveCSS('color', 'rgb(247, 246, 239)');
+  for (const selector of ['.rail-upload', '.rail-add:not(.rail-upload)']) {
+    await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(25, 25, 25)');
+    await expect(page.locator(selector)).toHaveCSS('color', 'rgb(247, 246, 239)');
+  }
   // Primary actions keep the interface neutrals instead of the removed cyan skin.
   await expect(page.locator('.shelf-heading .primary')).toHaveCSS('background-color', 'rgb(236, 234, 224)');
   await expect(page.locator('.book-result .primary')).toHaveCSS('background-color', 'rgb(231, 232, 231)');
@@ -238,7 +240,7 @@ test('面板保留首页按钮间隙，离开时不跳回首项，暂停动效�
   const bounds = (await surface.boundingBox())!;
   const actions = (await page.locator('.review-actions').boundingBox())!;
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(actions.y - 14);
-  await page.locator('.rail-add').hover();
+  await page.locator('.rail-upload').hover();
   await expect(panel(page)).toBeHidden();
   const pill = (await page.locator('.rail-ink').boundingBox())!;
   expect(pill.y).toBeCloseTo((await row(page, 1).boundingBox())!.y, 0);

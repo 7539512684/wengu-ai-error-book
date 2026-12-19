@@ -7,13 +7,15 @@ import {
   ChartNoAxesCombined,
   ChevronRight,
   PanelLeft,
+  Plus,
   Settings2,
+  Upload,
 } from 'lucide-vue-next';
-import { t, lang, subjectName } from '../state';
+import { t, lang, subjectName, open } from '../state';
+import { subjects } from '../model';
 import { useCovers } from '../stores/covers';
 import { useLayoutStore } from '../stores/layout';
 import AppBrand from './AppBrand.vue';
-import CreateMenu from './CreateMenu.vue';
 import SignOutButton from './SignOutButton.vue';
 import RailShortcuts from './RailShortcuts.vue';
 import { useRailHover } from './useRailHover';
@@ -58,6 +60,10 @@ const links = computed(
       { id: 'stats', text: t.value.stats, icon: ChartNoAxesCombined, to: '/stats' },
     ] as const,
 );
+function addEntry() {
+  const subject = String(route.query.subject || '');
+  open('edit', subjects.some((s) => s === subject) ? { subject } : {});
+}
 </script>
 <template>
   <aside id="navigation-panel" class="rail" :class="{ mini: props.mini, 'rail-quiet': layout.paused }">
@@ -77,7 +83,26 @@ const links = computed(
         <PanelLeft />
       </button>
     </div>
-    <CreateMenu rail />
+    <div class="rail-create">
+      <button
+        type="button"
+        class="rail-add rail-upload"
+        :title="t.uploadEntry"
+        :aria-label="t.uploadEntry"
+        @click="open('photo')"
+      >
+        <Upload aria-hidden="true" /><span>{{ t.uploadEntry }}</span>
+      </button>
+      <button
+        type="button"
+        class="rail-add"
+        :title="t.add"
+        :aria-label="t.add"
+        @click="addEntry"
+      >
+        <Plus aria-hidden="true" /><span>{{ t.add }}</span>
+      </button>
+    </div>
     <nav :aria-label="t.navigation" class="rail-body" @scroll="close">
       <div
         ref="group"

@@ -117,7 +117,7 @@ test('空错题本能直接录入，全部掌握后显示完成状态', async ({
   await page.getByRole('navigation').getByRole('link', { name: '错题本' }).click();
   await expect(page.locator('.shelf-empty')).toBeVisible();
   await expect(page.locator('.book-footer')).toHaveCount(0);
-  await page.getByRole('button', { name: '录入错题' }).click();
+  await page.locator('#main-content').getByRole('button', { name: '录入错题', exact: true }).click();
   await expect(page.locator('#note-editor')).toBeVisible();
   await page.keyboard.press('Escape');
   mastered = true;
@@ -355,7 +355,7 @@ test('错题本复习筛选、书架、排序和视图选择会保留到详情�
   await expect(page.locator('.note-cards')).toHaveCount(0);
 });
 
-test('今天页入口精简，新建菜单与拍照/手动切换符合新流程', async ({ page }) => {
+test('侧栏新建按钮与今天页拍照/手动切换符合新流程', async ({ page }) => {
   await page.route('**/api/notes?*', (route) =>
     route.fulfill({
       json: {
@@ -368,13 +368,40 @@ test('今天页入口精简，新建菜单与拍照/手动切换符合新流程'
     }),
   );
   await page.goto('/');
-  await page.locator('.rail-add').click();
-  const menu = page.locator('.create-menu');
-  await expect(menu.getByRole('button', { name: '拍照识题' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: '直接录入' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: '手动输题' })).toHaveCount(0);
+  await expect(page.locator('.rail-create .rail-add')).toHaveCount(2);
+  const railUpload = page.locator('.rail-create .rail-upload');
+  const railEntry = page.locator('.rail-create .rail-add:not(.rail-upload)');
+  await expect(railUpload).toHaveAttribute('aria-label', '上传错题');
+  await expect(railEntry).toHaveAttribute('aria-label', '录入错题');
+  const [uploadBox, entryBox] = [await railUpload.boundingBox(), await railEntry.boundingBox()];
+  expect(uploadBox!.y).toBeLessThan(entryBox!.y);
+  expect(uploadBox!.width).toBeCloseTo(entryBox!.width, 0);
+  expect(uploadBox!.height).toBeCloseTo(entryBox!.height, 0);
+  const railStyles = await page.evaluate(() => {
+    const read = (selector: string) => {
+      const el = document.querySelector(selector) as HTMLElement;
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return {
+        background: style.backgroundColor,
+        color: style.color,
+        radius: style.borderRadius,
+        font: style.fontSize + '/' + style.fontWeight,
+        width: Math.round(box.width),
+        height: Math.round(box.height),
+      };
+    };
+    return { upload: read('.rail-upload'), entry: read('.rail-add:not(.rail-upload)') };
+  });
+  expect(railStyles.upload).toEqual(railStyles.entry);
+  await railUpload.click();
+  await expect(page.locator('.capture-modal')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(menu).toBeHidden();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await railEntry.click();
+  await expect(page.locator('.editor-modal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.locator('.desktop-tools')).toHaveCount(0);
   await expect(page.locator('.tool-account')).toHaveCount(0);
   await expect(page.locator('.tool-actions [role=switch]')).toHaveCount(0);
@@ -551,8 +578,7 @@ test('学科数量、前进后退、键盘搜索和新建入口保留当前上�
   await math.click();
   await expect(page).toHaveURL(/subject=/);
   await expect(math).toHaveAttribute('aria-current', 'page');
-  await page.locator('.new-trigger').click();
-  await page.locator('.create-menu').getByRole('button', { name: '直接录入' }).click();
+  await page.locator('.rail-create .rail-add:not(.rail-upload)').click();
   await expect(page.locator('[name=subject]')).toHaveValue('数学');
   await page.keyboard.press('Escape');
   await expect(page.locator('.editor-modal')).toHaveCount(0);

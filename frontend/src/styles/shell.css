@@ -123,6 +123,24 @@
 .wg .mini .rail-add span {
   display: none;
 }
+.wg .rail-create {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 7px;
+  margin: 5px 15px 8px;
+}
+.wg .rail-create .rail-add {
+  width: 100%;
+  margin: 0;
+}
+.wg .mini .rail-create {
+  gap: 5px;
+}
+.wg .mini .rail-create .rail-add {
+  width: 42px;
+  height: 42px;
+}
 .wg .mini .auto-icon {
   display: block;
 }
