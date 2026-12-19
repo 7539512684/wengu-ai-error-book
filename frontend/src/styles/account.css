@@ -1,70 +1,684 @@
+/* 登录页固定为浅色品牌版式。此次改版使用暖米白双栏：左侧表单，右侧品牌与手绘插画。
+   协议/隐私页继续保留原来的照片背景与半透明卡片，两者样式互不影响。 */
 .wg.account-bg {
-  display: grid;
-  place-items: center;
+  color-scheme: light;
+  --bg: #f4f7f8;
+  --paper: #ffffff;
+  --shade: #eef2f4;
+  --ink: #1f2937;
+  --body: #3a4750;
+  --soft: #5b6670;
+  --rule: #e2e8eb;
+  --field-edge: #c9d3d8;
+  --hover: #1416150b;
+  --selected: #18191812;
+  --wash: #e6f1f3;
+  --brand: #316c76;
+  --action: #316c76;
+  --action-hover: #275a63;
+  --accent: #316c76;
+  --glow: 0 0 0 3px rgba(49, 108, 118, 0.18);
+  --teal: #10714a;
+  --ok: #eaf7ef;
+  --pending: #92500d;
+  --pending-bg: #fff4e3;
+  --danger: #c62828;
+  display: block;
   min-height: 100dvh;
-  padding: 76px 24px;
-}
-.wg .guest-theme {
-  position: absolute;
-  right: 24px;
-  top: 20px;
+  padding: 0;
+  background: #f4f7f8;
 }
 .wg.account-bg main {
-  width: min(100%, 368px);
+  width: 100%;
   min-width: 0;
 }
-.wg .login-art,
-.wg .account-heading {
+
+/* ------------------------------------------------------------
+   登录 / 注册 / 找回密码 / 重设密码
+   ------------------------------------------------------------ */
+.wg .login.auth-page {
+  --auth-ink: #1b1b19;
+  --auth-muted: #70706a;
+  --auth-label: #3a3a35;
+  --auth-line: #e5e4dc;
+  --auth-paper: #ffffff;
+  --auth-danger: #b5453f;
+  --auth-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --auth-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: #f8f7f2;
+  color: var(--auth-ink);
+  font-family: var(--auth-sans);
+  overflow-x: clip;
+  --ink: var(--auth-ink);
+  --paper: var(--auth-paper);
+  --accent: var(--auth-ink);
+  --action: #1b1b1a;
+  --action-hover: #30302d;
+}
+
+/* 左侧：表单居中，不放外层卡片 */
+.wg .login.auth-page .auth-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+  background: #f8f7f2;
+}
+.wg .login.auth-page .auth-form-area {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 40px 24px 20px;
+}
+.wg .login.auth-page .auth-panel {
+  width: min(100%, 420px);
+  min-width: 0;
+}
+
+/* 品牌标识 */
+.wg .login.auth-page .auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin: 0 0 28px;
+}
+.wg .login.auth-page .auth-logo {
+  display: block;
+  width: 48px;
+  height: auto;
+  flex: none;
+  object-fit: contain;
+}
+.wg .login.auth-page .auth-wordmark {
+  color: var(--auth-ink);
+  font-family: var(--auth-sans);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+/* 标题区 */
+.wg .login.auth-page .account-heading {
+  margin: 0 0 36px;
   text-align: center;
 }
-.wg .login-art {
-  margin-bottom: 24px;
+.wg .login.auth-page .account-heading h1 {
+  margin: 0;
+  color: var(--auth-ink);
+  font-family: var(--auth-serif);
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
 }
-.wg .login-art .brand {
+.wg .login.auth-page .account-heading p {
+  margin: 10px 0 0;
+  color: var(--auth-muted);
+  font-family: var(--auth-sans);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* 表单 */
+.wg .login.auth-page .auth-form {
+  display: flex;
   flex-direction: column;
-  gap: 13px;
+  min-width: 0;
 }
-.wg .login-art .mark {
-  width: 60px;
-  height: 60px;
-}
-.wg .login-art .brand-name {
-  font-size: 23px;
-  letter-spacing: 0.08em;
-}
-.wg .account-heading h1 {
-  font-size: 28px;
-}
-.wg .account-heading p {
-  font-size: 14px;
-  margin: 5px 0 11px;
-}
-.wg .account-form {
+.wg .login.auth-page .auth-fields {
+  display: flex;
+  flex-direction: column;
   gap: 18px;
+  min-width: 0;
 }
-.wg .account-form .primary {
-  min-height: 49px;
-  font-size: 16px;
+.wg .login.auth-page .auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
 }
-.wg .account-form .link,
-.wg .account-form .small {
+.wg .login.auth-page .auth-label {
+  color: var(--auth-label);
   font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
 }
-.wg .account-form .line {
+.wg .login.auth-page .auth-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  min-width: 0;
+  padding: 0 12px 0 14px;
+  background: var(--auth-paper);
+  border: 1px solid var(--auth-line);
+  border-radius: 10px;
+  color: #7b7b73;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.wg .login.auth-page .auth-control:hover {
+  border-color: #d6d4ca;
+}
+.wg .login.auth-page .auth-control:focus-within {
+  border-color: var(--auth-ink);
+  box-shadow: 0 0 0 3px rgba(27, 27, 25, 0.08);
+}
+.wg .login.auth-page .auth-control.is-invalid {
+  border-color: var(--auth-danger);
+  box-shadow: 0 0 0 3px rgba(181, 69, 63, 0.08);
+}
+.wg .login.auth-page .auth-control > svg.lucide {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #7b7b73;
+  stroke-width: 1.6;
+}
+.wg .login.auth-page .auth-control input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--auth-ink);
+  font-family: var(--auth-sans);
+  font-size: 15px;
+  outline: none;
+}
+.wg .login.auth-page .auth-control input::placeholder {
+  color: #98988f;
+  opacity: 1;
+}
+.wg .login.auth-page .auth-control input:-webkit-autofill,
+.wg .login.auth-page .auth-control input:-webkit-autofill:hover,
+.wg .login.auth-page .auth-control input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--auth-ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--auth-paper) inset;
+  box-shadow: 0 0 0 1000px var(--auth-paper) inset;
+  caret-color: var(--auth-ink);
+}
+.wg .login.auth-page .auth-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  margin: 0 -4px 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: #77776f;
+  cursor: pointer;
+  transition:
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+.wg .login.auth-page .auth-eye:hover {
+  background: #f4f3ec;
+  color: var(--auth-ink);
+}
+.wg .login.auth-page .auth-eye:active {
+  transform: none;
+}
+.wg .login.auth-page .auth-eye:focus-visible {
+  outline: 2px solid var(--auth-ink);
+  outline-offset: 1px;
+}
+.wg .login.auth-page .auth-eye svg.lucide {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+}
+.wg .login.auth-page .auth-field-error,
+.wg .login.auth-page .auth-caps {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wg .login.auth-page .auth-field-error {
+  color: var(--auth-danger);
+}
+.wg .login.auth-page .auth-caps {
+  color: #8a6a2f;
+}
+
+/* 记住邮箱 + 忘记密码 */
+.wg .login.auth-page .auth-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  margin-top: 14px;
+}
+.wg .login.auth-page .auth-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #55554f;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+}
+.wg .login.auth-page .auth-remember input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--auth-ink);
+}
+.wg .login.auth-page .auth-quiet-link {
+  color: #55554f;
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wg .login.auth-page .auth-quiet-link:hover {
+  color: var(--auth-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.wg .login.auth-page .auth-error {
+  margin: 12px 0 0;
+  color: var(--auth-danger);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* 主按钮：黑色胶囊，不发光、不缩放 */
+.wg .login.auth-page .auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  margin-top: 20px;
+  padding: 0 20px;
+  background: #1b1b1a;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  color: #ffffff;
+  font-family: var(--auth-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    opacity 0.18s ease;
+}
+.wg .login.auth-page .auth-submit:enabled:hover {
+  background: #30302d;
+}
+.wg .login.auth-page .auth-submit:enabled:active {
+  background: #30302d;
+  transform: none;
+}
+.wg .login.auth-page .auth-submit:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+.wg .login.auth-page .auth-submit svg.lucide {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+.wg .login.auth-page .auth-error + .auth-submit {
+  margin-top: 12px;
+}
+.wg .login.auth-page .auth-spin {
+  animation: auth-spin 0.9s linear infinite;
+}
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 注册 / 返回登录、协议说明 */
+.wg .login.auth-page .auth-switch {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 24px;
+  color: var(--auth-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
 }
-.wg .account-form .input-wrap {
-  background: var(--paper);
+.wg .login.auth-page .auth-inline-link {
+  color: var(--auth-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #b8b6ac;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color 0.16s ease,
+    text-decoration-color 0.16s ease;
+}
+.wg .login.auth-page .auth-inline-link:hover {
+  color: #000000;
+  text-decoration-color: var(--auth-ink);
+}
+.wg .login.auth-page .auth-legal {
+  margin: 16px 0 0;
+  color: #8b8b83;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+.wg .login.auth-page .auth-legal-link {
+  color: #55554f;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.wg .login.auth-page .auth-legal-link:hover {
+  color: var(--auth-ink);
+}
+
+/* 校徽仅作为页脚次要归属信息 */
+.wg .login.auth-page .auth-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 24px 24px;
+  color: #8b8b83;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.wg .login.auth-page .auth-foot img {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  object-fit: contain;
+  opacity: 0.8;
+}
+
+/* 右侧：安静的品牌展示与小温品牌插画 */
+.wg .login.auth-page .auth-showcase {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 100dvh;
+  padding: clamp(40px, 6vw, 88px) clamp(32px, 5vw, 80px);
+  background: #f1f0e8;
+}
+.wg .login.auth-page .login-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+}
+.wg .login.auth-page .showcase-slogan {
+  margin: 0;
+  color: var(--auth-ink);
+  font-family: var(--auth-serif);
+  font-size: 43px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.wg .login.auth-page .showcase-mark {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.02em;
+}
+.wg .login.auth-page .showcase-marker {
+  position: absolute;
+  left: -4%;
+  bottom: 0.01em;
+  width: 108%;
+  height: 0.38em;
+  overflow: visible;
+  pointer-events: none;
+}
+.wg .login.auth-page .showcase-mark-text {
+  position: relative;
+  z-index: 1;
+}
+.wg .login.auth-page .login-showcase__illustration {
+  display: block;
+  width: 480px;
+  max-width: 100%;
+  height: auto;
+  margin: 36px auto 0;
+  object-fit: contain;
+  user-select: none;
+  animation: mascot-enter 500ms ease-out both;
+}
+.wg .login.auth-page .showcase-caption {
+  margin: 28px 0 0;
+  color: #595953;
+  font-family: var(--auth-sans);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+@keyframes mascot-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 按屏幕宽度调整插画：1440+ 480px，1200–1439 最大 420px，900–1199 约 300–360px */
+@media (max-width: 1439.98px) {
+  .wg .login.auth-page .login-showcase__illustration {
+    width: 420px;
+  }
+}
+@media (max-width: 1199.98px) {
+  .wg .login.auth-page .login-showcase__illustration {
+    width: clamp(300px, 72%, 360px);
+  }
+}
+
+/* 窄屏：隐藏右侧品牌区，表单居中，保留 24px 安全边距 */
+@media (max-width: 899.98px) {
+  .wg .login.auth-page {
+    grid-template-columns: minmax(0, 1fr);
+    background: #f8f7f2;
+  }
+  .wg .login.auth-page .auth-showcase {
+    display: none;
+  }
+  .wg .login.auth-page .auth-main {
+    min-height: 100dvh;
+  }
+  .wg .login.auth-page .auth-form-area {
+    padding: 32px 24px 20px;
+  }
+  .wg .login.auth-page .auth-control input {
+    font-size: 16px;
+  }
+  .wg .login.auth-page .auth-foot {
+    padding: 8px 24px 24px;
+  }
+  .wg .login.auth-page .account-heading h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 420px) {
+  .wg .login.auth-page .account-heading h1 {
+    font-size: 32px;
+  }
+  .wg .login.auth-page .auth-form-area {
+    padding-top: 28px;
+  }
+  .wg .login.auth-page .auth-brand {
+    margin-bottom: 24px;
+  }
+}
+@media (max-width: 1100px) {
+  .wg .login.auth-page .showcase-slogan {
+    font-size: 37px;
+  }
+}
+@media (min-width: 900px) and (max-height: 660px) {
+  .wg .login.auth-page .auth-showcase {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+  .wg .login.auth-page .login-showcase__illustration {
+    width: clamp(300px, 64%, 360px);
+    margin-top: 24px;
+  }
+  .wg .login.auth-page .showcase-caption {
+    margin-top: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg .login.auth-page .auth-spin {
+    animation: none;
+  }
+  .wg .login.auth-page .login-showcase__illustration {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------
+   用户协议 / 隐私政策：保留原有照片 + 半透明卡片版式
+   ------------------------------------------------------------ */
+.wg .login.legal-page {
+  --brand-ink: #316c76;
+  --brand-ink-hover: #275a63;
+  --text: #1f2937;
+  --text-2: #5b6670;
+  position: relative;
+  display: block;
+  min-height: 100dvh;
+  padding: 48px 16px 64px;
+  background: #f4f7f8;
+  color: var(--text);
+  overflow: visible;
+}
+.wg .login.legal-page .login-visual {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #f4f7f8;
+}
+.wg .login.legal-page .login-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  filter: saturate(0.94) brightness(0.97);
+  user-select: none;
+}
+.wg .login.legal-page .login-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(244, 247, 248, 0.55), rgba(244, 247, 248, 0.72));
+}
+.wg .legal-wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+.wg .legal-card {
+  width: min(100%, 720px);
+  padding: 36px 40px 40px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 24px 60px rgba(31, 60, 70, 0.1);
+  -webkit-backdrop-filter: blur(24px) saturate(1.1);
+  backdrop-filter: blur(24px) saturate(1.1);
+  color: var(--text);
+}
+.wg .legal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brand-ink);
+}
+.wg .legal-back:hover {
+  color: var(--brand-ink-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wg .legal-back .lucide {
+  width: 16px;
+  height: 16px;
+}
+.wg .legal-card h1 {
+  margin: 18px 0 4px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.wg .legal-updated {
+  margin: 0 0 24px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.wg .legal-card section {
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.wg .legal-card h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.wg .legal-card section p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--body);
 }
 @media (max-width: 760px) {
-  .wg .guest-theme {
-    top: 9px;
-    right: 10px;
-  }
-  .wg .account-heading h1 {
-    font-size: 24px;
-  }
-  .wg .account-form {
-    gap: 16px;
+  .wg .legal-card {
+    padding: 28px 22px 32px;
   }
 }

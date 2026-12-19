@@ -314,6 +314,17 @@
   color: var(--ink);
   outline: none;
 }
+/* 浏览器自动填充会给输入框刷一层浅蓝底（密码框最明显），用纸色内阴影盖住它 */
+.wg input:-webkit-autofill,
+.wg input:-webkit-autofill:hover,
+.wg input:-webkit-autofill:focus,
+.wg input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--paper) inset;
+  box-shadow: 0 0 0 1000px var(--paper) inset;
+  caret-color: var(--ink);
+  transition: background-color 9999s ease-out 0s;
+}
 .wg .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

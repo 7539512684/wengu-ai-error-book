@@ -46,6 +46,18 @@ const router = createRouter({
       component: Account,
       meta: { guest: true },
     })),
+    {
+      path: '/terms',
+      name: 'terms',
+      component: () => import('./Legal.vue'),
+      meta: { guest: true },
+    },
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('./Legal.vue'),
+      meta: { guest: true },
+    },
     { path: '/', name: 'home', component: Home },
     { path: '/notebooks', name: 'book', component: Notebook },
     { path: '/notes/:id', name: 'detail', component: () => import('./Detail.vue') },
@@ -67,7 +79,7 @@ router.beforeEach(async (to) => {
   }
   if (!user.value && !to.meta.guest)
     return { name: 'login', query: to.path === '/' ? {} : { next: to.fullPath } };
-  if (user.value && to.meta.guest && to.name !== 'reset') return '/';
+  if (user.value && to.meta.guest && !['reset', 'terms', 'privacy'].includes(String(to.name))) return '/';
 });
 router.afterEach((to, from, failure) => {
   if (failure) return;

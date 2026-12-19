@@ -332,6 +332,7 @@ test('登录页切换注册、找回密码和密码可见性', async ({ page }) 
   await expect(password).toHaveAttribute('type', 'password');
   await page.setViewportSize({ width: 360, height: 740 });
   await fitsScreen(page);
+  await expect(page.locator('.auth-showcase')).toBeHidden();
   await page.getByRole('link', { name: '返回登录' }).click();
   await page.getByRole('link', { name: '忘记密码？' }).click();
   await expect(page.getByRole('button', { name: '发送重置链接' })).toBeVisible();
@@ -366,7 +367,7 @@ test('首页复习入口、书架、排序和视图选择会保留到详情返�
   await expect(page.locator('.note-cards')).toHaveCount(0);
 });
 
-test('深浅主题、跟随系统和登录页偏好互相独立', async ({ page }) => {
+test('深浅主题、跟随系统与登录页固定浅色版式', async ({ page }) => {
   await page.goto('/');
   // 顶栏不再提供主题切换，主题只在个人管理里修改。
   await expect(page.getByRole('switch', { name: '深色模式' })).toHaveCount(0);
@@ -386,12 +387,19 @@ test('深浅主题、跟随系统和登录页偏好互相独立', async ({ page 
   await page.getByRole('button', { name: '退出登录' }).click();
   await expect(page.getByRole('navigation')).toHaveCount(0);
   await expect(page.locator('input[type=email]')).toBeVisible();
-  // 登录页仍保留自己的开关，且与账号偏好互相独立。
-  const guest = page.getByRole('switch', { name: '深色模式' });
-  await expect(guest).toHaveAttribute('aria-checked', 'true');
-  await guest.click();
-  await page.reload();
-  await expect(page.getByRole('switch', { name: '深色模式' })).toHaveAttribute('aria-checked', 'false');
+  // 登录页是固定的暖米白双栏品牌版式：左侧表单、右侧品牌展示，不再提供主题开关。
+  await expect(page.locator('.login.auth-page')).toBeVisible();
+  await expect(page.getByRole('switch', { name: '深色模式' })).toHaveCount(0);
+  await expect(page.locator('.login-visual')).toHaveCount(0);
+  await expect(page.locator('.login-shell')).toHaveCount(0);
+  await expect(page.locator('.auth-main')).toHaveCSS('background-color', 'rgb(248, 247, 242)');
+  await expect(page.locator('.auth-showcase')).toHaveCSS('background-color', 'rgb(241, 240, 232)');
+  await expect(page.locator('.auth-submit')).toHaveCSS('background-color', 'rgb(27, 27, 26)');
+  await expect(page.locator('.login-showcase__illustration')).toBeVisible();
+  await expect(page.getByRole('link', { name: '《用户协议》' })).toBeVisible();
+  await page.getByRole('link', { name: '《用户协议》' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('用户协议');
+  await page.getByRole('link', { name: '返回登录' }).click();
   await expect(page.getByRole('link', { name: '立即注册' })).toBeVisible();
 });
 

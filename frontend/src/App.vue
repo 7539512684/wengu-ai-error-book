@@ -6,7 +6,6 @@ import { useLayoutStore } from './stores/layout';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import { confirmation } from './confirm';
 import AppShell from './components/AppShell.vue';
-import ThemeSwitch from './components/ThemeSwitch.vue';
 
 const Chat = defineAsyncComponent(() => import('./Chat.vue'));
 const Editor = defineAsyncComponent(() => import('./Editor.vue'));
@@ -22,7 +21,6 @@ watchEffect(() => {
 <template>
   <div class="wg" :class="{ 'account-bg': route.meta.guest, 'with-tutor': chatOpen && !dialog }">
     <template v-if="route.meta.guest">
-      <ThemeSwitch compact class="guest-theme" />
       <main><RouterView :key="route.fullPath" /></main>
     </template>
     <template v-else-if="user">
