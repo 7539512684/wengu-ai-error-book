@@ -362,6 +362,20 @@
   gap: 6px;
   font-weight: 600;
 }
+.wg .edit-block .field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wg .edit-block .field-head label {
+  font-weight: 600;
+}
+.wg .editor-modal .field-head .link {
+  flex: none;
+  font-size: 14px;
+}
 .wg .edit-block textarea {
   padding-block: 8px;
 }

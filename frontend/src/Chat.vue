@@ -29,6 +29,7 @@ import {
   open,
   failure,
   notify,
+  editorAi,
 } from './state';
 import { askTutor, createReplyPlayer } from './tutorReply';
 import { useSmallScreen } from './useNotes';
@@ -52,6 +53,8 @@ const panel = ref<HTMLElement>(),
   input = ref<HTMLTextAreaElement>();
 const note = ref(current.value);
 const target = note.value?.id || tutorId.value;
+const fromEditor = () => (editorAi.value?.draftId === target ? editorAi.value : null);
+const bridgeMode = computed(() => !!fromEditor());
 const history = ref<Message[]>([]),
   selected = ref<Record<number, Key[]>>({});
 const owner = user.value?.id;
@@ -77,6 +80,15 @@ let discarded = false;
 async function close() {
   if (!(await canClose()) || ctrl.signal.aborted) return;
   discarded = true;
+  const bridge = fromEditor();
+  if (bridge) {
+    editorAi.value = null;
+    current.value = bridge.prevCurrent;
+    tutorId.value = bridge.prevTutorId;
+    void removeDraft(bridge.draftId, note.value?.version ?? bridge.draftVersion);
+    open('edit', bridge.snapshot);
+    return;
+  }
   chatOpen.value = false;
   await nextTick();
   document.querySelector<HTMLButtonElement>('.tutor-button')?.focus({ preventScroll: true });
@@ -134,9 +146,14 @@ watch(
 onMounted(async () => {
   document.addEventListener('keydown', escape, { signal: ctrl.signal });
   await load();
+  if (!ctrl.signal.aborted && bridgeMode.value && !history.value.length)
+    void send(t.value.aiSolveAsk);
   if (!compact.value && !ctrl.signal.aborted && document.activeElement === document.body)
     input.value?.focus({ preventScroll: true });
 });
+function removeDraft(id: string, version: number) {
+  void api('/notes/' + encodeURIComponent(id) + '?version=' + version, 'DELETE').catch(() => {});
+}
 onBeforeUnmount(() => {
   if (target && owner === user.value?.id) {
     if (!discarded && text.value.trim()) tutorDrafts.set(target, text.value);
@@ -196,6 +213,17 @@ async function adopt(index: number) {
     return;
   if (!(await canClose())) return;
   const patch = Object.fromEntries(selected.value[index].map((key) => [key, suggestion[key]]));
+  const bridge = fromEditor();
+  if (bridge) {
+    discarded = true;
+    editorAi.value = null;
+    current.value = bridge.prevCurrent;
+    tutorId.value = bridge.prevTutorId;
+    removeDraft(bridge.draftId, n.version);
+    open('edit', { ...bridge.snapshot, ...patch });
+    notify(t.value.adopted);
+    return;
+  }
   if (!n.draft) {
     open('edit', { ...n, ...patch });
     return;
@@ -278,7 +306,8 @@ async function adopt(index: number) {
                 </section>
               </template>
               <template v-if="m.baseVersion === note.version">
-                <small v-if="!note.draft">{{ t.savedSuggest }}</small>
+                <small v-if="bridgeMode">{{ t.aiReturnHint }}</small>
+                <small v-else-if="!note.draft">{{ t.savedSuggest }}</small>
                 <button class="primary" :disabled="busy || !selected[i]?.length" @click="adopt(i)">
                   <Check />{{ note.draft ? t.adopt : t.accept }}
                 </button>

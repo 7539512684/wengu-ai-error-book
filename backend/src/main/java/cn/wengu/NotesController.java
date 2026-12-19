@@ -43,6 +43,13 @@ class NotesController {
         return store.create(student, body, false, false);
     }
 
+    // A draft is an unsaved note used by the editor's AI conversation; it is
+    // invisible to the notebook, review queue and statistics until saved.
+    @PostMapping("/draft")
+    JsonNode draft(@RequestAttribute String student, @RequestBody JsonNode body) {
+        return store.create(student, body, true, false);
+    }
+
     @PutMapping("/{id}")
     JsonNode save(@RequestAttribute String student, @PathVariable String id, @RequestBody JsonNode body) {
         return store.save(student, id, body);

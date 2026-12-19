@@ -18,6 +18,16 @@ watchEffect(() => {
 });
 export const current = shallowRef<Note | null>(null);
 export const chatOpen = ref(false);
+// An editor-initiated AI conversation works against a temporary draft. The
+// bridge keeps the editor snapshot so accepted fields can be returned to it.
+export type EditorAi = {
+  snapshot: Fields & Partial<Note>;
+  draftId: string;
+  draftVersion: number;
+  prevCurrent: Note | null;
+  prevTutorId: string;
+};
+export const editorAi = shallowRef<EditorAi | null>(null);
 // A docked conversation can change questions while a message is being typed.
 // Keep unfinished input per question in memory only, scoped to this account.
 export const tutorDrafts = new Map<string, string>();
@@ -32,12 +42,14 @@ watch(
     tutorId.value = '';
     tutorDrafts.clear();
     chatOpen.value = false;
+    editorAi.value = null;
   },
 );
 export type DialogState = { type: 'edit' | 'text' | 'photo'; initial: Fields & Partial<Note> };
 export const dialog = shallowRef<DialogState | null>(null);
 export function open(type: DialogState['type'], initial: Partial<Note> = {}) {
   chatOpen.value = false;
+  editorAi.value = null;
   dialog.value = { type, initial: { ...blank, ...initial } };
 }
 export const notice = ref('');

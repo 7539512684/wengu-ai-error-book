@@ -40,6 +40,14 @@ class EquationSolverTest {
         var other = EquationSolver.followUp("$2x+8=20$", "", "换一种解法", false);
         assertTrue(other.at("/suggestion/analysis").asText().contains("先把等式"));
         assertEquals("x = 6", other.at("/suggestion/answerText").asText());
+        var full = EquationSolver.followUp(
+            "$2x+8=20$",
+            "",
+            "请解答这道题，给出正确答案和完整思路，方便我填入答案与解析。",
+            false
+        );
+        assertTrue(full.at("/suggestion/analysis").asText().contains("未知数"));
+        assertEquals("x = 6", full.at("/suggestion/answerText").asText());
         assertThrows(ApiError.class, () -> EquationSolver.followUp("地球", "", "为什么这样做", false));
     }
 

@@ -203,6 +203,11 @@ final class EquationSolver {
             reply.putObject("suggestion").setAll(solved.retain("analysis", "answerText"));
             return reply;
         }
+        if (prompt.matches("(?s).*(解答|思路|解题|reasoning|solve).*")) {
+            reply.put("content", solved.path("analysis").asText());
+            reply.putObject("suggestion").setAll(solved.retain("analysis", "answerText"));
+            return reply;
+        }
         if (prompt.matches("(?s).*(验算|检查|验证|求解|verify|check|solve).*")) {
             return reply.put("content", solved.path("analysis").asText());
         }

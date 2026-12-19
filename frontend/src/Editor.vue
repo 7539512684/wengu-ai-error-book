@@ -13,12 +13,26 @@ import {
   LoaderCircle,
   Mic,
   Square,
+  Sparkles,
   Tags,
   FileText,
   BookCheck,
   Bookmark,
 } from 'lucide-vue-next';
-import { t, api, current, dialog, causeName, subjectName, failure, notify, open } from './state';
+import {
+  t,
+  api,
+  current,
+  dialog,
+  causeName,
+  subjectName,
+  failure,
+  notify,
+  open,
+  chatOpen,
+  tutorId,
+  editorAi,
+} from './state';
 import { blank, subjects, causes, type Note, type Fields } from './model';
 import { photo } from './image';
 import Modal from './Modal.vue';
@@ -107,6 +121,35 @@ function removePoint(tag: string) {
 function toPhoto() {
   if (voiceOn.value) stopVoice();
   open('photo', { ...note, knowledgePoints: points.value });
+}
+async function askAI() {
+  if (busy.value) return;
+  if (!note.subject || !note.questionText.trim()) {
+    error.value = t.value.aiNeed;
+    return;
+  }
+  if (voiceOn.value) stopVoice();
+  error.value = '';
+  busy.value = true;
+  try {
+    const snapshot = { ...note, knowledgePoints: points.value };
+    const draft = await api<Note>('/notes/draft', 'POST', snapshot);
+    editorAi.value = {
+      snapshot,
+      draftId: draft.id,
+      draftVersion: draft.version,
+      prevCurrent: current.value,
+      prevTutorId: tutorId.value,
+    };
+    current.value = draft;
+    tutorId.value = draft.id;
+    dialog.value = null;
+    chatOpen.value = true;
+  } catch (e) {
+    error.value = failure(e);
+  } finally {
+    busy.value = false;
+  }
 }
 async function save() {
   if (busy.value || !note.subject || !note.questionText.trim()) return;
@@ -253,27 +296,39 @@ async function save() {
       <fieldset :disabled="busy" class="edit-column">
         <section class="edit-block">
           <h3 class="row"><BookCheck />{{ t.fixBlock }}</h3>
-          <label class="field"
-            >{{ t.answer
-            }}<textarea
+          <div class="field">
+            <div class="field-head">
+              <label for="editor-answer">{{ t.answer }}</label>
+              <button type="button" class="link ai-solve" :disabled="busy" @click="askAI">
+                <Sparkles aria-hidden="true" />{{ t.aiSolve }}
+              </button>
+            </div>
+            <textarea
+              id="editor-answer"
               name="answerText"
               rows="2"
               v-model="note.answerText"
               maxlength="20000"
               :placeholder="t.enterAnswer"
             />
-          </label>
+          </div>
           <FormulaPreview v-if="note.answerText.includes('$')" :value="note.answerText" />
-          <label class="field"
-            >{{ t.analysis
-            }}<textarea
+          <div class="field">
+            <div class="field-head">
+              <label for="editor-analysis">{{ t.analysis }}</label>
+              <button type="button" class="link ai-solve" :disabled="busy" @click="askAI">
+                <Sparkles aria-hidden="true" />{{ t.aiSolve }}
+              </button>
+            </div>
+            <textarea
+              id="editor-analysis"
               name="analysis"
               rows="5"
               v-model="note.analysis"
               maxlength="50000"
               :placeholder="t.enterSteps"
             />
-          </label>
+          </div>
           <label class="field"
             >{{ t.reason
             }}<textarea
@@ -317,17 +372,9 @@ async function save() {
     </form>
     <template #foot>
       <div class="foot-start">
-        <t-button
-          v-if="!old"
-          variant="text"
-          theme="default"
-          type="button"
-          class="secondary photo-switch"
-          :disabled="busy"
-          @click="toPhoto"
-        >
+        <button v-if="!old" type="button" class="link photo-switch" :disabled="busy" @click="toPhoto">
           <Camera aria-hidden="true" />{{ t.toPhoto }}
-        </t-button>
+        </button>
         <small v-if="dirty" class="unsaved-hint">{{ t.dirtyLabel }}</small>
       </div>
       <t-button

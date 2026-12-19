@@ -426,11 +426,25 @@ test('侧栏新建按钮与今天页拍照/手动切换符合新流程', async (
   await expect(page.locator('#note-editor')).toBeVisible();
   const switchPhoto = page.getByRole('button', { name: '改为拍照上传' });
   await expect(switchPhoto).toBeVisible();
+  await expect(switchPhoto).toHaveClass(/\blink\b/);
+  await expect(switchPhoto).not.toHaveClass(/\bsecondary\b/);
+  const aiLinks = page.locator('.editor-modal .ai-solve');
+  await expect(aiLinks).toHaveCount(2);
+  await expect(aiLinks.nth(0)).toHaveText('AI解答');
+  await expect(aiLinks.nth(1)).toHaveText('AI解答');
+  await expect(aiLinks.nth(0)).toHaveClass(/\blink\b/);
+  const answerHead = page.locator('.editor-modal .field-head').first();
+  expect((await answerHead.locator('.ai-solve').boundingBox())!.x).toBeGreaterThan(
+    (await answerHead.locator('label').boundingBox())!.x,
+  );
   const cancel = page.locator('.editor-modal').getByRole('button', { name: '取消', exact: true });
   expect((await switchPhoto.boundingBox())!.x).toBeLessThan((await cancel.boundingBox())!.x);
   await switchPhoto.click();
   await expect(page.locator('.capture-modal')).toBeVisible();
   await expect(page.locator('.editor-modal')).toHaveCount(0);
+  const manualLink = page.locator('.capture-modal .dialogfoot .link');
+  await expect(manualLink).toHaveText('改为手动填写');
+  await expect(manualLink).toHaveClass(/\blink\b/);
   await page.getByRole('button', { name: '改为手动填写' }).click();
   await expect(page.locator('.editor-modal')).toBeVisible();
   await expect(page.locator('.capture-modal')).toHaveCount(0);

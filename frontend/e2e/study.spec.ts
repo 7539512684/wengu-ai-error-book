@@ -201,6 +201,108 @@ test('语音识别实时转写并插入题目光标处，停止后保留文本',
   await expect(bar).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('AI解答打开助手，采纳结果返回编辑页，关闭助手保留原内容', async ({ page }) => {
+  let draftSeq = 0;
+  const drafts = new Map<string, any>();
+  const draftBodies: any[] = [];
+  const chatBodies: any[] = [];
+  const deleted: string[] = [];
+  await page.route(/\/api\/notes\/draft$/, async (route) => {
+    const body = route.request().postDataJSON();
+    draftBodies.push(body);
+    const id = 'ai-draft-' + ++draftSeq;
+    const draft = {
+      ...note,
+      ...body,
+      id,
+      draft: true,
+      version: 1,
+      local: false,
+      masteryLevel: 0,
+      knowledgePoints: body.knowledgePoints ?? [],
+    };
+    drafts.set(id, draft);
+    return route.fulfill({ json: draft });
+  });
+  await page.route(/\/api\/notes\/ai-draft-\d+(?:\/messages)?(?:\?.*)?$/, async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const id = url.pathname.split('/').pop()!;
+    if (request.method() === 'DELETE') {
+      deleted.push(id);
+      return route.fulfill({ status: 204 });
+    }
+    if (url.pathname.endsWith('/messages')) return route.fulfill({ json: [] });
+    const draft = drafts.get(id);
+    return draft ? route.fulfill({ json: draft }) : route.fulfill({ status: 404, json: {} });
+  });
+  await page.route(/\/api\/tutor\/ai-draft-\d+\/chat$/, async (route) => {
+    chatBodies.push(route.request().postDataJSON());
+    return route.fulfill({
+      json: {
+        role: 'assistant',
+        content: '把方程因式分解后即可得到两个根。',
+        baseVersion: 1,
+        suggestion: {
+          answerText: 'x = 2 或 x = 3',
+          analysis: '由 $x^{2}-5x+6=0$ 得 $(x-2)(x-3)=0$，所以 x=2 或 x=3。',
+          mistakeAnalysis: '移项时注意符号。',
+        },
+      },
+    });
+  });
+  await page.goto('/');
+  await page.locator('.choice-write').click();
+  const editor = page.locator('.editor-modal');
+  const aiLinks = editor.locator('.ai-solve');
+  await expect(aiLinks).toHaveCount(2);
+  await aiLinks.first().click();
+  await expect(editor.getByRole('alert')).toContainText('请先选择学科并填写题目');
+  await expect(editor).toBeVisible();
+  await editor.locator('[name=subject]').selectOption('数学');
+  const qText = '解方程 $x^{2}-5x+6=0$';
+  await editor.locator('[name=questionText]').fill(qText);
+  await editor.locator('[name=wrongAnswerText]').fill('x = -2, x = -3');
+  await aiLinks.nth(1).click();
+  await expect(page.locator('#chat')).toBeVisible();
+  await expect(page.locator('#chat .chat-context')).toHaveText(qText);
+  await expect(page.locator('#chat .bubble.me')).toContainText('请解答这道题');
+  await expect(page.locator('#chat .suggestion')).toBeVisible();
+  await expect(page.locator('#chat .suggestion')).toContainText('采纳后将返回录入页');
+  const removed = page.waitForRequest(
+    (request) => request.method() === 'DELETE' && request.url().includes('/api/notes/ai-draft-1'),
+  );
+  await page.getByRole('button', { name: '采纳建议', exact: true }).click();
+  await removed;
+  await expect(page.locator('#note-editor')).toBeVisible();
+  await expect(page.locator('#note-editor [name=answerText]')).toHaveValue('x = 2 或 x = 3');
+  await expect(page.locator('#note-editor [name=analysis]')).toHaveValue(
+    '由 $x^{2}-5x+6=0$ 得 $(x-2)(x-3)=0$，所以 x=2 或 x=3。',
+  );
+  await expect(page.locator('#note-editor [name=questionText]')).toHaveValue(qText);
+  await expect(page.locator('#note-editor [name=subject]')).toHaveValue('数学');
+  await expect(page.locator('#note-editor [name=wrongAnswerText]')).toHaveValue('x = -2, x = -3');
+  expect(draftBodies).toHaveLength(1);
+  expect(draftBodies[0].questionText).toBe(qText);
+  expect(chatBodies).toHaveLength(1);
+  expect(chatBodies[0].message).toContain('请解答这道题');
+  await expect.poll(() => [...deleted]).toEqual(['ai-draft-1']);
+  await page.locator('.editor-modal .ai-solve').nth(1).click();
+  await expect(page.locator('#chat')).toBeVisible();
+  await expect(page.locator('#chat .chat-context')).toHaveText(qText);
+  const removedSecond = page.waitForRequest(
+    (request) => request.method() === 'DELETE' && request.url().includes('/api/notes/ai-draft-2'),
+  );
+  await page.locator('#chat .chat-title button[aria-label="关闭"]').click();
+  await removedSecond;
+  await expect(page.locator('#note-editor')).toBeVisible();
+  await expect(page.locator('#note-editor [name=answerText]')).toHaveValue('x = 2 或 x = 3');
+  await expect(page.locator('#note-editor [name=analysis]')).toHaveValue(
+    '由 $x^{2}-5x+6=0$ 得 $(x-2)(x-3)=0$，所以 x=2 或 x=3。',
+  );
+  await expect.poll(() => [...deleted]).toEqual(['ai-draft-1', 'ai-draft-2']);
+});
+
 test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');

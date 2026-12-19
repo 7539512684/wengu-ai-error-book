@@ -326,4 +326,21 @@ class StudentFlowIT {
         for (var item : ok("GET", "/reviews/" + next.get("id").asText(), me, null).get("items"))
             assertNotEquals(id, item.get("noteId").asText());
     }
+
+    @Test
+    void editorDraftBridgeCanBeCreatedAndDiscarded() throws Exception {
+        var me = register();
+        var body = json
+            .createObjectNode()
+            .put("subject", "\u6570\u5b66")
+            .put("questionText", "AI draft check")
+            .put("answerText", "candidate answer");
+        var draft = ok("POST", "/notes/draft", me, body);
+        assertTrue(draft.path("draft").asBoolean());
+        assertEquals("candidate answer", draft.path("answerText").asText());
+        assertEquals(0, ok("GET", "/notes", me, null).path("total").asInt());
+        assertEquals(1, ok("GET", "/notes", me, null).path("drafts").size());
+        ok("DELETE", "/notes/" + draft.get("id").asText() + "?version=1", me, null);
+        assertEquals(0, ok("GET", "/notes", me, null).path("drafts").size());
+    }
 }
