@@ -22,7 +22,7 @@ export async function photo(blob: Blob) {
     image.close();
   }
 }
-export async function recognize(image: string) {
+export async function recognize(image: string, onProgress?: (progress: number) => void) {
   const { createWorker, OEM, PSM } = await import('tesseract.js');
   const url = location.origin + '/ocr';
   const worker = await createWorker('chi_sim+eng', OEM.LSTM_ONLY, {
@@ -30,6 +30,10 @@ export async function recognize(image: string) {
     langPath: url,
     corePath: url,
     workerBlobURL: false,
+    logger: (message) => {
+      if (message.status === 'recognizing text' && typeof message.progress === 'number')
+        onProgress?.(Math.max(0, Math.min(100, Math.round(message.progress * 100))));
+    },
   });
   try {
     await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, user_defined_dpi: '180' });

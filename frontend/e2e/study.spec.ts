@@ -33,6 +33,21 @@ const noOverflow = async (page: Page) => {
     )
     .toBeTruthy();
 };
+async function imageFile(page: Page, name: string, text: string) {
+  const base64 = await page.evaluate((label) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#111';
+    ctx.font = '38px sans-serif';
+    ctx.fillText(label, 40, 130);
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, text);
+  return { name, mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
+}
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/api/**', async (route) => {
@@ -303,10 +318,34 @@ test('AI解答打开助手，采纳结果返回编辑页，关闭助手保留原
   await expect.poll(() => [...deleted]).toEqual(['ai-draft-1', 'ai-draft-2']);
 });
 
-test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', async ({ page }) => {
+test('手机拖放、旋转裁剪、粘贴图片，选择识别结果校对后再提交解析', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
-  await page.getByText('上传错题', { exact: true }).first().click();
+  await page.locator('.choice-upload').click();
+  const sources = page.locator('.capture-modal .source-actions .source-btn');
+  await expect(sources).toHaveCount(3);
+  await expect(sources.nth(0)).toHaveText('选择文件');
+  await expect(sources.nth(1)).toHaveText('选择文件夹');
+  await expect(sources.nth(2)).toHaveText('拍照');
+  const boxes = await sources.evaluateAll((els) =>
+    els.map((el) => {
+      const box = el.getBoundingClientRect();
+      return { cls: el.className, w: Math.round(box.width), h: Math.round(box.height) };
+    }),
+  );
+  expect(boxes.map((box) => box.cls)).toEqual([
+    'secondary source-btn',
+    'secondary source-btn',
+    'secondary source-btn',
+  ]);
+  expect(new Set(boxes.map((box) => box.w)).size).toBe(1);
+  expect(new Set(boxes.map((box) => box.h)).size).toBe(1);
+  await expect(page.locator('input[capture]')).toHaveAttribute('capture', 'environment');
+  await expect(page.locator('input[webkitdirectory]')).toHaveAttribute('webkitdirectory', '');
+  await expect(page.locator('.capture-modal input[type=file][multiple]:not([webkitdirectory])')).toHaveAttribute(
+    'multiple',
+    '',
+  );
   const data = await page.evaluateHandle(() => {
     const transfer = new DataTransfer(),
       canvas = document.createElement('canvas');
@@ -319,8 +358,10 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
     transfer.items.add(new File([bytes], 'equation.png', { type: 'image/png' }));
     return transfer;
   });
-  await expect(page.locator('input[capture]')).toHaveAttribute('capture', 'environment');
   await page.locator('.drop-zone').dispatchEvent('drop', { dataTransfer: data });
+  await expect(page.locator('.queue-item')).toHaveAttribute('data-status', 'done');
+  await noOverflow(page);
+  await button(page, '校对').click();
   await button(page, '裁剪与旋转').click();
   await button(page, '向右旋转 90°').click();
   await button(page, '应用').click();
@@ -331,11 +372,14 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
     return img.naturalHeight / img.naturalWidth;
   });
   expect(ratio).toBeCloseTo(2, 1);
+  await button(page, '返回识别列表').click();
   await button(page, '移除图片').click();
+  await expect(page.locator('.queue-item')).toHaveCount(0);
   await page.locator('.drop-zone').evaluate((el, clipboardData) => {
     el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
   }, data);
-  await button(page, '识别题目').click();
+  await expect(page.locator('.queue-item')).toHaveAttribute('data-status', 'done');
+  await button(page, '校对').click();
   const field = page.locator('#question-text');
   await expect(field).toHaveValue('2x + 8 = 2O');
   await field.fill('2x + 8 = 20');
@@ -352,6 +396,178 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
   });
   await expect(page.locator('.solution-panel')).toBeVisible();
   await noOverflow(page);
+});
+
+test('三个来源按钮分别触发对应选择器，选择文件夹可一次加入多张图片', async ({ page }) => {
+  let reads = 0;
+  await page.route('**/api/tutor/read', async (route) => {
+    const n = ++reads;
+    await new Promise((resolve) => setTimeout(resolve, 220));
+    return route.fulfill({
+      json: { questionText: `文件夹题目 ${n}`, wrongAnswerText: '' },
+    });
+  });
+  await page.goto('/');
+  const files = [
+    await imageFile(page, '第一页.png', '2x + 8 = 20'),
+    await imageFile(page, '第二页.png', '3x - 6 = 9'),
+  ];
+  await page.locator('.choice-upload').click();
+  await expect(page.locator('.capture-modal .source-actions')).toBeVisible();
+  await page.evaluate(() => {
+    const inputs = [...document.querySelectorAll<HTMLInputElement>('.capture-modal input[type=file]')];
+    (window as unknown as { __picks: number[] }).__picks = [0, 0, 0];
+    inputs.forEach((input, i) => {
+      input.click = () => {
+        (window as unknown as { __picks: number[] }).__picks[i] += 1;
+      };
+    });
+  });
+  await page.getByRole('button', { name: '选择文件', exact: true }).click();
+  await page.getByRole('button', { name: '选择文件夹', exact: true }).click();
+  await page.getByRole('button', { name: '拍照', exact: true }).click();
+  expect(await page.evaluate(() => (window as unknown as { __picks: number[] }).__picks)).toEqual([
+    1, 1, 1,
+  ]);
+  const folder = page.locator('.capture-modal input[webkitdirectory]');
+  await folder.evaluate((el, payload) => {
+    const transfer = new DataTransfer();
+    for (const item of payload) {
+      const bytes = Uint8Array.from(atob(item.b64), (c) => c.charCodeAt(0));
+      const file = new File([bytes], item.name, { type: 'image/png' });
+      Object.defineProperty(file, 'webkitRelativePath', { value: '试卷/' + item.name });
+      transfer.items.add(file);
+    }
+    Object.defineProperty(el, 'files', { value: transfer.files, configurable: true });
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, files.map((file) => ({ name: file.name, b64: file.buffer.toString('base64') })));
+  await expect(page.locator('.queue-item')).toHaveCount(2);
+  await expect(page.locator('.queue-item[data-status="done"]')).toHaveCount(2, { timeout: 10000 });
+  expect(reads).toBe(2);
+  await expect(page.locator('.queue-item').nth(0)).toContainText('文件夹题目 1');
+  await expect(page.locator('.queue-item').nth(1)).toContainText('文件夹题目 2');
+  await page.locator('.queue-remove').first().click();
+  await page.locator('.queue-remove').first().click();
+  await expect(page.locator('.queue-item')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.capture-modal')).toHaveCount(0);
+});
+
+test('多图依次识别并显示进度，识别后可选择题目校对，逐题解析保留识别队列', async ({ page }) => {
+  let reads = 0;
+  const calls: { start: number; end: number }[] = [];
+  await page.route('**/api/tutor/read', async (route) => {
+    const n = ++reads;
+    const start = Date.now();
+    await new Promise((resolve) => setTimeout(resolve, n === 1 ? 900 : 550));
+    calls.push({ start, end: Date.now() });
+    return route.fulfill({
+      json: {
+        questionText: n === 1 ? '第一题题干' : '第二题题干',
+        wrongAnswerText: n === 1 ? '错解一' : '',
+      },
+    });
+  });
+  let solves = 0;
+  await page.route('**/api/tutor/solve', async (route) => {
+    solves += 1;
+    return route.fulfill({
+      json: { ...note, questionText: route.request().postDataJSON().questionText },
+    });
+  });
+  await page.goto('/');
+  const files = [
+    await imageFile(page, '第一题.png', '2x + 8 = 20'),
+    await imageFile(page, '第二题.png', '3x - 6 = 9'),
+  ];
+  await page.locator('.choice-upload').click();
+  await page
+    .locator('.capture-modal input[type=file][multiple]:not([webkitdirectory])')
+    .setInputFiles(files);
+  await expect(page.locator('.queue-item')).toHaveCount(2);
+  const first = page.locator('.queue-item').nth(0);
+  const second = page.locator('.queue-item').nth(1);
+  await expect(first).toHaveAttribute('data-status', 'reading');
+  await expect(second).toHaveAttribute('data-status', 'pending');
+  await expect(first).toContainText('OCR 识别中');
+  await expect(second).toContainText('等待识别');
+  await expect(first.locator('[role=progressbar]')).toHaveAttribute('aria-valuenow', /^[1-9]\d?$/);
+  await expect(first).toHaveAttribute('data-status', 'done', { timeout: 15000 });
+  await expect(second).toHaveAttribute('data-status', 'done', { timeout: 15000 });
+  expect(calls).toHaveLength(2);
+  expect(calls[1].start).toBeGreaterThanOrEqual(calls[0].end - 20);
+  await expect(first.locator('[role=progressbar]')).toHaveAttribute('aria-valuenow', '100');
+  await expect(first).toContainText('识别完成');
+  await expect(page.locator('.queue-item').getByRole('button', { name: '校对', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: '校对题目', exact: true })).toBeEnabled();
+  await noOverflow(page);
+
+  await first.getByRole('button', { name: '校对', exact: true }).click();
+  await expect(page.locator('#question-text')).toHaveValue('第一题题干');
+  await page.locator('#question-text').fill('第一题（已校对）');
+  await button(page, '返回识别列表').click();
+  await expect(first).toContainText('第一题（已校对）');
+
+  await second.getByRole('button', { name: '校对', exact: true }).click();
+  await expect(page.locator('#question-text')).toHaveValue('第二题题干');
+  await button(page, '开始解析').click();
+  await expect(second).toHaveAttribute('data-status', 'solved');
+  await expect(first).toHaveAttribute('data-status', 'done');
+  await expect(page.locator('.capture-modal')).toBeVisible();
+  await expect(second).toContainText('已解析');
+  await expect(page.locator('.capture-modal')).toContainText('已生成解析草稿，可继续校对其他题目');
+  await expect(page.locator('.queue-item').getByRole('button', { name: '校对', exact: true })).toHaveCount(1);
+  await second.getByRole('button', { name: '查看解析', exact: true }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('还有未处理的题目');
+  await page.locator('.confirm-dialog .secondary').click();
+  await expect(page.locator('.capture-modal')).toBeVisible();
+
+  await first.getByRole('button', { name: '校对', exact: true }).click();
+  await expect(page.locator('#question-text')).toHaveValue('第一题（已校对）');
+  await button(page, '开始解析').click();
+  await expect(page).toHaveURL(/\/notes\/q$/);
+  await expect(page.locator('.solution-panel')).toBeVisible();
+  expect(solves).toBe(2);
+  await noOverflow(page);
+});
+
+test('识别失败可单独重试，其余已识别题目不受影响', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/api/tutor/read', async (route) => {
+    calls += 1;
+    if (calls === 1) return route.fulfill({ status: 500, json: { error: 'aiError' } });
+    return route.fulfill({
+      json: {
+        questionText: calls === 2 ? '第二题正常识别' : '第一题重试成功',
+        wrongAnswerText: '',
+      },
+    });
+  });
+  await page.goto('/');
+  const files = [
+    await imageFile(page, '第一题.png', '2x + 8 = 20'),
+    await imageFile(page, '第二题.png', '3x - 6 = 9'),
+  ];
+  await page.locator('.choice-upload').click();
+  await page
+    .locator('.capture-modal input[type=file][multiple]:not([webkitdirectory])')
+    .setInputFiles(files);
+  const first = page.locator('.queue-item').nth(0);
+  const second = page.locator('.queue-item').nth(1);
+  await expect(first).toHaveAttribute('data-status', 'error');
+  await expect(second).toHaveAttribute('data-status', 'done');
+  await expect(first).toContainText('识别失败');
+  await expect(second).toContainText('识别完成');
+  await expect(second.getByRole('button', { name: '校对', exact: true })).toBeEnabled();
+  await expect(first.getByRole('button', { name: '重试', exact: true })).toBeVisible();
+  await first.getByRole('button', { name: '重试', exact: true }).click();
+  await expect(first).toHaveAttribute('data-status', 'done');
+  await expect(first).toContainText('第一题重试成功');
+  expect(calls).toBe(3);
+  await page.locator('.queue-remove').first().click();
+  await page.locator('.queue-remove').first().click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.capture-modal')).toHaveCount(0);
 });
 
 test('解析分步显示，聊天可跳过逐字效果，草稿仅更新勾选的字段', async ({ page }) => {

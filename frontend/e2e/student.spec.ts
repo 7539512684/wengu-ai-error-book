@@ -28,7 +28,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
     .locator('dialog input[type=file]')
     .first()
     .setInputFiles({ name: 'equation.png', mimeType: 'image/png', buffer: img });
-  await click('识别题目');
+  await button('校对').click({ timeout: 45000 });
   const field = page.locator('dialog textarea').first();
   await expect(field).toHaveValue(/2x\s*\+\s*8\s*=\s*20/i, { timeout: 25000 });
   await click('开始解析');
