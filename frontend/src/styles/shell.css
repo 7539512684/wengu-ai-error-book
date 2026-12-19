@@ -40,6 +40,15 @@
   width: 32px;
   height: 32px;
 }
+.wg .mark-dark {
+  display: none;
+}
+:root.dark .wg .mark-light {
+  display: none;
+}
+:root.dark .wg .mark-dark {
+  display: block;
+}
 .wg .rail {
   position: fixed;
   z-index: 20;
@@ -160,8 +169,8 @@
   letter-spacing: -0.02em;
 }
 .wg .rail-brand .mark {
-  width: 35px;
-  height: 35px;
+  width: 38px;
+  height: 38px;
 }
 .wg .rail:not(.mini) .rail-link span,
 .wg .rail:not(.mini) .rail-add span {

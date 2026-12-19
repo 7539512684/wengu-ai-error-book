@@ -484,6 +484,31 @@ test('深浅主题与跟随系统仅通过个人管理的外观主题设置', as
   await expect(page.getByRole('switch')).toHaveCount(0);
 });
 
+test('品牌徽标随浅色与深色主题切换，侧栏与登录页保持一致', async ({ page }) => {
+  await page.goto('/');
+  const rail = page.locator('.rail-brand');
+  await expect(rail.locator('.brand-name')).toHaveText('温故');
+  await expect(rail.locator('.mark-light')).toBeVisible();
+  await expect(rail.locator('.mark-dark')).toBeHidden();
+  await expect(rail.locator('.mark-light')).toHaveAttribute('src', /emblem-light\.png/);
+  await expect(rail.locator('.mark-dark')).toHaveAttribute('src', /emblem-dark\.png/);
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', /emblem-favicon\.png/);
+
+  await page.getByRole('link', { name: '个人管理' }).click();
+  await page.getByRole('combobox', { name: '外观主题' }).selectOption('dark');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(rail.locator('.mark-light')).toBeHidden();
+  await expect(rail.locator('.mark-dark')).toBeVisible();
+
+  await page.getByRole('button', { name: '退出登录' }).click();
+  await expect(page.locator('.login-art .brand-name')).toHaveText('温故');
+  await expect(page.locator('.login-art .mark-light')).toBeVisible();
+  await expect(page.locator('.login-art .mark-dark')).toBeHidden();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('.login-art .mark-dark')).toBeVisible();
+  await expect(page.locator('.login-art .mark-light')).toBeHidden();
+});
+
 test('手机底栏、小温、平板和英文布局不会横向溢出', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
