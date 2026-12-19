@@ -621,7 +621,7 @@ test('学科数量、返回前进、键盘搜索和新建入口保留当前上�
   await expect(page.getByRole('searchbox')).toHaveValue('方程');
 });
 
-test('错题本与学习统计顶部只保留标题和搜索', async ({ page }) => {
+test('错题本、学习统计与个人管理顶部只保留标题和搜索', async ({ page }) => {
   await page.goto('/');
   const search = page.getByRole('button', { name: '搜索全部错题' });
   await page.locator('.rail-link[href="#/notebooks"]').click();
@@ -637,6 +637,13 @@ test('错题本与学习统计顶部只保留标题和搜索', async ({ page }) 
   await expect(page.locator('.tool-actions > i')).toHaveCount(0);
   expect((await search.boundingBox())!.x).toBeCloseTo(notebookSearch.x, 0);
   await expect(page.locator('.shell-header .page-heading h1')).toHaveText('学习统计');
+  await page.getByRole('link', { name: '个人管理' }).click();
+  await expect(page.locator('.settings')).toBeVisible();
+  await expect(page.locator('.shell-header .page-heading h1')).toHaveText('个人设置');
+  await expect(page.locator('.desktop-tools')).toHaveCount(0);
+  await expect(page.locator('.tool-account')).toHaveCount(0);
+  await expect(page.locator('.tool-actions > i')).toHaveCount(0);
+  expect((await search.boundingBox())!.x).toBeCloseTo(notebookSearch.x, 0);
 });
 
 test('工具栏位置稳定，搜索范围有区分，减少动态效果时弹窗直接显示', async ({ page }) => {

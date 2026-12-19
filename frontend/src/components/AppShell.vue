@@ -18,7 +18,7 @@ const narrow = useSmallScreen(1060),
   small = useSmallScreen(),
   day = computed(() => layout.today);
 const titleInBar = computed(
-  () => !small.value && ['home', 'book', 'stats', 'detail'].includes(String(route.name)),
+  () => !small.value && ['home', 'book', 'stats', 'me', 'detail'].includes(String(route.name)),
 );
 const dayLabel = computed(() =>
   new Intl.DateTimeFormat(lang.value === 'zh' ? 'zh-CN' : 'en-US', {

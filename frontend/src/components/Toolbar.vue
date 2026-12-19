@@ -11,8 +11,10 @@ const route = useRoute(),
   router = useRouter();
 const searching = ref(false);
 const initial = computed(() => Array.from(user.value?.name || user.value?.email || '')[0]?.toUpperCase());
-// Today, notebooks and insights keep the top bar focused on the page title.
-const cleanHeader = computed(() => ['home', 'book', 'stats'].includes(String(route.name)));
+// Today, notebooks, insights and profile keep the top bar focused on the page title.
+const cleanHeader = computed(() =>
+  ['home', 'book', 'stats', 'me'].includes(String(route.name)),
+);
 const ios = /Mac|iPhone|iPad/.test(navigator.platform);
 const canVisit = (where: 'back' | 'forward') =>
   computed(() => {
