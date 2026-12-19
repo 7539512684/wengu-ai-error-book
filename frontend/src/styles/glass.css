@@ -765,3 +765,25 @@
     animation: none !important;
   }
 }
+
+/* ── Home light stage follows the login page's cool campus daylight ──────── */
+:root:not(.dark) .wg .home-workspace {
+  background-color: #e5edf5;
+  background-image:
+    radial-gradient(50vmax 42vmax at 2% 0%, #b8d1e878, transparent 68%),
+    radial-gradient(46vmax 38vmax at 98% 4%, #f7fbffd9, transparent 72%),
+    radial-gradient(52vmax 44vmax at 96% 96%, #c8dbf070, transparent 72%),
+    radial-gradient(46vmax 40vmax at 4% 96%, #eef6fca6, transparent 74%);
+}
+:root:not(.dark) .wg .home-workspace .workspace-body {
+  background-color: #e8eff6;
+  background-image:
+    linear-gradient(180deg, #f6fafdd9 0%, #edf3f94d 40%, #e4edf68c 100%),
+    radial-gradient(46vmax 38vmax at 6% 4%, #bcd4eb73, transparent 68%),
+    radial-gradient(44vmax 36vmax at 96% 8%, #f8fbfed9, transparent 72%),
+    radial-gradient(48vmax 40vmax at 92% 94%, #c7dcf170, transparent 72%),
+    radial-gradient(42vmax 34vmax at 6% 94%, #eff6fca6, transparent 74%);
+}
+:root:not(.dark) .wg .home-workspace .shell-header {
+  background: linear-gradient(180deg, #f2f7fce0 0%, #eef4fa8c 100%);
+}

@@ -2,12 +2,12 @@
 .wg.account-bg {
   --login-ink: #12242f;
   --login-label: #112530;
-  --login-soft: #536b7a;
-  --login-icon: #345362;
-  --login-link: #297583;
-  --login-teal: #2f7886;
-  --login-teal-hi: #3e96a4;
-  --login-teal-deep: #235f6c;
+  --login-soft: #566c80;
+  --login-icon: #38556c;
+  --login-link: #2f6490;
+  --login-accent: #376a93;
+  --login-accent-hi: #4c82ad;
+  --login-accent-deep: #274f70;
   --login-rim: rgba(255, 255, 255, 0.84);
   --login-spring: cubic-bezier(0.2, 0.9, 0.25, 1.22);
   display: block;
@@ -22,10 +22,10 @@
   --login-label: #eef5fb;
   --login-soft: #b8c9d7;
   --login-icon: #d2e1ec;
-  --login-link: #92dce6;
-  --login-teal: #2e7d8b;
-  --login-teal-hi: #43a0ae;
-  --login-teal-deep: #20606d;
+  --login-link: #a7d0ef;
+  --login-accent: #3d719a;
+  --login-accent-hi: #5289b4;
+  --login-accent-deep: #2b5678;
   --login-rim: rgba(255, 255, 255, 0.26);
   background: #0d151d;
 }
@@ -34,11 +34,11 @@
   min-width: 0;
 }
 .wg .login {
-  --td-brand-color: var(--login-teal);
-  --td-brand-color-hover: var(--login-teal-hi);
-  --td-brand-color-focus: var(--login-teal);
-  --td-brand-color-active: var(--login-teal-deep);
-  --td-brand-color-disabled: #9db8bd;
+  --td-brand-color: var(--login-accent);
+  --td-brand-color-hover: var(--login-accent-hi);
+  --td-brand-color-focus: var(--login-accent);
+  --td-brand-color-active: var(--login-accent-deep);
+  --td-brand-color-disabled: #9db4c8;
   --td-text-color-primary: var(--login-label);
   --td-text-color-secondary: var(--login-soft);
   position: relative;
@@ -196,11 +196,11 @@
   transition: color 180ms ease, text-shadow 180ms ease;
 }
 .wg .login .link:hover {
-  color: var(--login-teal-deep);
-  text-shadow: 0 0 14px color-mix(in srgb, var(--login-teal) 34%, transparent);
+  color: var(--login-accent-deep);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--login-accent) 34%, transparent);
 }
 :root.dark .wg .login .link:hover {
-  color: #b6eef5;
+  color: #c2e1f7;
 }
 .wg .login .remember-email {
   color: var(--login-label);
@@ -232,12 +232,12 @@
 }
 .wg .login .remember-email.t-is-checked .t-checkbox__input {
   border-color: rgba(255, 255, 255, 0.6);
-  background: linear-gradient(135deg, #3d8e9b 0%, #2e7684 48%, #23606c 100%);
+  background: linear-gradient(135deg, #4479a2 0%, #355f85 48%, #284c6c 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.62),
     inset 0 -1px 0 rgba(0, 0, 0, 0.22),
-    0 5px 12px -5px rgba(18, 66, 78, 0.6),
-    0 0 12px -4px rgba(62, 152, 168, 0.55);
+    0 5px 12px -5px rgba(19, 48, 70, 0.6),
+    0 0 12px -4px rgba(68, 124, 168, 0.55);
 }
 .wg .login .remember-email .t-checkbox__input svg {
   color: #fff;
@@ -251,7 +251,7 @@
 }
 :root.dark .wg .login .remember-email.t-is-checked .t-checkbox__input {
   border-color: rgba(255, 255, 255, 0.34);
-  background: linear-gradient(135deg, #3e96a4 0%, #2e7e8c 48%, #20616e 100%);
+  background: linear-gradient(135deg, #4b83ad 0%, #396b92 48%, #29506f 100%);
 }
 .wg .login .account-form > .center {
   margin-top: 1px;
@@ -345,15 +345,15 @@
   opacity: 0.9;
 }
 .wg.account-bg .login .input-wrap:focus-within {
-  border-color: rgba(141, 214, 224, 0.95);
+  border-color: rgba(143, 194, 232, 0.95);
   transform: translateY(-1px) scale(1.006);
   box-shadow:
-    0 0 0 3px rgba(49, 124, 137, 0.2),
+    0 0 0 3px rgba(58, 108, 150, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 1),
     inset 0 0 0 1px rgba(255, 255, 255, 0.36),
     inset 0 -12px 20px -16px rgba(28, 62, 86, 0.4),
     0 16px 30px -15px rgba(12, 35, 55, 0.48),
-    0 0 22px -8px rgba(55, 145, 160, 0.45);
+    0 0 22px -8px rgba(62, 125, 172, 0.45);
 }
 .wg.account-bg .login .input-wrap:focus-within::before {
   opacity: 0.95;
@@ -367,7 +367,7 @@
   transition: color 200ms ease, transform 260ms var(--login-spring);
 }
 .wg .login .input-wrap:focus-within > svg {
-  color: var(--login-teal);
+  color: var(--login-accent);
   transform: scale(1.06);
 }
 .wg .login .input-wrap input {
@@ -383,7 +383,7 @@
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  caret-color: var(--login-teal);
+  caret-color: var(--login-accent);
 }
 .wg .login .input-wrap input:focus,
 .wg .login .input-wrap input:focus-visible {
@@ -397,7 +397,7 @@
 .wg .login .input-wrap input:-webkit-autofill:hover,
 .wg .login .input-wrap input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--login-ink);
-  caret-color: var(--login-teal);
+  caret-color: var(--login-accent);
   transition: background-color 99999s ease-out 0s;
 }
 .wg .login .input-wrap .iconbtn {
@@ -410,7 +410,7 @@
   transition: background-color 180ms ease, color 180ms ease, transform 260ms var(--login-spring);
 }
 .wg .login .input-wrap .iconbtn:hover {
-  color: var(--login-teal);
+  color: var(--login-accent);
   background: rgba(255, 255, 255, 0.42);
 }
 .wg .login .input-wrap .iconbtn:active {
@@ -436,17 +436,17 @@
   font-size: 16px;
   font-weight: 650;
   letter-spacing: 0.045em;
-  text-shadow: 0 1px 2px rgba(8, 38, 47, 0.35);
+  text-shadow: 0 1px 2px rgba(10, 30, 48, 0.35);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0) 65%),
-    linear-gradient(135deg, #36828f 0%, #2d7481 46%, #235d69 100%);
+    linear-gradient(135deg, #46789f 0%, #39698f 46%, #2b5070 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.64),
     inset 0 -1px 0 rgba(0, 0, 0, 0.24),
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 16px 30px -14px rgba(15, 58, 70, 0.62),
-    0 4px 10px -4px rgba(15, 58, 70, 0.32),
-    0 0 24px -12px rgba(61, 152, 168, 0.7);
+    0 16px 30px -14px rgba(16, 42, 64, 0.62),
+    0 4px 10px -4px rgba(16, 42, 64, 0.32),
+    0 0 24px -12px rgba(68, 128, 176, 0.7);
   -webkit-backdrop-filter: blur(10px) saturate(160%);
   backdrop-filter: blur(10px) saturate(160%);
   -webkit-backdrop-filter: blur(10px) saturate(160%) url(#lens-action);
@@ -491,14 +491,14 @@
   filter: brightness(1.07) saturate(1.06);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 65%),
-    linear-gradient(135deg, #3d8b98 0%, #327d8a 46%, #276774 100%);
+    linear-gradient(135deg, #4e84ad 0%, #3f739a 46%, #305a7c 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.74),
     inset 0 -1px 0 rgba(0, 0, 0, 0.22),
     inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 20px 34px -14px rgba(15, 58, 70, 0.68),
-    0 6px 12px -4px rgba(15, 58, 70, 0.34),
-    0 0 34px -10px rgba(74, 170, 186, 0.82);
+    0 20px 34px -14px rgba(16, 42, 64, 0.68),
+    0 6px 12px -4px rgba(16, 42, 64, 0.34),
+    0 0 34px -10px rgba(84, 146, 194, 0.82);
 }
 .wg.account-bg .login .account-form .primary:active:enabled {
   transform: translateY(0) scale(0.982);
@@ -522,7 +522,7 @@
   color: #b42318;
 }
 .wg .login .account-form :is(button, a, .remember-email):focus-visible {
-  outline: 2px solid rgba(61, 152, 168, 0.82);
+  outline: 2px solid rgba(61, 124, 173, 0.84);
   outline-offset: 3px;
 }
 .wg .login .account-form .remember-email:focus-visible {
@@ -572,9 +572,9 @@
 }
 :root.dark .wg .login-panel::before {
   background:
-    radial-gradient(48% 36% at 20% 30%, rgba(70, 160, 178, 0.22), transparent 72%),
+    radial-gradient(48% 36% at 20% 30%, rgba(74, 138, 196, 0.22), transparent 72%),
     radial-gradient(42% 34% at 86% 22%, rgba(74, 116, 170, 0.24), transparent 72%),
-    radial-gradient(46% 36% at 78% 84%, rgba(52, 120, 134, 0.2), transparent 74%);
+    radial-gradient(46% 36% at 78% 84%, rgba(58, 110, 160, 0.2), transparent 74%);
 }
 :root.dark .wg .login-art .mark {
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.46));
@@ -596,14 +596,14 @@
   border-color: rgba(255, 255, 255, 0.38);
 }
 :root.dark .wg.account-bg .login .input-wrap:focus-within {
-  border-color: rgba(137, 220, 231, 0.82);
+  border-color: rgba(144, 195, 232, 0.82);
   box-shadow:
-    0 0 0 3px rgba(74, 164, 180, 0.24),
+    0 0 0 3px rgba(70, 130, 176, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.42),
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     inset 0 -12px 20px -16px rgba(0, 0, 0, 0.7),
     0 18px 32px -18px rgba(0, 0, 0, 0.78),
-    0 0 24px -8px rgba(72, 170, 188, 0.38);
+    0 0 24px -8px rgba(72, 138, 186, 0.38);
 }
 :root.dark .wg .login .input-wrap .iconbtn:hover {
   background: rgba(255, 255, 255, 0.12);
@@ -612,18 +612,18 @@
   border-color: rgba(255, 255, 255, 0.28);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0) 65%),
-    linear-gradient(135deg, #398894 0%, #2c7683 46%, #205c68 100%);
+    linear-gradient(135deg, #467ba3 0%, #36688f 46%, #264c6b 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.48),
     inset 0 -1px 0 rgba(0, 0, 0, 0.36),
     inset 0 0 0 1px rgba(255, 255, 255, 0.08),
     0 18px 34px -16px rgba(0, 0, 0, 0.82),
-    0 0 30px -10px rgba(63, 158, 174, 0.55);
+    0 0 30px -10px rgba(74, 140, 188, 0.55);
 }
 :root.dark .wg.account-bg .login .account-form .primary:hover:enabled {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0) 65%),
-    linear-gradient(135deg, #41909c 0%, #33808d 46%, #266f7c 100%);
+    linear-gradient(135deg, #4e86ae 0%, #3c729a 46%, #2b5576 100%);
 }
 :root.dark .wg .login .account-form .mini-hint.danger {
   background: rgba(40, 20, 22, 0.6);

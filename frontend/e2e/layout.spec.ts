@@ -349,6 +349,7 @@ test('登录页使用校园照片分栏与液态玻璃控件，暗色和手机�
       buttonRadius: buttonStyle.borderRadius,
       buttonBackdrop: buttonStyle.backdropFilter,
       buttonBg: buttonStyle.backgroundImage,
+      linkColor: getComputedStyle(document.querySelector('.account-form .link')!).color,
       cardBorder: getComputedStyle(document.querySelector('.login-page')!).borderTopWidth,
     };
   });
@@ -361,6 +362,8 @@ test('登录页使用校园照片分栏与液态玻璃控件，暗色和手机�
   expect(design.buttonBackdrop).toContain('blur');
   expect(design.buttonBackdrop).toContain('lens-action');
   expect(design.buttonBg).toContain('linear-gradient');
+  expect(design.buttonBg).toContain('rgb(70, 120, 159)');
+  expect(design.linkColor).toBe('rgb(47, 100, 144)');
   expect(design.cardBorder).toBe('0px');
 
   await page.locator('.remember-email').click();
@@ -369,7 +372,7 @@ test('登录页使用校园照片分栏与液态玻璃控件，暗色和手机�
     await page
       .locator('.remember-email .t-checkbox__input')
       .evaluate((el) => getComputedStyle(el).backgroundImage),
-  ).toContain('linear-gradient');
+  ).toContain('rgb(68, 121, 162)');
   await page.locator('input[name=email]').focus();
   expect(
     await page.locator('input[name=email]').evaluate((el) => getComputedStyle(el).outlineStyle),
@@ -384,6 +387,33 @@ test('登录页使用校园照片分栏与液态玻璃控件，暗色和手机�
   await expect(page.locator('html')).toHaveClass(/dark/);
   await expect(page.locator('.login-art .mark-dark')).toBeVisible();
   await fitsScreen(page);
+});
+
+test('首页浅色模式背景采用登录页的冷色调，深色模式保持原样', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.choices .choice').first()).toBeVisible();
+  const color = await page.evaluate(() => {
+    const body = document.querySelector('.workspace-body')!;
+    const workspace = document.querySelector('.workspace')!;
+    const header = document.querySelector('.shell-header')!;
+    return {
+      body: getComputedStyle(body).backgroundColor,
+      workspace: getComputedStyle(workspace).backgroundColor,
+      bodyImage: getComputedStyle(body).backgroundImage,
+      header: getComputedStyle(header).backgroundImage,
+    };
+  });
+  expect(color.body).toBe('rgb(232, 239, 246)');
+  expect(color.workspace).toBe('rgb(229, 237, 245)');
+  expect(color.bodyImage).toContain('linear-gradient');
+  expect(color.header).toContain('linear-gradient');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  expect(
+    await page
+      .locator('.workspace-body')
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe('rgb(24, 26, 28)');
 });
 
 test('错题本复习筛选、书架、排序和视图选择会保留到详情返回后', async ({ page }) => {
