@@ -389,7 +389,7 @@ test('登录页使用校园照片分栏与液态玻璃控件，暗色和手机�
   await fitsScreen(page);
 });
 
-test('首页浅色模式背景采用登录页的冷色调，深色模式保持原样', async ({ page }) => {
+test('首页、错题本、学习统计与个人管理的浅色背景统一为登录页冷色调', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.choices .choice').first()).toBeVisible();
   const color = await page.evaluate(() => {
@@ -404,9 +404,38 @@ test('首页浅色模式背景采用登录页的冷色调，深色模式保持�
     };
   });
   expect(color.body).toBe('rgb(232, 239, 246)');
-  expect(color.workspace).toBe('rgb(229, 237, 245)');
-  expect(color.bodyImage).toContain('linear-gradient');
+  expect(color.workspace).toBe('rgb(232, 239, 246)');
+  expect(color.bodyImage).toContain('radial-gradient');
   expect(color.header).toContain('linear-gradient');
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector('.rail')!, '::before').backgroundColor,
+    ),
+  ).toMatch(/rgba\(237, 244, 251/);
+  for (const [link, url, content] of [
+    [page.locator('.rail-link[href="#/notebooks"]'), /\/notebooks$/, '.book-content'],
+    [page.locator('.rail-link[href="#/stats"]'), /\/stats$/, '.stats-page'],
+    [page.getByRole('link', { name: '个人管理' }), /\/profile$/, '.settings'],
+  ] as const) {
+    await link.click();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator(content)).toBeVisible();
+    expect(
+      await page
+        .locator('.workspace-body')
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+    ).toBe('rgb(232, 239, 246)');
+    expect(
+      await page
+        .locator('.shell-header')
+        .evaluate((el) => getComputedStyle(el).backgroundImage),
+    ).toContain('linear-gradient');
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.querySelector('.rail')!, '::before').backgroundColor,
+      ),
+    ).toMatch(/rgba\(237, 244, 251/);
+  }
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('html')).toHaveClass(/dark/);
   expect(
