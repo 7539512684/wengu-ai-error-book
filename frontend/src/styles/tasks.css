@@ -1,0 +1,187 @@
+/* 顶部任务队列：智能解析的后台识别任务入口与任务面板。 */
+.wg .task-queue {
+  position: relative;
+  flex: none;
+}
+.wg .page-heading > .task-queue {
+  align-self: center;
+}
+.wg .task-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--wg-border);
+  border-radius: 10px;
+  background: var(--wg-surface);
+  color: var(--wg-text-muted);
+  font-family: var(--wg-font-sans);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--wg-dur-hover),
+    border-color var(--wg-dur-hover),
+    color var(--wg-dur-hover);
+}
+.wg .task-trigger:hover,
+.wg .task-trigger[aria-expanded='true'] {
+  background: var(--wg-surface-soft);
+  border-color: var(--wg-border-strong);
+  color: var(--wg-text);
+}
+.wg .task-trigger .lucide {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+.wg .task-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wg-accent-text);
+}
+.wg .task-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(300px, calc(100vw - 24px));
+  padding: 8px;
+  border: 1px solid var(--wg-border);
+  border-radius: 14px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  box-shadow: var(--wg-shadow-menu);
+  white-space: normal;
+  text-align: left;
+}
+.wg .task-panel h3 {
+  margin: 0;
+  padding: 4px 8px 8px;
+  font-family: var(--wg-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--wg-text-muted);
+}
+.wg .task-list {
+  display: grid;
+  gap: 2px;
+  max-height: min(360px, 55dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wg .task-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-family: var(--wg-font-sans);
+  text-align: left;
+  color: var(--wg-text);
+}
+.wg .task-row:hover,
+.wg .task-row:focus-visible {
+  background: var(--wg-surface-soft);
+}
+.wg .task-row.static {
+  cursor: default;
+}
+.wg .task-row.static:hover {
+  background: transparent;
+}
+.wg .task-row.is-failed .task-icon {
+  background: var(--wg-error-bg);
+  color: var(--wg-error-text);
+}
+.wg .task-row.is-failed .task-copy small {
+  color: var(--wg-error-text);
+}
+.wg .task-row.is-done .task-copy small {
+  color: var(--wg-success-text);
+}
+.wg .task-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--wg-accent);
+  color: var(--wg-accent-ink);
+}
+.wg .task-icon .lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.wg .task-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.wg .task-copy b {
+  display: block;
+  overflow: hidden;
+  font-family: var(--wg-font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg .task-copy small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--wg-text-muted);
+}
+.wg .task-empty {
+  margin: 0;
+  padding: 14px 10px;
+  font-family: var(--wg-font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--wg-text-muted);
+}
+
+@media (max-width: 1060px) {
+  .wg .task-trigger {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .wg .task-trigger span {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .wg .task-trigger {
+    width: 44px;
+    height: 44px;
+    background: none;
+  }
+  .wg .task-trigger .lucide {
+    width: 20px;
+    height: 20px;
+  }
+  .wg .task-dot {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+  }
+  .wg .task-panel {
+    position: fixed;
+    top: calc(var(--bar) + 8px);
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}

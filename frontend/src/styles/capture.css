@@ -229,7 +229,7 @@
 }
 .wg .capture-modal .pick-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .wg .capture-modal .pick-btn {
@@ -336,6 +336,7 @@
   border-radius: 10px;
   background: transparent;
   font-size: 13px;
+  cursor: pointer;
 }
 .wg .capture-modal .queue-row.on {
   border-color: color-mix(in srgb, var(--wg-accent-text) 40%, var(--wg-border));

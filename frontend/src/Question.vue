@@ -4,7 +4,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router';
 import {
   ArrowRight,
-  Camera,
   Check,
   Crop,
   FolderOpen,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-vue-next';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
+import { storeToRefs } from 'pinia';
 import Modal from './Modal.vue';
 import {
   api,
@@ -36,65 +36,75 @@ import {
   type DialogState,
 } from './state';
 import { example, type Note } from './model';
-import { photo, toPhoto, createReader } from './image';
+import { toPhoto } from './image';
+import { useCaptureStore, type CaptureItem } from './stores/capture';
+import { useSolveStore, type SolveTask } from './stores/solve';
 import FormulaPreview from './components/FormulaPreview.vue';
 import XiaowenImage from './components/XiaowenImage.vue';
 import { useUnsaved } from './useUnsaved';
 import { joinSpeech, useSpeech } from './useSpeech';
 
-type Item = {
-  id: number;
-  name: string;
-  size: number;
-  image: string;
-  status: 'pending' | 'reading' | 'done' | 'failed';
-  progress: number;
-  questionText: string;
-  wrongAnswerText: string;
-  error?: string;
-};
-
-// Every page keeps a decoded image in memory, so a folder upload needs a ceiling.
-const LIMIT = 12;
-
 const { input } = defineProps<{ input: DialogState }>();
 const router = useRouter();
+const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 
-const tab = ref<'photo' | 'manual'>(input.type === 'photo' ? 'photo' : 'manual');
-const items = ref<Item[]>([]);
-const activeId = ref(0);
-const q = ref(input.initial.questionText);
-const wrong = ref(input.initial.wrongAnswerText);
-const image = ref(input.initial.originalImageUrl);
+const capture = useCaptureStore();
+const solve = useSolveStore();
+const { items, activeId, active, adding, reading } = storeToRefs(capture);
+// 只在以图片识别打开弹窗时接回后台任务；文字录入仍是一份独立表单。
+const restored = input.type === 'photo' && capture.hasTask ? capture.snapshot : null;
+if (input.type === 'photo' && !capture.hasTask) capture.resetIdle();
+const tab = ref<'photo' | 'manual'>(restored?.tab ?? (input.type === 'photo' ? 'photo' : 'manual'));
+const attached = ref(input.type === 'photo' || tab.value === 'photo');
+const q = ref(restored?.q ?? input.initial.questionText);
+const wrong = ref(restored?.wrong ?? input.initial.wrongAnswerText);
+const image = ref(restored?.image ?? input.initial.originalImageUrl);
 const crop = ref(false),
   cropReady = ref(false),
   dragging = ref(false);
 const original = ref<HTMLImageElement>(),
   picker = ref<HTMLInputElement>(),
   folder = ref<HTMLInputElement>(),
-  camera = ref<HTMLInputElement>(),
   manualInput = ref<HTMLTextAreaElement>();
-const working = ref<'' | 'image' | 'solve'>('');
-const reading = ref(false);
-const error = ref('');
-const errorCode = ref('');
+const working = ref<'' | 'manual' | 'photo'>('');
+const foregroundTaskId = ref<number | null>(null);
+const manualError = ref('');
+const manualErrorCode = ref('');
+const error = computed<string>({
+  get: () => (tab.value === 'photo' ? capture.error : manualError.value),
+  set: (value) => {
+    if (tab.value === 'photo') capture.error = value;
+    else manualError.value = value;
+  },
+});
+const errorCode = computed<string>({
+  get: () => (tab.value === 'photo' ? capture.errorCode : manualErrorCode.value),
+  set: (value) => {
+    if (tab.value === 'photo') capture.errorCode = value;
+    else manualErrorCode.value = value;
+  },
+});
 
-const busy = computed(() => !!working.value || reading.value);
+const solving = computed(() => !!working.value);
+const modalBusy = computed(() => working.value === 'manual');
+const busy = computed(
+  () => solving.value || (tab.value === 'photo' && (adding.value || reading.value)),
+);
 // 真正等待 /tutor/solve 返回时才展示分析中状态；不伪造进度或思考步骤。
-const solving = computed(() => working.value === 'solve');
-const active = computed(() => items.value.find((item) => item.id === activeId.value) || items.value[0]);
 const workingLabel = computed(() =>
-  working.value === 'solve'
+  solving.value
     ? user.value?.configured
       ? t.value.solving
       : t.value.localCalculatingWait
-    : working.value === 'image'
+    : tab.value === 'photo' && adding.value
       ? t.value.imageWait
-      : t.value.ocrBusy,
+      : tab.value === 'photo' && reading.value
+        ? t.value.ocrBusy
+        : '',
 );
 const dirty = computed(
   () =>
-    items.value.length > 0 ||
+    (attached.value && items.value.length > 0) ||
     q.value !== input.initial.questionText ||
     wrong.value !== input.initial.wrongAnswerText ||
     image.value !== input.initial.originalImageUrl,
@@ -107,7 +117,7 @@ const canClose = useUnsaved(
 // 图片识别：选择图片 → 识别与校对 → 解析。文字输入没有虚构的核对步骤。
 const photoSteps = computed(() => [t.value.scanSelect, t.value.stepRecognize, t.value.solveNow]);
 const stepIndex = computed(() => {
-  if (working.value === 'solve') return 2;
+  if (solving.value) return 2;
   return items.value.length ? 1 : 0;
 });
 
@@ -167,6 +177,21 @@ const canSubmit = computed(() => {
   if (!(item.questionText || '').trim()) return false;
   return !!user.value?.configured || localSupports(item.questionText);
 });
+// Only the page being read blocks the main button; a finished page can be solved while the
+// remaining pages continue recognizing.
+const primaryBusy = computed(
+  () =>
+    solving.value ||
+    (tab.value === 'photo' && capture.busy && active.value?.status !== 'done'),
+);
+const primaryDisabled = computed(() => {
+  if (solving.value) return true;
+  if (tab.value === 'manual') return !canSubmit.value;
+  const item = active.value;
+  if (!item) return true;
+  if (item.status !== 'done' && capture.busy) return true;
+  return !canSubmit.value;
+});
 const parseNotice = computed<{ kind: 'info' | 'warn'; text: string; direct?: boolean } | null>(() => {
   if (user.value?.configured) return null;
   if (tab.value === 'photo' && active.value?.status !== 'done') return null;
@@ -193,8 +218,11 @@ const speechError = computed(() =>
 );
 
 function clearError() {
-  error.value = '';
-  errorCode.value = '';
+  if (tab.value === 'photo') capture.clearErrors();
+  else {
+    manualError.value = '';
+    manualErrorCode.value = '';
+  }
 }
 function insertSpeech(text: string) {
   const el = manualInput.value;
@@ -230,23 +258,23 @@ function switchTab(next: 'photo' | 'manual') {
       if (!wrong.value.trim()) wrong.value = active.value.wrongAnswerText;
     }
   }
-  clearError();
+  capture.clearErrors();
+  manualError.value = '';
+  manualErrorCode.value = '';
   tab.value = next;
+  if (next === 'photo') attached.value = true;
 }
 watch(tab, (value) => {
   if (value !== 'manual' && speech.listening.value) speech.stop();
 });
 
 let cropper: Cropper | undefined;
-let reader: Awaited<ReturnType<typeof createReader>> | undefined;
-let current: Item | undefined;
 let mounted = true;
-let seq = 0;
 
 function size(bytes: number) {
   return bytes > 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
 }
-function statusLabel(item: Item) {
+function statusLabel(item: CaptureItem) {
   if (item.status === 'reading')
     return item.progress > 0 ? t.value.queueReading + ' ' + Math.round(item.progress * 100) + '%' : t.value.queueReading + '…';
   if (item.status === 'done') return t.value.queueDone;
@@ -259,12 +287,12 @@ const footerError = computed(() => {
     return '';
   return error.value;
 });
-function width(item: Item) {
+function width(item: CaptureItem) {
   if (item.status === 'done') return '100%';
   if (item.status === 'reading') return Math.round(item.progress * 100) + '%';
   return '0%';
 }
-function selectItem(item: Item) {
+function selectItem(item: CaptureItem) {
   activeId.value = item.id;
   error.value = item.error || '';
   errorCode.value = '';
@@ -276,100 +304,50 @@ function setActive(key: 'questionText' | 'wrongAnswerText', event: Event) {
 }
 
 async function close() {
-  if (crop.value) end();
-  else if (await canClose()) dialog.value = null;
-}
-
-async function readItem(item: Item) {
-  item.status = 'reading';
-  item.progress = 0;
-  item.error = '';
-  if (active.value?.id === item.id) {
-    error.value = '';
-    errorCode.value = '';
+  if (crop.value) {
+    end();
+    return;
   }
-  try {
-    if (user.value?.configured) {
-      const result = await api<Note>('/tutor/read', 'POST', {
-        originalImageUrl: item.image,
-        lang: lang.value,
+  // 识别或图片解析进行中直接收起弹窗，任务继续在后台运行，已选图片和校对内容保留在 snapshot 中。
+  if (tab.value === 'photo' && (capture.busy || working.value === 'photo')) {
+    if (capture.hasTask) {
+      capture.saveSnapshot({
+        tab: tab.value,
+        q: q.value,
+        wrong: wrong.value,
+        image: image.value,
+        context: clone(input.initial),
       });
-      item.questionText = result.questionText;
-      item.wrongAnswerText = result.wrongAnswerText;
-    } else {
-      reader ??= await createReader((ratio) => {
-        if (current) current.progress = ratio;
-      });
-      item.questionText = await reader.read(item.image);
     }
-    item.status = 'done';
-  } catch (e) {
-    item.status = 'failed';
-    item.error = failure(e);
-    if (active.value?.id === item.id) {
-      error.value = item.error;
-      errorCode.value = e instanceof Error ? e.message : '';
-    }
+    dialog.value = null;
+    return;
+  }
+  if (await canClose()) {
+    if (attached.value) capture.discard();
+    dialog.value = null;
   }
 }
 
-// Recognition runs page by page so the queue always shows which page is being read.
-async function readPending() {
-  if (reading.value) return;
-  reading.value = true;
-  try {
-    if (!(await authorize()) || !mounted) return;
-    for (const item of items.value) {
-      if (!mounted) return;
-      if (item.status === 'done' || item.status === 'reading') continue;
-      current = item;
-      await readItem(item);
-    }
-  } finally {
-    reading.value = false;
-    current = undefined;
+// 离开弹窗去解析或录入时，只带走当前这张图；未处理的图片继续留在任务队列。
+function preserveRemaining() {
+  if (!attached.value) return;
+  if (capture.hasTask) {
+    capture.saveSnapshot({
+      tab: 'photo',
+      q: q.value,
+      wrong: wrong.value,
+      image: image.value,
+      context: clone(input.initial),
+    });
+  } else {
+    capture.discard();
   }
 }
 
 async function addFiles(list: FileList | File[] | null | undefined) {
   dragging.value = false;
-  if (!list || busy.value || crop.value) return;
-  const files = Array.from(list).filter((file) => file.type.startsWith('image/'));
-  if (!files.length) {
-    error.value = t.value.imgError;
-    return;
-  }
-  const room = LIMIT - items.value.length;
-  if (room <= 0) {
-    error.value = t.value.queueLimit;
-    return;
-  }
-  // Keep the overflow warning visible while the accepted pages are still being decoded.
-  error.value = files.length > room ? t.value.queueLimit : '';
-  errorCode.value = '';
-  working.value = 'image';
-  try {
-    for (const file of files.slice(0, room)) {
-      try {
-        items.value.push({
-          id: ++seq,
-          name: file.name,
-          size: file.size,
-          image: await photo(file),
-          status: 'pending',
-          progress: 0,
-          questionText: '',
-          wrongAnswerText: '',
-        });
-      } catch (e) {
-        error.value = failure(e);
-      }
-    }
-  } finally {
-    working.value = '';
-  }
-  if (!items.value.some((item) => item.id === activeId.value)) activeId.value = items.value[0]?.id ?? 0;
-  if (items.value.length) void readPending();
+  if (!list || busy.value || crop.value || tab.value !== 'photo') return;
+  await capture.addFiles(list);
 }
 
 function pick(e: Event) {
@@ -395,31 +373,25 @@ function paste(e: ClipboardEvent) {
 onMounted(() => document.addEventListener('paste', paste));
 onBeforeUnmount(() => {
   mounted = false;
+  solve.background(input.seq);
   document.removeEventListener('paste', paste);
   cropper?.destroy();
   speech.release();
-  void reader?.dispose();
 });
 
-function removeItem(item: Item) {
+function removeItem(item: CaptureItem) {
   if (busy.value) return;
-  items.value = items.value.filter((entry) => entry.id !== item.id);
-  if (activeId.value === item.id) {
-    activeId.value = items.value[0]?.id ?? 0;
-    clearError();
-  }
+  const wasActive = activeId.value === item.id;
+  capture.removeItem(item);
+  if (wasActive) clearError();
 }
 
-async function reread(item: Item) {
+async function reread(item: CaptureItem) {
   if (busy.value) return;
   if (item.questionText && !(await ask(t.value.replaceInput, t.value.shell.replace, true))) return;
-  item.status = 'pending';
-  item.progress = 0;
-  item.questionText = '';
-  item.wrongAnswerText = '';
-  item.error = '';
+  capture.requeue(item);
   clearError();
-  void readPending();
+  void capture.readPending();
 }
 
 async function begin() {
@@ -484,7 +456,7 @@ function end(apply = false) {
   crop.value = false;
   error.value = '';
   errorCode.value = '';
-  if (apply && item) void readPending();
+  if (apply && item) void capture.readPending();
 }
 
 async function sample() {
@@ -499,6 +471,11 @@ function toDirect() {
   const item = tab.value === 'photo' ? active.value : undefined;
   const questionText = (item ? item.questionText : q.value).trim();
   const wrongAnswerText = (item ? item.wrongAnswerText : wrong.value).trim();
+  if (item) {
+    capture.removeItem(item);
+    capture.clearErrors();
+  }
+  preserveRemaining();
   open('edit', {
     ...(input.initial.subject ? { subject: input.initial.subject, folder: input.initial.folder } : {}),
     questionText,
@@ -507,42 +484,128 @@ function toDirect() {
   });
 }
 
+function restoreTaskItem(task: SolveTask) {
+  capture.restoreItem({
+    name: task.name,
+    size: task.size,
+    image: task.image,
+    questionText: task.questionText,
+    wrongAnswerText: task.wrongAnswerText,
+  });
+}
+
+async function handleForegroundSolve() {
+  const id = foregroundTaskId.value;
+  if (id == null || !mounted) return;
+  const task = solve.tasks.find((entry) => entry.id === id);
+  if (!task || task.status === 'running' || !task.foreground) return;
+  if (task.status === 'done' && task.result) {
+    const result = task.result;
+    solve.remove(task.id);
+    foregroundTaskId.value = null;
+    working.value = '';
+    activeNote.value = result;
+    preserveRemaining();
+    dialog.value = null;
+    await nextTick();
+    await router.push('/notes/' + result.id);
+  } else if (task.status === 'failed') {
+    restoreTaskItem(task);
+    solve.remove(task.id);
+    foregroundTaskId.value = null;
+    working.value = '';
+    error.value = task.error || t.value.failed;
+    errorCode.value = task.errorCode || '';
+  }
+}
+
+watch(
+  () => {
+    const id = foregroundTaskId.value;
+    if (id == null) return '';
+    const task = solve.tasks.find((entry) => entry.id === id);
+    return task ? `${task.id}:${task.status}` : '';
+  },
+  () => {
+    void handleForegroundSolve();
+  },
+);
+
+async function startPhotoSolve(item: CaptureItem, questionText: string) {
+  working.value = 'photo';
+  try {
+    if (!(await authorize()) || !mounted) {
+      working.value = '';
+      return;
+    }
+    const task = solve.start({
+      owner: input.seq,
+      foreground: true,
+      questionText,
+      wrongAnswerText: (item.wrongAnswerText || '').trim(),
+      image: item.image,
+      name: item.name,
+      size: item.size,
+      context: clone(input.initial),
+    });
+    foregroundTaskId.value = task.id;
+    capture.detachItem(item);
+    capture.clearErrors();
+    preserveRemaining();
+  } catch (e) {
+    working.value = '';
+    error.value = failure(e);
+    errorCode.value = e instanceof Error ? e.message : '';
+  }
+}
+
 async function submit() {
-  if (busy.value) return;
+  if (solving.value) return;
   if (crop.value) return;
   error.value = '';
   errorCode.value = '';
-  const item = tab.value === 'photo' ? active.value : undefined;
   if (tab.value === 'photo') {
+    const item = active.value;
     if (!item) return;
     if (item.status !== 'done') {
-      void readPending();
+      if (capture.busy) return;
+      void capture.readPending();
       return;
     }
-  } else if (!q.value.trim()) return;
-  const questionText = (item ? item.questionText : q.value).trim();
-  if (!questionText) {
-    error.value = t.value.ocrFailed;
+    const questionText = (item.questionText || '').trim();
+    if (!questionText) {
+      error.value = t.value.ocrFailed;
+      return;
+    }
+    if (!user.value?.configured && !localSupports(questionText)) {
+      error.value = t.value.localUnsupported;
+      errorCode.value = 'localError';
+      return;
+    }
+    await startPhotoSolve(item, questionText);
     return;
   }
+  if (!q.value.trim()) return;
+  const questionText = q.value.trim();
   if (!user.value?.configured && !localSupports(questionText)) {
     error.value = t.value.localUnsupported;
     errorCode.value = 'localError';
     return;
   }
-  working.value = 'solve';
+  working.value = 'manual';
   try {
     if (!(await authorize()) || !mounted) return;
     const result = await api<Note>('/tutor/solve', 'POST', {
       ...(input.initial.subject ? { subject: input.initial.subject, folder: input.initial.folder } : {}),
       questionText,
-      wrongAnswerText: (item ? item.wrongAnswerText : wrong.value).trim(),
-      originalImageUrl: item ? item.image : image.value,
+      wrongAnswerText: wrong.value.trim(),
+      originalImageUrl: image.value,
       lang: lang.value,
     });
     if (!mounted) return;
     // 先更新当前题目，结果页可直接显示本次最新的解析，不会短暂读到旧草稿。
     activeNote.value = result;
+    preserveRemaining();
     dialog.value = null;
     await nextTick();
     await router.push('/notes/' + result.id);
@@ -558,13 +621,12 @@ async function submit() {
   <Modal
     class="study-modal capture-modal upload-modal"
     :title="t.smartParse"
-    :busy="busy"
+    :busy="modalBusy"
     :error="footerError"
     @close="close"
   >
     <input ref="picker" hidden type="file" accept="image/*" multiple @change="pick" />
     <input ref="folder" hidden type="file" webkitdirectory multiple @change="pick" />
-    <input ref="camera" hidden type="file" accept="image/*" capture="environment" @change="pick" />
 
     <template v-if="solving">
       <div class="solve-stage" role="status" aria-live="polite">
@@ -656,9 +718,6 @@ async function submit() {
               <button type="button" class="pick-btn" :disabled="busy" @click="folder?.click()">
                 <FolderOpen aria-hidden="true" />{{ t.pickFolder }}
               </button>
-              <button type="button" class="pick-btn" :disabled="busy" @click="camera?.click()">
-                <Camera aria-hidden="true" />{{ t.capture }}
-              </button>
             </div>
             <p class="image-rules">{{ t.imageRules }}</p>
             <p class="ocr-tip"><Info aria-hidden="true" />{{ t.ocrHint }}</p>
@@ -688,8 +747,14 @@ async function submit() {
                 </button>
               </div>
               <ul class="upload-queue">
-                <li v-for="item in items" :key="item.id" class="queue-row" :class="{ on: item.id === active?.id }">
-                  <button type="button" class="queue-thumb" :aria-label="item.name" @click="selectItem(item)">
+                <li
+                  v-for="item in items"
+                  :key="item.id"
+                  class="queue-row"
+                  :class="{ on: item.id === active?.id }"
+                  @click="selectItem(item)"
+                >
+                  <button type="button" class="queue-thumb" :aria-label="item.name" @click.stop="selectItem(item)">
                     <img :src="item.image" alt="" />
                   </button>
                   <span class="queue-name"
@@ -704,7 +769,7 @@ async function submit() {
                     class="iconbtn"
                     :disabled="busy"
                     :aria-label="t.queueRemove"
-                    @click="removeItem(item)"
+                    @click.stop="removeItem(item)"
                   >
                     <X />
                   </button>
@@ -757,7 +822,7 @@ async function submit() {
                     :value="active?.questionText ?? ''"
                     rows="5"
                     maxlength="20000"
-                    :disabled="busy"
+                    :disabled="solving"
                     :placeholder="t.inputQuestionPlaceholder"
                     @input="setActive('questionText', $event)"
                   />
@@ -771,7 +836,7 @@ async function submit() {
                     rows="3"
                     maxlength="20000"
                     :placeholder="t.inputWrong"
-                    :disabled="busy"
+                    :disabled="solving"
                     @input="setActive('wrongAnswerText', $event)"
                   />
                 </label>
@@ -865,9 +930,9 @@ async function submit() {
         </button>
       </template>
       <template v-else>
-        <button type="button" class="secondary" :disabled="busy" @click="close">{{ t.cancel }}</button>
-        <button type="button" class="primary" :disabled="busy || !canSubmit" @click="submit">
-          <template v-if="busy"><LoaderCircle class="spinning" aria-hidden="true" />{{ workingLabel }}</template>
+        <button type="button" class="secondary" :disabled="modalBusy" @click="close">{{ t.cancel }}</button>
+        <button type="button" class="primary" :disabled="primaryDisabled" @click="submit">
+          <template v-if="primaryBusy"><LoaderCircle class="spinning" aria-hidden="true" />{{ workingLabel }}</template>
           <template v-else
             >{{ primaryLabel
             }}<ArrowRight v-if="tab === 'manual' || active?.status === 'done'" aria-hidden="true" /><ScanLine

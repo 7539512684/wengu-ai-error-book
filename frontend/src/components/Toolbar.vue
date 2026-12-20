@@ -5,7 +5,7 @@ import { Search } from 'lucide-vue-next';
 import { t, dialog, chatOpen } from '../state';
 import AppBrand from './AppBrand.vue';
 import GlobalSearch from './GlobalSearch.vue';
-// The bar keeps only the page heading and search. Theme lives in Profile and the account entry
+// The bar keeps the page heading and search. Theme lives in Profile and the account entry
 // stays in the sidebar, so nothing else belongs here.
 defineProps<{ small: boolean }>();
 const route = useRoute();

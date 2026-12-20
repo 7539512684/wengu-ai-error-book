@@ -8,6 +8,7 @@ import type { Summary } from '../model';
 import Sidebar from './Sidebar.vue';
 import MobileNav from './MobileNav.vue';
 import Toolbar from './Toolbar.vue';
+import TaskQueue from './TaskQueue.vue';
 import TutorLauncher from './TutorLauncher.vue';
 const layout = useLayoutStore(),
   route = useRoute(),
@@ -77,12 +78,14 @@ onBeforeUnmount(() => {
         <div class="page-heading" v-if="titleInBar">
           <h1>{{ layout.pageTitle }}</h1>
           <time v-if="route.name === 'home'" :datetime="day">{{ dayLabel }}</time>
+          <TaskQueue />
         </div>
       </Toolbar>
       <main id="main-content" ref="main" tabindex="-1">
         <div v-if="route.name !== 'home' || small" v-show="!titleInBar" class="page-heading">
           <h1 v-if="!titleInBar">{{ layout.pageTitle }}</h1>
           <time v-if="route.name === 'home'" :datetime="day">{{ dayLabel }}</time>
+          <TaskQueue v-if="!titleInBar" />
           <div id="page-actions"></div>
         </div>
         <slot />

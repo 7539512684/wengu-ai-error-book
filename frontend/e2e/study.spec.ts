@@ -145,7 +145,6 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
     transfer.items.add(new File([bytes], 'equation.png', { type: 'image/png' }));
     return transfer;
   });
-  await expect(page.locator('input[capture]')).toHaveAttribute('capture', 'environment');
   await page.locator('.drop-zone').dispatchEvent('drop', { dataTransfer: data });
   // 上传后自动逐张识别，队列显示进度。
   await expect(page.locator('.queue-row')).toHaveCount(1);
