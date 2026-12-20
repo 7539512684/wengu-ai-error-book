@@ -206,7 +206,7 @@
   border-radius: 17px;
   min-width: 0;
   padding: 20px;
-  color: white;
+  color: var(--wg-text);
 }
 /* Crossfade the printed surfaces separately. A change of label must not
    expose white through the feature during a menu switch. */
@@ -216,9 +216,8 @@
   isolation: isolate;
   border-radius: 17px;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse at 110% 120%, #8ce5ae, transparent 61%),
-    linear-gradient(135deg, #123862, #076b7e 60%, #18aeb8);
+  background: var(--wg-surface-soft);
+  box-shadow: inset 0 0 0 1px var(--wg-border);
 }
 .wg .fly-color-enter-active {
   transition: opacity var(--slide) ease;
@@ -232,17 +231,6 @@
 }
 .wg .fly-color-leave-to {
   opacity: 0;
-}
-.wg .tone-book {
-  background:
-    radial-gradient(ellipse at 88% 124%, #fdab75, transparent 58%),
-    radial-gradient(ellipse at 96% 7%, #d52a74, transparent 68%),
-    linear-gradient(138deg, #462651, #a02566 50%, #ca396c);
-}
-.wg .tone-stats {
-  background:
-    radial-gradient(ellipse at 105% 118%, #f29cbf, transparent 62%),
-    linear-gradient(140deg, #282669, #5545b1 60%, #9460d7);
 }
 .wg .fly-color:before {
   content: '';
@@ -258,6 +246,7 @@
   font-size: 12px;
   letter-spacing: 0.055em;
   font-weight: 600;
+  color: var(--wg-text-secondary);
 }
 .wg .fly-feature > div {
   width: 100%;
@@ -282,6 +271,7 @@
 .wg .fly-feature p {
   font-size: 13px;
   margin-top: 6px;
+  color: var(--wg-text-secondary);
 }
 .wg .fly-feature .fly-action {
   display: inline-flex;
@@ -290,8 +280,8 @@
   padding: 9px 16px;
   min-height: 38px;
   border-radius: 40px;
-  color: #131619;
-  background: white;
+  color: var(--wg-on-primary);
+  background: var(--wg-primary);
   font-weight: 600;
   font-size: 14px;
   line-height: 1.35;
@@ -299,10 +289,10 @@
 }
 .wg .fly-action:enabled:hover,
 .wg a.fly-action:hover {
-  background: #ddfcfb;
+  background: var(--wg-primary-hover);
 }
 .wg .fly-action:focus-visible {
-  outline-color: white;
+  outline-color: var(--wg-accent-text);
 }
 .wg .fly-action .lucide {
   width: 16px;

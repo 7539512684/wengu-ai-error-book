@@ -113,26 +113,33 @@ test('悬浮助手使用正式 assistantAvatar，右下角固定且打开后隐�
       right: innerWidth - r.right,
       bottom: innerHeight - r.bottom,
       bg: s.backgroundColor,
-      border: s.border,
+      border: s.borderTopWidth,
+      shadow: s.boxShadow,
       radius: s.borderRadius,
       img: img.getAttribute('src'),
       imgHeight: img.getBoundingClientRect().height,
       tip: el.querySelector('.tutor-tip')?.textContent,
+      title: el.getAttribute('title'),
     };
   });
-  expect(style.width).toBe(56);
-  expect(style.height).toBe(56);
+  expect(style.width).toBe(64);
+  expect(style.height).toBe(64);
   expect(style.right).toBe(24);
   expect(style.bottom).toBeGreaterThanOrEqual(23);
-  expect(style.bg).toBe('rgb(201, 239, 241)');
-  expect(style.border).toContain('2px');
+  expect(style.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(style.border).toBe('0px');
+  expect(style.shadow).toBe('none');
   expect(style.radius).toBe('50%');
   expect(style.img).toMatch(/assistant-avatar/);
-  expect(style.imgHeight).toBeGreaterThanOrEqual(46);
-  expect(style.imgHeight).toBeLessThanOrEqual(50);
+  expect(style.imgHeight).toBeGreaterThanOrEqual(58);
+  expect(style.imgHeight).toBeLessThanOrEqual(62);
   expect(style.tip).toBe('问问小温');
+  expect(style.title).toBeNull();
   await launcher.hover();
   await expect(page.locator('.tutor-tip')).toHaveCSS('opacity', '1');
+  // 悬停时只播放手部挥动的帧动画，整个按钮不旋转/不位移。
+  await expect(page.locator('.tutor-button img')).toHaveAttribute('src', /assistant-avatar-wave/);
+  expect(await launcher.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
   await launcher.click();
   await expect(page.locator('aside#chat')).toBeVisible();
   await expect(launcher).toHaveCount(0);

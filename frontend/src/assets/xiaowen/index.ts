@@ -6,6 +6,7 @@ import login from '../wengu/login-illustration.webp';
 import defaultImage from './default.webp';
 import homeReview from './home-review.webp';
 import assistantAvatar from './assistant-avatar.webp';
+import assistantAvatarWave from './assistant-avatar-wave.webp';
 import chatWelcome from './chat-welcome.webp';
 import welcome from './welcome.webp';
 import holdingBook from './holding-book.webp';
@@ -23,6 +24,7 @@ export const xiaowenAssets = {
   default: defaultImage,
   homeReview,
   assistantAvatar,
+  assistantAvatarWave,
   chatWelcome,
   welcome,
   holdingBook,
@@ -43,7 +45,8 @@ export const xiaowenSizes: Record<XiaowenName, readonly [number, number]> = {
   login: [1235, 911],
   default: [512, 490],
   homeReview: [512, 504],
-  assistantAvatar: [512, 491],
+  assistantAvatar: [512, 488],
+  assistantAvatarWave: [512, 488],
   chatWelcome: [512, 447],
   welcome: [512, 489],
   holdingBook: [512, 511],

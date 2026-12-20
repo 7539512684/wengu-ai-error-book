@@ -514,29 +514,26 @@
   display: grid;
   place-items: center;
   gap: 0;
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   padding: 0;
-  border: 2px solid var(--wg-fab-border);
+  border: 0;
   border-radius: 50%;
-  background: var(--wg-fab-bg);
-  box-shadow: var(--wg-shadow-soft);
+  background: transparent;
+  box-shadow: none;
   white-space: nowrap;
-  transition:
-    background-color var(--quick),
-    border-color var(--quick),
-    transform var(--quick);
 }
 .wg .tutor-button .tutorface {
   width: auto;
-  height: 46px;
-}
-.wg .tutor-button:hover:not(:disabled) {
-  background: var(--wg-fab-hover);
-  transform: translateY(-2px);
+  height: 60px;
+  filter: drop-shadow(0 6px 8px rgba(31, 31, 28, 0.16));
 }
 .wg .tutor-button:active:not(:disabled) {
   transform: scale(0.96);
+}
+.wg .tutor-button:focus-visible {
+  outline: 2px solid var(--wg-accent-text);
+  outline-offset: 4px;
 }
 .wg .tutor-tip {
   position: absolute;

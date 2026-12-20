@@ -610,7 +610,7 @@
 }
 .wg .chat-input {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
   padding: 8px 8px 8px 13px;
   border: 1px solid var(--wg-border);
@@ -648,6 +648,7 @@
 }
 .wg .chat-send {
   flex: none;
+  align-self: flex-end;
   display: grid;
   place-items: center;
   width: 38px;

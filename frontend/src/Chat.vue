@@ -7,7 +7,6 @@ import {
   Pencil,
   Send,
   X,
-  SkipForward,
   MessageCircleQuestion,
   ChevronRight,
   ScanSearch,
@@ -417,9 +416,6 @@ async function adopt(index: number) {
               <XiaowenImage class="msg-avatar" name="assistantAvatar" :height="28" decorative />
               <div class="bubble live-reply" aria-live="off">
                 <Content class="typing-copy" :value="typing" />
-                <button v-if="received" type="button" class="link finish" @click="player.skip">
-                  <SkipForward aria-hidden="true" />{{ t.finishReply }}
-                </button>
               </div>
             </div>
             <div v-else class="chat-msg">

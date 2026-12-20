@@ -186,7 +186,7 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
   await noOverflow(page);
 });
 
-test('解析分步显示，聊天可跳过逐字效果，草稿仅更新勾选的字段', async ({ page }) => {
+test('解析分步显示，聊天完整显示后草稿仅更新勾选的字段', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#/notes/q');
   await expect(page.locator('.solution-steps li')).toHaveCount(3);
@@ -194,7 +194,7 @@ test('解析分步显示，聊天可跳过逐字效果，草稿仅更新勾选�
   await button(page, '问问小温').click();
   await expect(page.locator('#chat .prompt')).toHaveCount(5);
   await button(page, '换一种解法').click();
-  await button(page, '显示全文').click();
+  await expect(button(page, '采纳建议')).toBeVisible();
   await page.locator('.patch-choice input[value=answerText]').uncheck();
   await page.locator('.patch-choice input[value=analysis]').uncheck();
   await expect(button(page, '采纳建议')).toBeDisabled();
@@ -317,8 +317,7 @@ test('长回复按字显示且不会在 3.8 秒内整段跳出，断流后可重
   const early = (await live.innerText()).length;
   expect(early).toBeLessThan(25);
   await expect.poll(async () => (await live.innerText()).length).toBeGreaterThan(early + 4);
-  await button(page, '显示全文').click();
-  await expect(page.locator('.bubble').last()).toHaveText(content);
+  await expect(page.getByRole('button', { name: '显示全文', exact: true })).toHaveCount(0);
 });
 
 test('已入本的题目会先带入表单，能恢复原文和保留未发消息', async ({ page }) => {

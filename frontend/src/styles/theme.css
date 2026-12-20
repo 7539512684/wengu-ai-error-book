@@ -79,10 +79,6 @@
   /* 搜索命中高亮（浅青底 + 深青字，深浅主题各自校正对比度）。 */
   --wg-hit-bg: #c9eff1;
   --wg-hit-ink: #1b1b19;
-  /* 悬浮助手圆形底不随主题变化，保持品牌浅青识别。 */
-  --wg-fab-bg: #c9eff1;
-  --wg-fab-hover: #b8e7ea;
-  --wg-fab-border: #eaf8f9;
   /* 遮罩与浮层阴影：弹窗 / 菜单 / 侧栏各用一档，避免组件各写一套。 */
   --wg-overlay: rgba(24, 24, 23, 0.42);
   --wg-overlay-soft: rgba(24, 24, 23, 0.22);
