@@ -1,0 +1,431 @@
+/* 第七阶段：全局搜索弹窗。作用域限定在 dialog.omni，覆盖旧版 menus.css 里的搜索样式。 */
+.wg dialog.omni[open] {
+  position: fixed;
+  inset: 0;
+  margin: 14dvh auto auto;
+  display: flex;
+  flex-direction: column;
+  width: min(660px, 94vw);
+  max-width: none;
+  max-height: 70dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--wg-border);
+  border-radius: 20px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  box-shadow: var(--wg-shadow-dialog);
+}
+.wg dialog.omni::backdrop {
+  background: var(--wg-overlay-soft);
+  backdrop-filter: none;
+}
+
+/* 顶部输入区：固定，不随结果滚动 */
+.wg .omni .omni-field {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 62px;
+  padding: 0 14px 0 22px;
+  border-bottom: 1px solid var(--wg-divider);
+}
+.wg .omni .omni-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  color: var(--wg-text-muted);
+}
+.wg .omni input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  appearance: none;
+  color: var(--wg-text);
+  font: 17.5px/1.4 var(--wg-font-sans);
+}
+.wg .omni input::placeholder {
+  color: var(--wg-text-muted);
+  opacity: 0.86;
+}
+.wg .omni input:focus-visible {
+  outline: none;
+}
+.wg .omni :is(.omni-iconbtn, .omni-close) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wg-text-muted);
+  transition:
+    background-color var(--quick),
+    color var(--quick);
+}
+.wg .omni :is(.omni-iconbtn, .omni-close):hover {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+}
+.wg .omni :is(.omni-iconbtn, .omni-close):focus-visible {
+  outline: 2px solid var(--wg-accent-text);
+  outline-offset: -2px;
+}
+.wg .omni .omni-iconbtn .lucide {
+  width: 17px;
+  height: 17px;
+}
+.wg .omni .omni-close .lucide {
+  width: 19px;
+  height: 19px;
+}
+
+/* 分组标题：最近录入 / 搜索结果 */
+.wg .omni .omni-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 20px 5px;
+  color: var(--wg-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.wg .omni .omni-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+/* 结果区：唯一的纵向滚动区域 */
+.wg .omni .omni-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 2px 10px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 结果行 */
+.wg .omni .hit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--wg-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--quick);
+}
+.wg .omni .hit:hover,
+.wg .omni .hit[aria-selected='true'] {
+  background: var(--wg-surface-soft);
+}
+.wg .omni .hit:focus-visible {
+  outline: 2px solid var(--wg-accent-text);
+  outline-offset: -2px;
+}
+.wg .omni .hit-subject {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 2px 4px;
+  border-radius: 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.wg .omni .hit-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.wg .omni .hit-question,
+.wg .omni .hit-helper {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg .omni .hit-question {
+  color: var(--wg-text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.wg .omni .hit-helper {
+  color: var(--wg-text-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.wg .omni .search-hit {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: var(--wg-hit-bg);
+  color: var(--wg-hit-ink);
+}
+.wg .omni .hit-state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.wg .omni .hit-state .lucide {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.9;
+}
+.wg .omni .hit-state.ok {
+  background: var(--wg-success-bg);
+  color: var(--wg-success-text);
+}
+.wg .omni .hit-state.review {
+  background: var(--wg-surface-muted);
+  color: var(--wg-text-secondary);
+}
+.wg .omni .hit-arrow {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--wg-text-muted);
+  opacity: 0.6;
+}
+.wg .omni .hit[aria-selected='true'] .hit-arrow {
+  opacity: 1;
+}
+
+/* 搜索中 / 失败 / 无结果 */
+.wg .omni .search-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 42px 20px;
+  color: var(--wg-text-muted);
+  font-size: 14px;
+}
+.wg .omni .search-status .lucide {
+  width: 17px;
+  height: 17px;
+}
+.wg .omni .search-state {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 36px 24px 40px;
+  text-align: center;
+  color: var(--wg-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.wg .omni .search-state > .lucide {
+  width: 30px;
+  height: 30px;
+  color: var(--wg-error-text);
+  stroke-width: 1.6;
+}
+.wg .omni .search-state strong {
+  color: var(--wg-text);
+  font-size: 15px;
+  font-weight: 500;
+}
+.wg .omni .search-retry,
+.wg .omni .search-clear-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--wg-border);
+  border-radius: 10px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick);
+}
+.wg .omni .search-retry:hover,
+.wg .omni .search-clear-link:hover {
+  background: var(--wg-surface-soft);
+  border-color: var(--wg-border-strong);
+}
+.wg .omni .search-retry .lucide {
+  width: 14px;
+  height: 14px;
+}
+.wg .omni .search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px 34px;
+  text-align: center;
+}
+.wg .omni .search-empty.plain {
+  padding: 38px 24px 42px;
+}
+.wg .omni .search-art {
+  width: 92px;
+  height: auto;
+  margin-bottom: 12px;
+}
+.wg .omni .search-empty strong {
+  color: var(--wg-text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.wg .omni .search-empty p {
+  margin: 0;
+  color: var(--wg-text-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.wg .omni .search-clear-link {
+  margin-top: 8px;
+}
+
+/* 底部固定区 */
+.wg .omni .omni-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px 9px 20px;
+  border-top: 1px solid var(--wg-divider);
+  background: var(--wg-surface);
+}
+.wg .omni .omni-keys {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--wg-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.wg .omni .omni-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.wg .omni .omni-keys kbd {
+  margin: 0;
+  padding: 1px 5px;
+  border: 1px solid var(--wg-border);
+  border-radius: 5px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  font: 11px/1.4 var(--font);
+  box-shadow: none;
+}
+.wg .omni .show-results {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--wg-accent-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--quick);
+}
+.wg .omni .show-results:hover {
+  background: var(--wg-surface-soft);
+}
+.wg .omni .show-results .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+/* 移动端：接近全屏，输入固定顶部，结果独立滚动 */
+@media (max-width: 760px) {
+  .wg dialog.omni[open] {
+    inset: 0;
+    margin: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .wg .omni .omni-field {
+    height: 58px;
+    gap: 10px;
+    padding: 0 10px 0 16px;
+  }
+  .wg .omni input {
+    font-size: 17px;
+  }
+  .wg .omni :is(.omni-iconbtn, .omni-close) {
+    width: 40px;
+    height: 40px;
+  }
+  .wg .omni .omni-head {
+    padding: 12px 16px 5px;
+  }
+  .wg .omni .omni-results {
+    padding: 2px 8px 10px;
+  }
+  .wg .omni .hit {
+    min-height: 68px;
+    gap: 10px;
+    padding: 9px 8px;
+  }
+  .wg .omni .hit-state {
+    padding: 3px 7px;
+    font-size: 11.5px;
+  }
+  .wg .omni .omni-foot {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .wg .omni .omni-keys {
+    display: none;
+  }
+  .wg .omni .show-results {
+    margin-left: auto;
+  }
+}

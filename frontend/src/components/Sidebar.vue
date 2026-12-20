@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   CalendarDays,
@@ -7,14 +7,15 @@ import {
   ChartNoAxesCombined,
   ChevronRight,
   PanelLeft,
+  Plus,
+  ScanLine,
   Settings2,
   SquarePen,
-  Upload,
 } from 'lucide-vue-next';
 import { t, lang, subjectName, open } from '../state';
+import { xiaowenAssets } from '../assets/xiaowen';
 import { useCovers } from '../stores/covers';
 import { useLayoutStore } from '../stores/layout';
-import AppBrand from './AppBrand.vue';
 import SignOutButton from './SignOutButton.vue';
 import RailShortcuts from './RailShortcuts.vue';
 import { useRailHover } from './useRailHover';
@@ -59,19 +60,58 @@ const links = computed(
       { id: 'stats', text: t.value.stats, icon: ChartNoAxesCombined, to: '/stats' },
     ] as const,
 );
-// Both entries keep the notebook the student is currently looking at as their destination.
+
+// 添加错题：一个入口展开「智能解析 / 直接录入」，两者仍走原有上传与空白表单逻辑。
+const menuOpen = ref(false);
+const addWrap = ref<HTMLElement>();
 function create(kind: 'photo' | 'edit') {
   const subject = String(route.query.subject || '');
   const folder = route.query.unfiled === '1' ? '' : String(route.query.folder || '') || null;
   open(kind, subject ? { subject, folder } : {});
 }
+function pick(kind: 'photo' | 'edit') {
+  menuOpen.value = false;
+  create(kind);
+}
+function outsideAdd(e: Event) {
+  if (menuOpen.value && e.target instanceof Node && !addWrap.value?.contains(e.target)) menuOpen.value = false;
+}
+function escapeAdd(e: KeyboardEvent) {
+  if (e.key === 'Escape' && menuOpen.value) {
+    e.preventDefault();
+    menuOpen.value = false;
+  }
+}
+watch(
+  () => route.fullPath,
+  () => {
+    menuOpen.value = false;
+  },
+);
+onMounted(() => {
+  document.addEventListener('pointerdown', outsideAdd, true);
+  document.addEventListener('keydown', escapeAdd);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', outsideAdd, true);
+  document.removeEventListener('keydown', escapeAdd);
+});
 </script>
 <template>
   <aside id="navigation-panel" class="rail" :class="{ mini: props.mini, 'rail-quiet': layout.paused }">
     <div class="rail-head line">
-      <RouterLink to="/" :aria-label="t.brand" :class="{ 'auto-icon': autoMini }" class="rail-brand"
-        ><AppBrand
-      /></RouterLink>
+      <RouterLink to="/" :aria-label="t.brand" :class="{ 'auto-icon': autoMini }" class="rail-brand">
+        <img
+          class="rail-logo"
+          :src="xiaowenAssets.logo"
+          width="1087"
+          height="787"
+          alt=""
+          aria-hidden="true"
+          draggable="false"
+        />
+        <span class="brand-name">{{ t.shell.wordmark }}</span>
+      </RouterLink>
       <button
         v-if="!autoMini"
         class="iconbtn fold"
@@ -84,12 +124,37 @@ function create(kind: 'photo' | 'edit') {
         <PanelLeft />
       </button>
     </div>
-    <button class="rail-add" :aria-label="t.uploadEntry" :title="t.uploadEntry" @click="create('photo')">
-      <Upload /><span>{{ t.uploadEntry }}</span>
-    </button>
-    <button class="rail-add ghost" :aria-label="t.add" :title="t.add" @click="create('edit')">
-      <SquarePen /><span>{{ t.add }}</span>
-    </button>
+    <div ref="addWrap" class="rail-add-wrap">
+      <button
+        class="rail-add"
+        type="button"
+        aria-haspopup="menu"
+        :aria-expanded="menuOpen"
+        :aria-label="t.addQuestion"
+        :title="t.addQuestion"
+        @click="menuOpen = !menuOpen"
+      >
+        <Plus aria-hidden="true" /><span>{{ t.addQuestion }}</span>
+      </button>
+      <Transition name="add-pop">
+        <div v-if="menuOpen" class="add-menu" role="menu" :aria-label="t.addQuestion">
+          <button class="add-menu-item" type="button" role="menuitem" @click="pick('photo')">
+            <span class="add-menu-icon" aria-hidden="true"><ScanLine /></span>
+            <span class="add-menu-copy">
+              <b>{{ t.smartParse }}</b>
+              <small>{{ t.smartParseHint }}</small>
+            </span>
+          </button>
+          <button class="add-menu-item" type="button" role="menuitem" @click="pick('edit')">
+            <span class="add-menu-icon direct" aria-hidden="true"><SquarePen /></span>
+            <span class="add-menu-copy">
+              <b>{{ t.directEntry }}</b>
+              <small>{{ t.directEntryHint }}</small>
+            </span>
+          </button>
+        </div>
+      </Transition>
+    </div>
     <nav :aria-label="t.navigation" class="rail-body" @scroll="close">
       <div
         ref="group"
@@ -190,6 +255,7 @@ function create(kind: 'photo' | 'edit') {
             :href="href"
             @click="navigate"
             class="rail-link"
+            :class="{ zero: !s.count }"
             :aria-label="subjectName(s.name)"
             :title="subjectName(s.name)"
             :aria-current="section === s.name ? 'page' : undefined"

@@ -25,7 +25,7 @@ watchEffect(() => {
     </template>
     <template v-else-if="user">
       <AppShell><RouterView :key="route.name === 'book' ? 'book' : route.fullPath.split('#')[0]" /></AppShell>
-      <Editor v-if="dialog?.type === 'edit'" :initial="dialog.initial" />
+      <Editor v-if="dialog?.type === 'edit'" :key="dialog.seq" :initial="dialog.initial" />
       <Question v-else-if="dialog" :input="dialog" />
       <Chat v-else-if="chatOpen" :key="current?.id || tutorId" />
     </template>

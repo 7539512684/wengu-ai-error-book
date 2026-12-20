@@ -117,20 +117,23 @@ test('开合书时列表宽度变化，封面和三张内页仍会翻转', async
   await expect(front).toBeVisible();
 });
 
-test('暂停首页插画后仍可主动翻书，按 Esc 跳过，系统减少动态效果仍生效', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await install(page);
-  await page.locator('.pause-scene').click();
-  await page.goto('/#/notebooks');
-  await page.locator('.wb-name').click();
-  await expect(page.locator('.wb-stage')).toBeVisible({ timeout: 1500 });
+test('侧栏「添加错题」展开两个入口并保留原有业务逻辑', async ({ page }) => {
+  const calls = await install(page);
+  await page.locator('.rail-add').click();
+  const menu = page.locator('.add-menu');
+  await expect(menu.getByRole('menuitem')).toHaveCount(2);
+  await expect(menu).toContainText('智能解析');
+  await expect(menu).toContainText('直接录入');
+  await menu.getByRole('menuitem', { name: /直接录入/ }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('#note-editor')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.wb-stage')).toHaveCount(0);
-  await expect(page.locator('.wb-title')).toBeVisible();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.locator('.wb-return').click();
-  await expect(page.locator('.wb-slot[aria-pressed=true]')).toBeVisible();
-  await expect(page.locator('.wb-stage')).toHaveCount(0);
+  await expect(page.locator('#note-editor')).toHaveCount(0);
+  await page.locator('.rail-add').click();
+  await menu.getByRole('menuitem', { name: /智能解析/ }).click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(calls.filter((path) => path.startsWith('POST'))).toEqual([]);
 });
 
 test('拖动和键盘选书只做预览，打开后按学科筛选，合书回到原位置', async ({ page }) => {
@@ -167,8 +170,8 @@ test('六科学科书架和侧栏，新书打开后小温与文件夹换色面�
   const books = page.locator('.wb-rack .wb-slot');
   await expect.poll(()=>books.count()).toBeGreaterThan(6);
   await expect(page.locator('.wb-slot[aria-pressed=true]')).toHaveCount(1);
-  await expect(page.locator('.workspace-body')).toHaveCSS('background-color', 'rgb(247, 246, 239)');
-  await expect(page.locator('.rail')).toHaveCSS('background-color', 'rgb(41, 41, 41)');
+  await expect(page.locator('.workspace-body')).toHaveCSS('background-color', 'rgb(248, 247, 242)');
+  await expect(page.locator('.rail')).toHaveCSS('background-color', 'rgb(39, 39, 38)');
   const colors = await books
     .locator('.wb-spine')
     .evaluateAll((spines) => spines.map((spine) => getComputedStyle(spine).backgroundColor));
@@ -198,7 +201,7 @@ test('六科学科书架和侧栏，新书打开后小温与文件夹换色面�
 test('连续悬停、斜穿留白、移开保持题目与路由，预览不请求接口', async ({ page }) => {
   const calls = await install(page);
   const count = calls.length;
-  const title = page.locator('#review-title');
+  const title = page.locator('.review-point');
   const before = await title.boundingBox();
   await row(page, 0).hover();
   await expect(panel(page)).toHaveAccessibleName(/今天/);
@@ -229,7 +232,7 @@ test('连续悬停、斜穿留白、移开保持题目与路由，预览不请�
 test('箭头固定与键盘焦点，首页选题和上次复习保持独立', async ({ page }) => {
   await install(page);
   await page.getByRole('button', { name: '下一题', exact: true }).click();
-  await expect(page.locator('#review-title')).toHaveText('平均速率');
+  await expect(page.locator('.review-point')).toHaveText('平均速率');
   await row(page, 0).press('ArrowRight');
   await expect(panel(page).getByRole('button', { name: '拍照识题' })).toBeFocused();
   await expect(panel(page).locator('strong')).toHaveText('平均速率');
@@ -253,7 +256,7 @@ test('箭头固定与键盘焦点，首页选题和上次复习保持独立', as
 test('悬停无需创建记录，点击复习当前题后移入导航不会挡住作答', async ({ page }) => {
   const calls = await install(page);
   await page.getByRole('button', { name: '下一题', exact: true }).click();
-  await expect(page.locator('#review-title')).toHaveText('平均速率');
+  await expect(page.locator('.review-point')).toHaveText('平均速率');
   await row(page, 0).hover();
   const start = panel(page).getByRole('button', { name: '复习这道题' });
   await expect(start).toBeVisible();
@@ -290,7 +293,7 @@ test('近 30 天、学科分布和最近录入均可直达', async ({ page }) =>
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
-test('面板保留首页按钮间隙，离开时不跳回首项，暂停动效仍可打开', async ({ page }) => {
+test('面板保留首页按钮间隙，离开时不跳回首项，快捷入口仍可打开', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await install(page);
   await row(page, 1).hover();
@@ -303,9 +306,7 @@ test('面板保留首页按钮间隙，离开时不跳回首项，暂停动效�
   await expect(panel(page)).toBeHidden();
   const pill = (await page.locator('.rail-ink').boundingBox())!;
   expect(pill.y).toBeCloseTo((await row(page, 1).boundingBox())!.y, 0);
-  await page.locator('.pause-scene').click();
   await row(page, 0).hover();
-  await expect(surface).toHaveCSS('transition-duration', '0s');
   await panel(page).getByRole('button', { name: '拍照识题' }).click();
   await expect(panel(page)).toBeHidden();
   await expect(page.locator('dialog[open]')).toBeVisible();

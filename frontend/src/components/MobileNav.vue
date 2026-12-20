@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { BookOpen, CalendarDays, ChartNoAxesCombined, Settings } from 'lucide-vue-next';
 import { t } from '../state';
-import TutorLauncher from './TutorLauncher.vue';
 const route = useRoute();
 const nav = computed(
   () =>
@@ -36,6 +35,5 @@ const current = computed(() =>
         ><component :is="icon" aria-hidden="true" />{{ label }}</a
       ></RouterLink
     >
-    <TutorLauncher />
   </nav>
 </template>

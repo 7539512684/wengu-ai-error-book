@@ -145,7 +145,7 @@ export type Summary = {
   reviewTotal?: number;
   overview: Overview;
   items: Entry[];
-  drafts: Pick<Note, 'id' | 'version' | 'questionText'>[];
+  drafts: (Pick<Note, 'id' | 'version' | 'questionText'> & { subject?: string; updatedAt?: number })[];
   today: string;
   total: number;
 };

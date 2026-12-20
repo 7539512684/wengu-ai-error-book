@@ -85,7 +85,8 @@ test.beforeEach(async ({ page }) => {
 
 test('手动输入预览公式，取消离开时保留输入，切换方式不会丢失内容', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.rail-add').first().click();
+  await page.locator('.rail-add').click();
+  await page.getByRole('menuitem', { name: /智能解析/ }).click();
   await page.locator('.mode-tabs button').nth(1).click();
   const field = page.locator('#manual-question');
   await field.fill(question);
@@ -106,11 +107,15 @@ test('手动输入预览公式，取消离开时保留输入，切换方式不�
   await page.locator('.confirm-dialog .confirm-accept').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   // 录入错题弹窗沿用原有表单。
-  await page.locator('.rail-add.ghost').click();
+  await page.locator('.rail-add').click();
+  await page.getByRole('menuitem', { name: /直接录入/ }).click();
   await expect(page.locator('.edit-block')).toHaveCount(4);
-  await expect(button(page, '确认保存')).toBeDisabled();
+  await button(page, '确认保存').click();
+  await expect(page.locator('.field-error')).toHaveCount(2);
+  await expect(page.locator('[name=subject]')).toBeFocused();
   await page.locator('[name=subject]').selectOption('数学');
   await page.locator('[name=questionText]').fill(question);
+  await page.getByRole('button', { name: /更多信息/ }).click();
   await page.locator('[name=tags]').fill('代数、代数，移项');
   await expect(page.locator('.tag-choices button')).toHaveCount(2);
   await button(page, '删除 移项').click();
@@ -127,7 +132,7 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
   // 手机端没有侧栏，入口在首页的两张卡片上。
-  await page.locator('.quick-card.primary').click();
+  await page.locator('.quick-card.smart').click();
   const data = await page.evaluateHandle(() => {
     const transfer = new DataTransfer(),
       canvas = document.createElement('canvas');
@@ -171,7 +176,7 @@ test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', as
   await expect(field).toHaveValue('2x + 8 = 20');
   await noOverflow(page);
   const submit = page.waitForRequest('**/api/tutor/solve');
-  await button(page, '提交 AI 解析').click();
+  await button(page, '开始解析').click();
   expect((await submit).postDataJSON()).toMatchObject({
     questionText: '2x + 8 = 20',
     wrongAnswerText: '7',
@@ -186,7 +191,7 @@ test('解析分步显示，聊天可跳过逐字效果，草稿仅更新勾选�
   await page.goto('/#/notes/q');
   await expect(page.locator('.solution-steps li')).toHaveCount(3);
   await expect(page.locator('.solution-steps .katex-display')).toBeVisible();
-  await button(page, '继续追问').click();
+  await button(page, '问问小温').click();
   await expect(page.locator('#chat .prompt')).toHaveCount(5);
   await button(page, '换一种解法').click();
   await button(page, '显示全文').click();
@@ -203,7 +208,7 @@ test('解析分步显示，聊天可跳过逐字效果，草稿仅更新勾选�
 
 test('桌面小温点击才出现，独立右栏让出主区，关闭后恢复', async ({ page }) => {
   await page.goto('/#/notes/q');
-  await expect(page.locator('.work')).toBeVisible();
+  await expect(page.locator('.result-grid')).toBeVisible();
   const launcher = page.locator('.tutor-button');
   const body = page.locator('.workspace-body');
   const initial = (await body.boundingBox())!.width;
@@ -274,7 +279,7 @@ test('流式正文跨字节到达，先出字，最后才显示可采纳建议',
     };
   });
   await page.goto('/#/notes/q');
-  await expect(page.locator('.work')).toBeVisible();
+  await expect(page.locator('.result-grid')).toBeVisible();
   await page.locator('.tutor-button').click();
   await button(page, '请验算答案').click();
   await expect(page.locator('.live-reply')).toContainText('先看这个式子');
@@ -299,7 +304,7 @@ test('长回复按字显示且不会在 3.8 秒内整段跳出，断流后可重
     return route.fulfill({ json: { role: 'assistant', content, baseVersion: 1 } });
   });
   await page.goto('/#/notes/q');
-  await expect(page.locator('.work')).toBeVisible();
+  await expect(page.locator('.result-grid')).toBeVisible();
   await page.locator('.tutor-button').click();
   const input = page.locator('#chat textarea');
   await input.fill('继续讲');
@@ -356,7 +361,7 @@ test('过期建议只供参考，旧消息不可覆盖新版解析', async ({ pa
     }),
   );
   await page.goto('/#/notes/q');
-  await button(page, '继续追问').click();
+  await button(page, '问问小温').click();
   await expect(page.locator('.suggestion')).toContainText('仅供参考');
   await expect(page.locator('.suggestion :is(button,input)')).toHaveCount(0);
 });

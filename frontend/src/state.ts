@@ -34,11 +34,16 @@ watch(
     chatOpen.value = false;
   },
 );
-export type DialogState = { type: 'edit' | 'text' | 'photo'; initial: Fields & Partial<Note> };
+export type DialogState = { type: 'edit' | 'text' | 'photo'; seq: number; initial: Fields & Partial<Note> };
 export const dialog = shallowRef<DialogState | null>(null);
+let dialogSeq = 0;
 export function open(type: DialogState['type'], initial: Partial<Note> = {}) {
   chatOpen.value = false;
-  dialog.value = { type, initial: { ...blank, ...initial } };
+  // Deep-copy the payload so a form can never mutate the note it was opened from,
+  // and every open starts from a fresh object instead of reusing the previous draft.
+  const source = JSON.parse(JSON.stringify({ ...blank, ...initial }));
+  source.knowledgePoints = Array.isArray(source.knowledgePoints) ? [...source.knowledgePoints] : [];
+  dialog.value = { type, seq: ++dialogSeq, initial: source };
 }
 export const notice = ref('');
 let timer: number | undefined;

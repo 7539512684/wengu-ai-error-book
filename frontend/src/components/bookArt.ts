@@ -27,7 +27,6 @@ export const inks = [
   '#633153',
   '#21272a',
 ];
-const foils = ['#fff6de', '#281e41', '#f2f9c0', '#ffefdb', '#fff3d5', '#e6f8fc'];
 const titles = ['Mathematics', 'English', 'Physics', 'Chemistry', 'Chinese', 'Geography'];
 export const cloths = ['#12645d', '#21294c', '#834072', '#984424', '#326394', '#435432'];
 const englishNames: Record<string, string> = {

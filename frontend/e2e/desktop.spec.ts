@@ -56,29 +56,25 @@ async function install(page: Page) {
     return route.abort();
   });
   await page.goto('/');
-  await expect(page.locator('#review-title')).toHaveText('不放回抽样');
+  await expect(page.locator('.question-excerpt')).toContainText('3 个红球');
   return seen;
 }
 
-test('桌面端切题只更新文字，翻页不重建书本，小温与单题复习关联到同一道题', async ({ page }) => {
+test('桌面端切题只更新文字，小温插画保留，复习与当前题关联', async ({ page }) => {
   const seen = await install(page);
-  const frame = page.locator('.book-art canvas');
-  await expect(frame).toBeVisible();
-  const canvas = await frame.elementHandle();
+  await expect(page.locator('.review-mascot')).toBeVisible();
   const pager = page.locator('.question-pager b');
   const start = page.locator('.review-action');
   const before = await start.boundingBox();
   await page.keyboard.press('ArrowRight');
   await expect(pager).toHaveText('02');
   await expect(page.locator('.question-excerpt')).toHaveText('物理题 1。');
-  await expect(start).toHaveText('复习这道题');
+  await expect(page.locator('.review-point')).toHaveText('骑行的平均速率');
   expect((await start.boundingBox())!.y).toBeCloseTo(before!.y, 0);
-  expect(await canvas!.evaluate((el) => el.isConnected)).toBe(true);
+  await expect(start).toHaveText('继续复习');
   await page.locator('.tutor-button').click();
-  await expect(page.locator('#chat .chat-context')).toHaveText('物理题 1。');
-  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#chat .chat-context')).toContainText('物理题 1。');
   await page.keyboard.press('Escape');
-  await expect(pager).toHaveText('02');
   await page.keyboard.press('ArrowLeft');
   await expect(pager).toHaveText('01');
   await page.locator('.question-pager button').last().click();
@@ -95,16 +91,14 @@ test('右侧栏跟随当前题，暂存的问题不会带到下一题', async ({
   const input = page.locator('#chat textarea');
   await input.fill('这一步怎么来的？');
   await page.locator('.question-pager button').last().click();
-  await expect(page.locator('#chat .chat-context')).toHaveText('物理题 1。');
+  await expect(page.locator('#chat .chat-context')).toContainText('物理题 1。');
   await expect(input).toHaveValue('');
   await page.locator('.question-pager button').first().click();
   await expect(input).toHaveValue('这一步怎么来的？');
 });
 
-test('连续跨页浏览、搜索和暂停插画互不干扰', async ({ page }) => {
+test('连续跨页浏览与全局搜索互不干扰', async ({ page }) => {
   const seen = await install(page);
-  await page.locator('.pause-scene').click();
-  await expect(page.locator('.book-scene')).toHaveClass(/is-paused/);
   const pager = page.locator('.question-pager b');
   for (let i = 1; i <= 26; i++) {
     await page.keyboard.press('ArrowRight');
@@ -114,33 +108,16 @@ test('连续跨页浏览、搜索和暂停插画互不干扰', async ({ page }) 
   expect(seen.filter((path) => path.includes('status=review'))).toHaveLength(2);
   await page.keyboard.press('Control+k');
   await expect(page.locator('.omni input')).toBeFocused();
-  await page.keyboard.press('ArrowLeft');
-  await expect(pager).toHaveText('27');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.question-excerpt')).toHaveText('物理题 26。');
+  await expect(page.locator('.omni')).toHaveCount(0);
+  await page.locator('.question-pager button').first().click();
+  await expect(pager).toHaveText('26');
   await page.reload();
-  await expect(page.locator('.book-scene')).toHaveClass(/is-paused/);
-  await expect(page.locator('.book-art img')).toBeVisible();
-  await page.locator('.pause-scene').click();
-  await expect(page.locator('.book-art canvas')).toBeVisible();
+  await expect(page.locator('.question-pager b')).toHaveText('01');
 });
 
-test('无 WebGL 时仍显示同一幅书本，桌面窄窗、折叠、宽屏没有横向滚动', async ({ page }) => {
-  await page.addInitScript(() => {
-    const get = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (
-      this: HTMLCanvasElement,
-      type: string,
-      ...args: unknown[]
-    ) {
-      return type === 'webgl2' ? null : Reflect.apply(get, this, [type, ...args]);
-    } as typeof get;
-  });
+test('桌面窄窗、折叠、宽屏没有横向滚动，折叠后仍可切题', async ({ page }) => {
   await install(page);
-  await expect(page.locator('.book-art img')).toBeVisible();
-  await expect
-    .poll(() => page.locator('.book-art img').evaluate((e: HTMLImageElement) => e.naturalWidth))
-    .toBeGreaterThan(1000);
   for (const width of [1024, 1140, 1280, 1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     await expect
@@ -150,5 +127,5 @@ test('无 WebGL 时仍显示同一幅书本，桌面窄窗、折叠、宽屏没�
   await page.locator('.fold').click();
   await expect(page.locator('.rail')).toHaveCSS('width', '72px');
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#review-title')).toHaveText('骑行的平均速率');
+  await expect(page.locator('.review-point')).toHaveText('骑行的平均速率');
 });

@@ -13,11 +13,17 @@ onBeforeUnmount(() => el.value?.close());
     <div class="line dialoghdr">
       <div class="row modal-title">
         <slot name="icon" />
-        <h2>{{ title }}</h2>
+        <div class="modal-heading">
+          <h2>{{ title }}</h2>
+          <slot name="subtitle" />
+        </div>
       </div>
-      <button type="button" class="iconbtn" :aria-label="t.close" :disabled="busy" @click="$emit('close')">
-        <X />
-      </button>
+      <div class="row modal-head-actions">
+        <slot name="hdr" />
+        <button type="button" class="iconbtn" :aria-label="t.close" :disabled="busy" @click="$emit('close')">
+          <X />
+        </button>
+      </div>
     </div>
     <div class="stack padded modal-body"><slot /></div>
     <div class="dialogfoot stack">

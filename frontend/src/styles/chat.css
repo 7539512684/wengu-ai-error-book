@@ -1,13 +1,20 @@
-/* On desktop, reserve a real column. The center and tutor scroll independently. */
+/* ===== 第五阶段：小温 AI 助手与连续追问侧边栏 ===== */
 .wg {
-  --tutor-width: clamp(320px, 25vw, 414px);
+  --tutor-width: clamp(380px, 28vw, 420px);
 }
+
+/* 桌面：为侧边栏让出列宽；空间不足时改为覆盖式 */
 @media (min-width: 961px) {
   .wg .workspace-body {
     transition-property: margin-left, margin-right;
   }
+  .wg.with-tutor .workspace {
+    --right: calc(var(--tutor-width) + var(--edge) * 2);
+  }
   .wg.with-tutor .workspace-body {
     --pad: clamp(22px, 2.2vw, 42px);
+    container-type: inline-size;
+    container-name: tutor-center;
   }
   .wg.with-tutor #main-content {
     --end-pad: var(--pad);
@@ -18,48 +25,55 @@
   .wg aside#chat {
     position: fixed;
     inset: 8px 8px 8px auto;
-    width: var(--tutor-width);
     z-index: 12;
-    border: 1px solid var(--rule);
-    border-radius: 19px;
+    width: var(--tutor-width);
+    border: 1px solid var(--wg-border);
+    border-radius: 20px;
     overflow: hidden;
-    background: var(--paper);
-    box-shadow: 0 3px 18px #221c1307;
-    animation: chat-enter 270ms cubic-bezier(0.2, 0.72, 0.18, 1);
+    background: var(--wg-page-bg);
+    box-shadow: var(--wg-shadow-panel);
+    animation: chat-enter var(--wg-dur-panel) cubic-bezier(0.2, 0.72, 0.18, 1);
   }
-  .wg.with-tutor .workspace-body {
-    container-type: inline-size;
-    container-name: tutor-center;
+  /* 主内容不足时不再压缩主区域，助手改为覆盖在右侧的侧边栏 */
+  @media (max-width: 1000px) {
+    .wg.with-tutor .workspace {
+      --right: var(--edge);
+    }
+    .wg aside#chat {
+      box-shadow: var(--wg-shadow-dialog);
+    }
   }
   @container tutor-center (max-width: 910px) {
-    .wg .welcome-banner {
-      --inset: 24px;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      min-height: 322px;
+    .wg .today-review {
+      grid-template-columns: minmax(0, 1fr) 130px;
+      gap: 14px;
+      min-height: 0;
+      padding: 24px 22px;
     }
-    .wg .welcome-copy {
-      padding-block: 24px;
+    .wg.with-tutor .today-review .review-title {
+      font-size: clamp(24px, 3.8cqw, 30px);
     }
-    .wg.with-tutor .welcome-copy h2 {
-      font-size: clamp(27px, 4.5cqw, 42px);
-      line-height: 1.25;
-    }
-    .wg .copy-slot {
-      min-height: 160px;
+    .wg .review-focus {
+      min-height: 70px;
     }
     .wg .question-excerpt {
       font-size: 15px;
     }
-    .wg .welcome-copy .review-actions :is(button, a) {
+    .wg .review-actions .review-action {
       min-width: 0;
       font-size: 14px;
-      padding: 8px 13px;
-      min-height: 41px;
+      padding: 0 16px;
+      min-height: 42px;
+      height: 42px;
       gap: 6px;
     }
-    .wg .welcome-copy .review-actions {
+    .wg .review-actions {
       gap: 8px;
       margin-top: 15px;
+    }
+    .wg .review-art,
+    .wg .review-mascot {
+      width: 130px;
     }
     .wg .note-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -100,152 +114,383 @@
     }
   }
 }
+
+/* 紧凑宽度：右侧面板改为对话框（≤760 全屏，761–960 接近全屏侧栏） */
 .wg dialog#chat[open] {
   position: fixed;
   inset: 0 0 0 auto;
   margin: 0;
-  width: min(465px, 100vw);
+  width: min(420px, 100vw);
   max-width: none;
   height: 100dvh;
   max-height: none;
   overflow: hidden;
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--rule);
-  border-radius: 22px 0 0 22px;
-  box-shadow: -16px 0 58px #0002;
+  border-left: 1px solid var(--wg-border);
+  border-radius: 20px 0 0 20px;
+  background: var(--wg-page-bg);
+  box-shadow: -8px 0 28px color-mix(in srgb, var(--wg-text) 12%, transparent);
 }
 .wg #chat::backdrop {
-  background: #10101240;
+  background: var(--wg-overlay-soft);
   backdrop-filter: none;
 }
+.wg #chat[open] {
+  animation: chat-enter var(--wg-dur-panel) cubic-bezier(0.2, 0.72, 0.18, 1);
+}
+
+/* ===== 面板整体 ===== */
 .wg .chat-drawer {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-width: 0;
-  background: var(--paper);
+  background: var(--wg-page-bg);
+  color: var(--wg-text);
 }
+
+/* 顶部标题区 */
 .wg .chat-title {
   flex: none;
-  padding: 15px 18px;
-  border-bottom: 1px solid var(--rule);
-  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px 12px 18px;
+  border-bottom: 0;
+  background: transparent;
 }
-.wg .chat-title h2 {
-  font-size: 18px;
+.wg .chat-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
-.wg .chat-title .tutorface {
-  height: 42px;
-  width: 42px;
-  background: none;
-  border: 0;
+.wg .chat-brand-avatar {
+  flex: none;
+  width: auto;
+  height: 34px;
 }
-.wg .chat-title small {
-  gap: 6px;
-  margin-top: 3px;
+.wg .chat-heading {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.wg .chat-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--wg-text);
+}
+.wg .chat-heading small {
+  margin: 0;
   font-size: 12px;
+  line-height: 1.35;
+  color: var(--wg-text-muted);
 }
-.wg .chat-title i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #2cbc94;
+.wg .chat-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--wg-text-muted);
 }
+.wg .chat-close:hover {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+}
+.wg .chat-close .lucide {
+  width: 18px;
+  height: 18px;
+}
+
+/* 当前题目上下文 */
 .wg .chat-context {
-  padding: 12px 18px;
-  gap: 8px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--rule);
-  font-weight: 550;
-  font-size: 14px;
+  flex: none;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 0 14px 10px;
+  padding: 11px 13px 12px;
+  border: 1px solid var(--wg-border);
+  border-radius: 12px;
+  background: var(--wg-surface);
 }
-.wg .chat-context .lucide {
-  width: 17px;
-  color: var(--brand);
+.wg .context-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
 }
-.wg .chat-context span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.wg .context-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
   white-space: nowrap;
 }
+.wg .context-subject {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--wg-text-secondary);
+  overflow-wrap: anywhere;
+}
+.wg .context-toggle {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wg-accent-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.wg .context-toggle:hover {
+  text-decoration: underline;
+}
+.wg .context-question {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--wg-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wg .chat-context.expanded .context-question {
+  display: block;
+  -webkit-line-clamp: unset;
+  max-height: 32vh;
+  overflow-y: auto;
+}
+.wg .context-global {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--wg-text-muted);
+}
+
+/* ===== 消息区 ===== */
 .wg #history {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 17px;
-  align-items: flex-start;
-  background: color-mix(in srgb, var(--bg) 50%, var(--paper));
-  padding: 18px 15px;
+  align-items: stretch;
+  gap: 16px;
+  padding: 10px 16px 18px;
+  background: transparent;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .wg #history > * {
   flex-shrink: 0;
   min-width: 0;
 }
-.wg .start-chat {
-  gap: 10px;
-  width: 100%;
-}
-.wg .start-chat .secondary {
-  justify-content: flex-start;
-  min-height: 52px;
-}
-.wg .start-chat .secondary svg {
-  color: var(--brand);
-}
-.wg .start-chat .secondary svg:last-child {
-  margin-left: auto;
-}
-.wg .bubble {
-  max-width: 94%;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  padding: 13px 16px;
-  border-radius: 5px 17px 17px 17px;
-  font-size: 14px;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-  box-shadow: var(--shadow);
-}
-.wg .bubble.me {
-  align-self: flex-end;
-  max-width: 88%;
-  background: var(--action);
-  color: white;
-  border-radius: 17px 5px 17px 17px;
-  border-color: transparent;
-}
-.wg .bubble .article {
-  line-height: 1.77;
-}
+
+/* 空会话欢迎区 */
 .wg .chat-welcome {
-  margin: auto;
-  display: grid;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 300px;
+  margin: clamp(16px, 7vh, 54px) auto 0;
+  padding: 0 6px 10px;
   text-align: center;
-  gap: 10px;
-  padding-block: 10px;
-  max-width: 245px;
 }
-.wg .chat-welcome p {
-  color: var(--soft);
-  font-size: 14px;
-  line-height: 1.75;
+.wg .welcome-art {
+  width: 120px;
+  height: auto;
+  margin-bottom: 20px;
 }
 .wg .chat-welcome h3 {
-  font-size: 18px;
+  margin: 0;
+  font-family: var(--wg-font-serif);
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--wg-text);
 }
-.wg .tutor-portrait {
-  background: color-mix(in srgb, #e3bcff 32%, var(--paper));
-  border-radius: 50%;
-  margin-bottom: 9px;
+.wg .chat-welcome p {
+  max-width: 272px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--wg-text-secondary);
 }
-.wg .tutor-portrait .tutorface {
-  width: 86px;
-  height: 86px;
+.wg .welcome-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 20px;
+}
+.wg .welcome-prompts .prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid var(--wg-border);
+  border-radius: 11px;
+  background: var(--wg-surface);
+  color: var(--wg-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick);
+}
+.wg .welcome-prompts .prompt:hover:not(:disabled) {
+  background: var(--wg-surface-soft);
+  border-color: color-mix(in srgb, var(--wg-text) 16%, var(--wg-border));
+  color: var(--wg-text);
+}
+.wg .welcome-prompts .prompt .lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--wg-text-muted);
+  stroke-width: 1.7;
+}
+
+/* 全局助手（未绑定题目）入口 */
+.wg .start-chat {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  margin-top: 20px;
+}
+.wg .start-chat > small {
+  text-align: center;
+  color: var(--wg-text-muted);
+}
+.wg .start-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--wg-border);
+  border-radius: 11px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+}
+.wg .start-option:hover {
+  background: var(--wg-surface-soft);
+}
+.wg .start-option .lucide:first-child {
+  width: 17px;
+  height: 17px;
+  color: var(--wg-text-secondary);
+}
+.wg .start-option .lucide:last-child {
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+  color: var(--wg-text-muted);
+}
+.wg .chat-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--wg-error-bg);
+  color: var(--wg-error-text);
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: left;
+}
+.wg .chat-error .link {
+  flex: none;
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* 消息：用户右侧浅青气泡，小温左侧无背景正文 + 小头像 */
+.wg .chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+.wg .chat-msg.me {
+  justify-content: flex-end;
+}
+.wg .msg-avatar {
+  flex: none;
+  width: auto;
+  height: 28px;
+  margin-top: 1px;
+}
+.wg .bubble {
+  min-width: 0;
+  max-width: calc(100% - 38px);
+  padding: 1px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--wg-text);
+  font-size: 15.5px;
+  line-height: 1.78;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+.wg .bubble .article {
+  font-size: inherit;
+  line-height: 1.78;
+  color: var(--wg-text);
+}
+.wg .bubble.me {
+  max-width: 86%;
+  padding: 9px 13px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--wg-accent);
+  color: var(--wg-accent-ink);
+}
+.wg .bubble.me .article {
+  color: inherit;
+}
+.wg .bubble.live-reply {
+  max-width: calc(100% - 38px);
+}
+.wg .bubble .typing-copy,
+.wg .typing-copy {
+  white-space: pre-wrap;
+}
+.wg .bubble .finish {
+  margin-top: 8px;
+  font-size: 12.5px;
 }
 .wg .live-reply .typing-copy::after {
   content: '';
@@ -255,145 +500,191 @@
   border-radius: 50%;
   margin-left: 3px;
   vertical-align: 0.08em;
-  background: var(--accent);
+  background: var(--wg-accent-text);
   animation: wg-think 680ms ease-in-out infinite alternate;
 }
-.wg .bubble .typing-copy,
-.wg .typing-copy {
-  white-space: pre-wrap;
+.wg .bubble.thinking {
+  align-items: center;
+  gap: 7px;
+  padding-top: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--wg-text-muted);
+  font-size: 13.5px;
 }
-.wg .bubble .finish {
-  font-size: 12px;
-  margin-top: 9px;
+.wg .thinking-dots {
+  display: inline-flex;
+  gap: 3px;
 }
-.wg .thinking {
-  font-size: 13px;
-  color: var(--soft);
-}
-.wg .thinking span {
-  display: flex;
-  gap: 4px;
-}
-.wg .thinking i {
+.wg .thinking-dots i {
   display: block;
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--wg-text-muted);
+  opacity: 0.6;
 }
+
+/* 可采纳建议 */
 .wg .suggestion {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
   display: grid;
-  gap: 10px;
   grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--wg-border);
+  border-radius: 12px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
 }
 .wg .suggestion strong {
-  color: var(--brand);
-  font-size: 15px;
+  gap: 6px;
+  color: var(--wg-accent-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.wg .suggestion strong .lucide {
+  width: 15px;
+  height: 15px;
 }
 .wg .patch-choice {
-  border: 1px solid var(--rule);
-  padding: 10px 13px;
-  border-radius: 13px;
+  padding: 9px 11px;
+  border: 1px solid var(--wg-border);
+  border-radius: 10px;
+  background: var(--wg-page-bg);
 }
 .wg .patch-choice:has(:checked) {
-  background: color-mix(in srgb, var(--wash) 66%, var(--paper));
-  border-color: color-mix(in srgb, var(--accent) 24%, var(--paper));
+  background: color-mix(in srgb, var(--wg-accent) 30%, var(--wg-surface));
+  border-color: color-mix(in srgb, var(--wg-accent-text) 32%, var(--wg-border));
+}
+.dark .wg .patch-choice:has(:checked) {
+  background: color-mix(in srgb, var(--wg-accent) 55%, var(--wg-surface));
 }
 .wg .patch-choice label {
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--brand);
   gap: 7px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
+  color: var(--wg-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
 }
-.wg .patch-choice label:has(input) {
+.wg .patch-choice:has(input) label {
   cursor: pointer;
 }
 .wg .patch-choice .article {
-  font-size: 13px;
-  line-height: 1.72;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--wg-text);
 }
-.wg .suggestion .primary {
-  min-height: 40px;
-  padding: 8px 12px;
-}
-.wg .chat-compose {
-  border-top: 1px solid var(--rule);
-  padding: 14px 18px 15px;
-  display: grid;
-  gap: 11px;
-  grid-template-columns: minmax(0, 1fr);
-  flex: none;
-}
-.wg .chat-compose .mini-hint .link {
-  flex: none;
-}
-.wg .chat-prompts {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-.wg .chat-prompts .prompt {
-  font-size: 12px;
+.wg .chat-adopt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--wg-primary);
+  color: var(--wg-on-primary);
+  font-size: 13.5px;
   font-weight: 500;
-  border-radius: 15px;
-  background: var(--shade);
-  color: var(--ink);
-  gap: 5px;
-  min-height: 32px;
-  padding: 6px 11px;
 }
-.wg .chat-prompts .prompt:hover {
-  color: var(--brand);
-  background: var(--wash);
+.wg .chat-adopt:hover:not(:disabled) {
+  background: var(--wg-primary-hover);
 }
-.wg .chat-prompts .prompt .lucide {
-  color: var(--brand);
-  height: 14px;
-  width: 14px;
+.wg .chat-adopt:disabled {
+  opacity: 0.5;
+}
+.wg .chat-adopt .lucide {
+  width: 16px;
+  height: 16px;
+}
+
+/* 输入区 */
+.wg .chat-compose {
+  flex: none;
+  display: grid;
+  gap: 9px;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--wg-divider);
+  background: var(--wg-page-bg);
 }
 .wg .chat-input {
-  border: 1px solid var(--rule);
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  border-radius: 16px;
-  background: var(--shade);
-  padding: 10px;
-}
-.wg .chat-input textarea {
-  padding: 2px 4px;
-  resize: none;
-  border: 0;
-  background: none;
-  line-height: 1.6;
-  outline: 0;
+  padding: 8px 8px 8px 13px;
+  border: 1px solid var(--wg-border);
+  border-radius: 14px;
+  background: var(--wg-surface);
+  transition:
+    border-color var(--quick),
+    box-shadow var(--quick);
 }
 .wg .chat-input:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--glow);
+  border-color: color-mix(in srgb, var(--wg-accent-text) 55%, var(--wg-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wg-accent) 45%, transparent);
 }
-.wg .chat-input .primary {
-  width: 40px;
-  min-height: 40px;
-  padding: 0;
+.wg .chat-input textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  max-height: 124px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  resize: none;
+  color: var(--wg-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.wg .chat-input textarea::placeholder {
+  color: var(--wg-text-muted);
+}
+.wg .chat-input textarea:focus-visible {
+  outline: none;
+}
+.wg .chat-send {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--wg-primary);
+  color: var(--wg-on-primary);
 }
-.wg .chat-compose > small {
-  font-size: 11px;
+.wg .chat-send:hover:not(:disabled) {
+  background: var(--wg-primary-hover);
+}
+.wg .chat-send:disabled {
+  background: var(--wg-surface-muted);
+  color: var(--wg-text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.wg .chat-send .lucide {
+  width: 18px;
+  height: 18px;
+}
+.wg .chat-hint {
+  display: block;
   text-align: center;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--wg-text-muted);
 }
+
 @media (prefers-reduced-motion: no-preference) {
-  .wg .thinking i {
+  .wg .thinking-dots i {
     animation: wg-think 0.9s ease-in-out infinite alternate;
   }
-  .wg .thinking i:nth-child(2) {
+  .wg .thinking-dots i:nth-child(2) {
     animation-delay: 0.16s;
   }
-  .wg .thinking i:nth-child(3) {
+  .wg .thinking-dots i:nth-child(3) {
     animation-delay: 0.32s;
   }
 }
@@ -407,71 +698,79 @@
     transform: translateY(-3px);
   }
 }
+
 @media (max-width: 760px) {
   .wg dialog#chat[open] {
     width: 100vw;
-    border: none;
+    border: 0;
     border-radius: 0;
+    box-shadow: none;
   }
   .wg .chat-title {
-    padding: 14px 15px;
-  }
-  .wg .chat-title .tutorface {
-    width: 44px;
-    height: 44px;
+    padding: 14px 14px 10px 16px;
   }
   .wg .chat-context {
-    padding: 11px 17px;
+    margin: 0 12px 8px;
+  }
+  .wg .chat-welcome {
+    margin-top: clamp(14px, 5vh, 34px);
+    padding-inline: 0;
+  }
+  .wg .welcome-art {
+    width: 110px;
+    margin-bottom: 18px;
+  }
+  .wg .chat-welcome h3 {
+    font-size: 19px;
+  }
+  .wg .welcome-prompts {
+    gap: 7px;
+    margin-top: 18px;
+  }
+  .wg .welcome-prompts .prompt {
+    padding: 7px 10px;
+    font-size: 12.5px;
   }
   .wg #history {
-    padding: 16px 13px;
-    gap: 13px;
+    padding: 8px 12px 14px;
+    gap: 14px;
   }
   .wg .bubble {
-    padding: 12px 14px;
+    font-size: 15px;
   }
   .wg .chat-compose {
-    padding: 11px 13px calc(12px + env(safe-area-inset-bottom));
+    padding: 9px 12px calc(12px + env(safe-area-inset-bottom));
   }
-  .wg .chat-compose > small {
+  .wg .chat-hint {
     display: none;
-  }
-  .wg .chat-prompts .prompt {
-    padding: 6px 9px;
   }
 }
+
 @media (max-height: 600px) {
   .wg .chat-title {
-    padding-block: 6px;
+    padding-block: 10px 8px;
   }
-  .wg .chat-title .tutorface {
-    width: 36px;
-    height: 36px;
+  .wg .chat-context {
+    padding-block: 8px;
   }
-  .wg .chat-context,
-  .wg .chat-compose > small {
+  .wg .chat-welcome {
+    margin-top: 10px;
+  }
+  .wg .welcome-art {
+    width: 90px;
+    margin-bottom: 12px;
+  }
+  .wg .chat-hint {
     display: none;
-  }
-  .wg .chat-prompts {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
-  .wg .chat-prompts .prompt {
-    flex: none;
-  }
-  .wg .chat-input textarea {
-    height: 34px;
   }
   .wg .chat-compose {
     padding-block: 7px;
   }
 }
-.wg #chat[open] {
-  animation: chat-enter 280ms cubic-bezier(0.2, 0.72, 0.18, 1);
-}
+
 @keyframes chat-enter {
   from {
     opacity: 0.35;
-    transform: translateX(60px);
+    transform: translateX(40px);
   }
 }

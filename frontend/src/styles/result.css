@@ -1,0 +1,582 @@
+/* 第四阶段：解析结果工作台（未保存草稿）。只作用于 .result-page，已保存错题仍用 SavedSheet。 */
+.wg #main-content:has(.result-page) {
+  --max: 1200px;
+  padding-top: 18px;
+}
+.wg .result-page {
+  container: result-page / inline-size;
+}
+.wg .result-tools {
+  margin: 0 0 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.wg .result-tools .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 8px 4px 0;
+  border-radius: 8px;
+  color: var(--wg-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+.wg .result-tools .back .lucide {
+  width: 17px;
+  height: 17px;
+}
+.wg .result-tools .back:hover {
+  color: var(--wg-text);
+  text-decoration: none;
+}
+.wg .result-tools .back:focus-visible,
+.wg .result-edit:focus-visible,
+.wg .result-photo:focus-visible,
+.wg .result-ask:focus-visible,
+.wg .result-save:focus-visible,
+.wg .delete-draft:focus-visible {
+  outline: 2px solid var(--wg-accent-text);
+  outline-offset: 2px;
+}
+.wg .result-tool-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wg .result-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--wg-warning-bg);
+  color: var(--wg-warning-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.wg .result-status .lucide {
+  width: 13px;
+  height: 13px;
+}
+.wg .result-status.saved {
+  background: var(--wg-success-bg);
+  color: var(--wg-success-text);
+}
+.wg .result-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--wg-border);
+  border-radius: 10px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.wg .result-edit:hover:not(:disabled) {
+  background: var(--wg-surface-soft);
+  border-color: color-mix(in srgb, var(--wg-text) 18%, var(--wg-border));
+}
+.wg .result-edit .lucide {
+  width: 15px;
+  height: 15px;
+}
+.wg .result-state {
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+  border: 1px solid var(--wg-border);
+  border-radius: 16px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+}
+
+/* 两栏：左 42% / 右 58%，顶部对齐，不强行等高 */
+.wg .result-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  gap: 24px;
+  align-items: start;
+}
+.wg .result-card {
+  min-width: 0;
+  padding: 26px 28px;
+  border: 1px solid var(--wg-border);
+  border-radius: 16px;
+  background: var(--wg-surface);
+  box-shadow: none;
+}
+.wg .result-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.wg .result-card-head h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--wg-text);
+}
+
+/* 左侧原题 */
+.wg .result-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border: 1px solid color-mix(in srgb, var(--subject) 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--subject) 15%, var(--wg-surface));
+  color: color-mix(in srgb, var(--subject) 58%, var(--wg-text));
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.wg .result-subject .lucide {
+  width: 14px;
+  height: 14px;
+}
+.dark .wg .result-subject {
+  background: color-mix(in srgb, var(--subject) 22%, var(--wg-surface));
+  color: color-mix(in srgb, var(--subject) 45%, #fff);
+}
+.wg .result-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 10px;
+  border: 1px solid var(--wg-divider);
+  border-radius: 12px;
+  background: var(--wg-surface-soft);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.wg .result-photo img {
+  display: block;
+  width: 100%;
+  max-height: 230px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.wg .result-photo .photo-zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid var(--wg-border);
+  border-radius: 999px;
+  background: var(--wg-surface);
+  color: var(--wg-text-secondary);
+  font-size: 12px;
+  opacity: 0.92;
+  transition: opacity 0.15s;
+}
+.wg .result-photo .photo-zoom .lucide {
+  width: 13px;
+  height: 13px;
+}
+.wg .result-photo:hover .photo-zoom {
+  opacity: 1;
+}
+.wg .result-question {
+  font-size: 17.5px;
+  line-height: 1.8;
+  font-weight: 450;
+  color: var(--wg-text);
+}
+.wg .result-question .katex-display {
+  padding: 4px 0;
+}
+.wg .result-wrong {
+  margin-top: 20px;
+  padding: 15px 18px 16px;
+  border-radius: 12px;
+  background: var(--wg-error-bg);
+  color: var(--wg-text);
+}
+.wg .result-wrong h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wg-error-text);
+}
+.wg .result-wrong .article {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--wg-text);
+}
+.wg .result-tags {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.wg .result-tags h3,
+.wg .result-notes h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wg-text-muted);
+}
+.wg .result-tags h3 .lucide,
+.wg .result-notes h3 .lucide {
+  width: 15px;
+  height: 15px;
+}
+.wg .result-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wg .result-tag {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--subject) 14%, var(--wg-surface));
+  color: color-mix(in srgb, var(--subject) 55%, var(--wg-text));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.dark .wg .result-tag {
+  background: color-mix(in srgb, var(--subject) 20%, var(--wg-surface));
+  color: color-mix(in srgb, var(--subject) 42%, #fff);
+}
+.wg .result-notes {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.wg .result-notes .article {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--wg-text-secondary);
+}
+.wg .result-meta {
+  display: grid;
+  gap: 7px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--wg-divider);
+  font-size: 13px;
+  color: var(--wg-text-muted);
+}
+.wg .result-meta span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wg .result-meta .lucide {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+}
+.wg .result-source-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.wg .delete-draft {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--wg-text-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  opacity: 0.85;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    opacity 0.15s;
+}
+.wg .delete-draft .lucide {
+  width: 14px;
+  height: 14px;
+}
+.wg .delete-draft:hover:not(:disabled) {
+  background: var(--wg-error-bg);
+  color: var(--wg-error-text);
+  opacity: 1;
+}
+
+/* 右侧：解析结果 */
+.wg .result-solution-head {
+  justify-content: flex-start;
+  margin-bottom: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--wg-divider);
+}
+.wg .result-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wg .result-brand .xiaowen-image {
+  flex: none;
+  width: auto;
+  height: 40px;
+}
+.wg .result-brand h2 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.wg .result-brand small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--wg-text-muted);
+}
+.wg .result-solution {
+  display: grid;
+  gap: 22px;
+  padding-top: 20px;
+}
+.wg .result-correct {
+  padding: 17px 20px 18px;
+  border-radius: 12px;
+  background: var(--wg-success-bg);
+  color: var(--wg-success-text);
+}
+.wg .result-correct h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+.wg .result-correct h3 .lucide {
+  width: 16px;
+  height: 16px;
+}
+.wg .result-correct .article {
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--wg-success-text);
+}
+.wg .result-reason {
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid color-mix(in srgb, var(--wg-warning-text) 55%, transparent);
+}
+.wg .result-reason-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wg .result-reason h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--wg-text);
+}
+.wg .result-reason h3 .lucide {
+  width: 18px;
+  height: 18px;
+  color: var(--wg-warning-text);
+  stroke-width: 1.8;
+}
+.wg .result-cause {
+  display: inline-flex;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--wg-warning-bg);
+  color: var(--wg-warning-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.wg .result-reason .article {
+  margin-top: 8px;
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: var(--wg-text-secondary);
+}
+.wg .result-steps h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--wg-text);
+}
+.wg .result-steps .solution-steps {
+  display: grid;
+  gap: 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wg .result-steps .solution-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 0;
+}
+.wg .result-steps .solution-steps li::before {
+  display: none;
+}
+.wg .result-steps .solution-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+.wg .result-steps .solution-steps li .article {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--wg-text);
+}
+.wg .result-steps > p.muted {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--wg-text-muted);
+}
+.wg .result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--wg-divider);
+}
+.wg .result-ask,
+.wg .result-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+.wg .result-ask {
+  border: 1px solid var(--wg-border);
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+}
+.wg .result-ask:hover {
+  background: var(--wg-surface-muted);
+}
+.wg .result-save {
+  min-width: 148px;
+  border: 1px solid transparent;
+  background: var(--wg-primary);
+  color: var(--wg-on-primary);
+  font-weight: 600;
+}
+.wg .result-save:hover:not(:disabled) {
+  background: var(--wg-primary-hover);
+}
+.wg .result-save:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.wg .result-ask .lucide,
+.wg .result-save .lucide {
+  width: 17px;
+  height: 17px;
+}
+
+/* 窄容器（包括打开右侧追问后）切为上下布局 */
+@container result-page (max-width: 880px) {
+  .wg .result-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+@container result-page (max-width: 560px) {
+  .wg .result-card {
+    padding: 20px 18px;
+  }
+  .wg .result-question {
+    font-size: 16.5px;
+  }
+  .wg .result-brand .xiaowen-image {
+    height: 38px;
+  }
+  .wg .result-actions {
+    gap: 8px;
+  }
+  .wg .result-ask,
+  .wg .result-save {
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+  }
+}
+@media (max-width: 760px) {
+  .wg .result-tools {
+    margin-bottom: 12px;
+  }
+  .wg .result-card {
+    padding: 18px 16px;
+  }
+  .wg .result-correct .article {
+    font-size: 18px;
+  }
+  .wg .result-steps .solution-steps li .article {
+    font-size: 15.5px;
+  }
+}

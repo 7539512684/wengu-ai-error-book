@@ -35,7 +35,7 @@ export function useRailHover(mini: () => boolean) {
     // Reserve the tallest menu so that the top edge never moves between rows.
     if (active.value < 0) {
       const anchor = group.value.getBoundingClientRect().top;
-      const actions = route.name === 'home' && document.querySelector('.welcome-copy .review-actions');
+      const actions = route.name === 'home' && document.querySelector('.today-review .review-actions');
       const edge = actions && window.scrollY < 24 ? actions.getBoundingClientRect().top : window.innerHeight;
       top.value = Math.max(16, Math.min(anchor, Math.min(edge, window.innerHeight) - 270));
     }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { chatOpen, t } from '../state';
-import TutorAvatar from './TutorAvatar.vue';
+import XiaowenImage from './XiaowenImage.vue';
 </script>
 
 <template>
@@ -8,12 +8,12 @@ import TutorAvatar from './TutorAvatar.vue';
     class="tutor-button"
     type="button"
     :title="t.tutor"
-    :aria-label="t.tutor + ' · ' + t.tutorLabel"
+    :aria-label="t.tutor"
     :aria-controls="chatOpen ? 'chat' : undefined"
     :aria-expanded="chatOpen"
     @click="chatOpen = true"
   >
-    <TutorAvatar />
-    <span>{{ t.tutorLabel }}</span>
+    <XiaowenImage class="tutorface" name="assistantAvatar" :height="46" decorative />
+    <span class="tutor-tip" aria-hidden="true">{{ t.tutor }}</span>
   </button>
 </template>

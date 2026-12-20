@@ -38,7 +38,8 @@ export const useLayoutStore = defineStore('layout', () => {
     if (name === 'practice') return t.value.practice.title;
     if (name === 'detail') {
       const note = current.value;
-      return note?.draft ? (note.local ? t.value.local : t.value.ai) : t.value.detail;
+      if (note && !note.draft) return t.value.detail;
+      return t.value.resultTitle;
     }
     if (name === 'home') return t.value.today;
     if (name === 'book') return t.value.book;

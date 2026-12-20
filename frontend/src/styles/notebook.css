@@ -905,6 +905,8 @@
     flex-wrap: wrap;
     min-height: 40px;
     padding-top: 7px;
+    /* 给右下角悬浮小温留出让位，避免遮挡页码与翻页按钮。 */
+    padding-right: 64px;
   }
   .wg .book-footer small {
     font-size: 11px;

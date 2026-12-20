@@ -276,7 +276,7 @@ class NotesController {
         );
         var drafts = db.queryForList(
             """
-            SELECT id,LEFT(question_text,80) AS questionText,version FROM notes
+            SELECT id,subject,LEFT(question_text,80) AS questionText,version,updated_at AS updatedAt FROM notes
             WHERE student_id=:uid AND draft=1 ORDER BY updated_at DESC LIMIT 30
             """,
             params

@@ -18,7 +18,6 @@ import './styles/notebook.css';
 import './styles/library.css';
 import './styles/home.css';
 import './styles/study.css';
-import './styles/chat.css';
 import './styles/stats.css';
 import './styles/review.css';
 import './styles/controls.css';
@@ -26,6 +25,11 @@ import './styles/paper.css';
 import './styles/motion.css';
 import './styles/studio.css';
 import './styles/organize.css';
+import './styles/capture.css';
+import './styles/result.css';
+import './styles/editor.css';
+import './styles/chat.css';
+import './styles/search.css';
 
 const router = createRouter({
   history: createWebHashHistory(),

@@ -124,5 +124,5 @@ export function useSpeech(lang: () => string, onText: (text: string) => void) {
 
   onScopeDispose(release);
 
-  return { supported, listening, failure, start, stop };
+  return { supported, listening, failure, start, stop, release };
 }

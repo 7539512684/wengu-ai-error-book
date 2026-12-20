@@ -1,0 +1,734 @@
+/* 第六阶段：错题录入表单（AI 预填 analysis / 直接录入 manual / 编辑已保存错题 edit）。
+   作用域限定在 .editor-modal，覆盖 study.css 中旧版卡片式表单。 */
+.wg dialog.editor-modal[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, 96vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--wg-border);
+  border-radius: 20px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  box-shadow: var(--wg-shadow-dialog);
+}
+.wg dialog.editor-modal::backdrop {
+  background: var(--wg-overlay);
+  backdrop-filter: blur(2px);
+}
+
+/* 顶部固定区：标题、辅助文字、恢复解析与关闭 */
+.wg .editor-modal .dialoghdr {
+  position: static;
+  flex: none;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 24px 16px 28px;
+  background: var(--wg-surface);
+  border-bottom: 1px solid var(--wg-divider);
+}
+.wg .editor-modal .dialoghdr .modal-title {
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.wg .editor-modal .title-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+}
+.wg .editor-modal .title-icon .lucide {
+  width: 19px;
+  height: 19px;
+}
+.wg .editor-modal .modal-heading {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.wg .editor-modal .dialoghdr h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--wg-text);
+}
+.wg .editor-modal .editor-subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--wg-text-muted);
+}
+.wg .editor-modal .modal-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+}
+.wg .editor-modal .dialoghdr .iconbtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--wg-text-muted);
+}
+.wg .editor-modal .dialoghdr .iconbtn:hover:not(:disabled) {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+}
+.wg .editor-modal .editor-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--wg-border);
+  border-radius: 9px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.wg .editor-modal .editor-restore:hover:not(:disabled) {
+  background: var(--wg-surface-soft);
+  border-color: color-mix(in srgb, var(--wg-text) 16%, var(--wg-border));
+}
+.wg .editor-modal .editor-restore:disabled {
+  opacity: 0.5;
+}
+.wg .editor-modal .editor-restore .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+/* 中间统一滚动区 */
+.wg .editor-modal .modal-body {
+  flex: 1 1 auto;
+  display: block;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 28px 24px;
+  background: var(--wg-surface);
+}
+
+/* 两栏表单网格：左题目与学科 + 分类来源，右订正内容 + 学习笔记 */
+.wg .editor-modal #note-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 32px;
+  row-gap: 24px;
+  align-items: start;
+  padding: 0;
+}
+.wg .editor-modal #note-editor.mode-analysis,
+.wg .editor-modal #note-editor.mode-edit {
+  grid-template-areas:
+    'question fix'
+    'classify notes';
+}
+.wg .editor-modal #note-editor.mode-manual.more-open {
+  grid-template-areas:
+    'question fix'
+    'more more'
+    'classify notes';
+}
+.wg .editor-modal #note-editor.mode-manual:not(.more-open) {
+  grid-template-areas:
+    'question fix'
+    'more more';
+}
+.wg .editor-modal #note-editor [data-group='question'] {
+  grid-area: question;
+}
+.wg .editor-modal #note-editor [data-group='fix'] {
+  grid-area: fix;
+}
+.wg .editor-modal #note-editor [data-group='classify'] {
+  grid-area: classify;
+}
+.wg .editor-modal #note-editor [data-group='notes'] {
+  grid-area: notes;
+}
+.wg .editor-modal #note-editor .editor-more {
+  grid-area: more;
+}
+
+/* 分组：去掉卡片嵌套，用标题、间距与细分割线区分 */
+.wg .editor-modal .edit-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.wg .editor-modal .edit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--wg-divider);
+}
+.wg .editor-modal .edit-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--wg-text);
+}
+.wg .editor-modal .edit-head h3 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--wg-text-muted);
+}
+.wg .editor-modal .edit-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  align-content: start;
+}
+.wg .editor-modal .fix-more {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.wg .editor-modal .edit-label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--wg-text);
+}
+.wg .editor-modal .edit-label em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--wg-error-text);
+}
+.wg .editor-modal .field-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wg .editor-modal .field-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wg .editor-modal .editor-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--wg-border);
+  border-radius: 8px;
+  background: var(--wg-surface);
+  color: var(--wg-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.wg .editor-modal .editor-tool:hover:not(:disabled) {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+}
+.wg .editor-modal .editor-tool.on {
+  background: var(--wg-accent);
+  border-color: transparent;
+  color: var(--wg-accent-text);
+}
+.wg .editor-modal .editor-tool:disabled {
+  opacity: 0.5;
+}
+.wg .editor-modal .editor-tool .lucide {
+  width: 14px;
+  height: 14px;
+}
+
+/* 输入控件：15px 文字、44px 单行、10px 圆角、#E5E4DC 边框 */
+.wg .editor-modal :is(select, input:not([type='file']), textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--wg-text);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: 10px;
+  box-shadow: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+.wg .editor-modal :is(select, input:not([type='file'])) {
+  height: 44px;
+  padding-block: 0;
+}
+.wg .editor-modal textarea {
+  min-height: 76px;
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+  overflow-y: hidden;
+}
+.wg .editor-modal textarea[name='questionText'] {
+  min-height: 130px;
+}
+.wg .editor-modal textarea[name='analysis'] {
+  min-height: 150px;
+}
+.wg .editor-modal :is(input, textarea, select)::placeholder {
+  color: var(--wg-text-muted);
+  opacity: 0.78;
+}
+.wg .editor-modal :is(select, input, textarea):focus {
+  outline: none;
+  border-color: var(--wg-accent-text);
+  box-shadow: var(--wg-focus-ring);
+}
+.wg .editor-modal :is(select, input, textarea):disabled {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.wg .editor-modal .edit-field.invalid :is(input, select, textarea) {
+  border-color: var(--wg-error-text);
+  background: var(--wg-error-bg);
+}
+.wg .editor-modal .edit-field.invalid :is(input, select, textarea):focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wg-error-text) 18%, transparent);
+}
+.wg .editor-modal .field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--wg-error-text);
+}
+.wg .editor-modal .field-error .lucide {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+.wg .editor-modal .field-hint.warn {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--wg-warning-bg);
+  color: var(--wg-warning-text);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* 公式预览：紧凑的浅色条 */
+.wg .editor-modal .formula-preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  overflow: hidden;
+}
+.wg .editor-modal .formula-preview .row {
+  gap: 4px;
+  color: var(--wg-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.wg .editor-modal .formula-preview .row .lucide {
+  width: 14px;
+  height: 14px;
+}
+.wg .editor-modal .formula-preview .article {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 1px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 原图预览 */
+.wg .editor-modal .image-stage.editor-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid var(--wg-border);
+  border-radius: 12px;
+  background: var(--wg-surface-soft);
+}
+.wg .editor-modal .image-stage.editor-image img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 150px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.wg .editor-modal .image-stage .image-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--wg-border);
+  border-radius: 9px;
+  background: var(--wg-surface);
+  color: var(--wg-text-secondary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.wg .editor-modal .image-stage .image-remove:hover {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+}
+.wg .editor-modal .image-stage .image-remove .lucide {
+  width: 16px;
+  height: 16px;
+}
+
+/* 语音听写状态 */
+.wg .editor-modal .voice-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--wg-accent-text);
+}
+.wg .editor-modal .voice-status span {
+  font-weight: 400;
+  color: var(--wg-text-muted);
+}
+.wg .editor-modal .voice-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wg-accent-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wg .editor-modal .voice-dot {
+    animation: editor-pulse 1.2s ease-in-out infinite;
+  }
+}
+@keyframes editor-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* 知识点标签与新建分类 */
+.wg .editor-modal .edit-block .tag-choices {
+  gap: 6px;
+  margin-top: -2px;
+}
+.wg .editor-modal .edit-block .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.wg .editor-modal .edit-block .tag svg {
+  width: 12px;
+  height: 12px;
+}
+.wg .editor-modal .edit-block .tag:hover {
+  background: var(--wg-surface-muted);
+  color: var(--wg-text);
+  box-shadow: none;
+}
+.wg .editor-modal .studio-new-folder {
+  justify-self: start;
+  font-size: 13px;
+  color: var(--wg-accent-text);
+}
+
+/* 直接录入：更多信息折叠条 */
+.wg .editor-modal .editor-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--wg-border);
+  border-radius: 12px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  text-align: left;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.wg .editor-modal .editor-more:hover {
+  background: var(--wg-surface-soft);
+}
+.wg .editor-modal .editor-more > span {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.wg .editor-modal .editor-more b {
+  font-size: 14px;
+  font-weight: 500;
+}
+.wg .editor-modal .editor-more small {
+  font-size: 12.5px;
+  color: var(--wg-text-muted);
+}
+.wg .editor-modal .editor-more .chev {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--wg-text-muted);
+  transition: transform var(--wg-dur-hover);
+}
+.wg .editor-modal #note-editor.more-open .editor-more .chev {
+  transform: rotate(180deg);
+}
+
+/* 底部固定操作栏 */
+.wg .editor-modal .dialogfoot {
+  position: static;
+  flex: none;
+  gap: 10px;
+  padding: 14px 24px 16px 28px;
+  background: var(--wg-surface);
+  border-top: 1px solid var(--wg-divider);
+}
+.wg .editor-modal .dialogfoot .mini-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--wg-error-bg);
+  color: var(--wg-error-text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.wg .editor-modal .dialogfoot .line {
+  display: block;
+}
+.wg .editor-modal .editor-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.wg .editor-modal .foot-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.wg .editor-modal .foot-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.wg .editor-modal .foot-right :is(.secondary, .primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.wg .editor-modal .foot-right .secondary {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+}
+.wg .editor-modal .foot-right .secondary:hover:not(:disabled) {
+  background: var(--wg-surface-muted);
+}
+.wg .editor-modal .foot-right .primary {
+  background: var(--wg-primary);
+  color: var(--wg-on-primary);
+}
+.wg .editor-modal .foot-right .primary:hover:not(:disabled) {
+  background: var(--wg-primary-hover);
+}
+/* 覆盖 paper.css 中面向全局的青色主按钮，录入表单使用黑色主按钮。 */
+:root:not(.dark) .wg .editor-modal .foot-right .primary:not(.destructive):not(.review-action) {
+  background: var(--wg-primary);
+  color: var(--wg-on-primary);
+  font-weight: 500;
+}
+:root:not(.dark) .wg .editor-modal .foot-right .primary:not(.destructive):not(.review-action):enabled:hover {
+  background: var(--wg-primary-hover);
+}
+.wg .editor-modal .foot-right :is(.primary, .secondary):disabled {
+  opacity: 0.45;
+}
+.wg .editor-modal .foot-right .lucide {
+  width: 16px;
+  height: 16px;
+}
+.wg .editor-modal .foot-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 8px;
+  margin-left: -8px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--wg-text-muted);
+}
+.wg .editor-modal .foot-clear:hover:not(:disabled) {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+  text-decoration: none;
+}
+.wg .editor-modal .foot-clear:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.wg .editor-modal .foot-clear .lucide {
+  width: 15px;
+  height: 15px;
+}
+.wg .editor-modal .unsaved-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--wg-text-muted);
+}
+.wg .editor-modal .unsaved-hint:before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wg-warning-text);
+}
+.wg .editor-modal :is(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--wg-accent-text);
+  outline-offset: 2px;
+}
+.wg .editor-modal :is(input, select, textarea):focus-visible {
+  outline: none;
+}
+
+/* 小屏：单栏，按 学科→题目→原图→我的答案→订正内容→更多信息→分类来源→学习笔记 */
+@media (max-width: 760px) {
+  .wg dialog.editor-modal[open] {
+    width: 96vw;
+    max-height: 94dvh;
+    border-radius: 16px;
+  }
+  .wg .editor-modal .dialoghdr {
+    padding: 14px 16px 12px;
+  }
+  .wg .editor-modal .dialoghdr h2 {
+    font-size: 18px;
+  }
+  .wg .editor-modal .title-icon {
+    display: none;
+  }
+  .wg .editor-modal .modal-body {
+    padding: 16px 16px 20px;
+  }
+  .wg .editor-modal #note-editor,
+  .wg .editor-modal #note-editor.mode-analysis,
+  .wg .editor-modal #note-editor.mode-edit {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'question'
+      'fix'
+      'classify'
+      'notes';
+    row-gap: 22px;
+  }
+  .wg .editor-modal #note-editor.mode-manual.more-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'question'
+      'fix'
+      'more'
+      'classify'
+      'notes';
+  }
+  .wg .editor-modal #note-editor.mode-manual:not(.more-open) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'question'
+      'fix'
+      'more';
+  }
+  .wg .editor-modal .dialogfoot {
+    padding: 12px 16px;
+  }
+  .wg .editor-modal .foot-right {
+    margin-left: auto;
+  }
+  .wg .editor-modal .field-tools {
+    width: 100%;
+  }
+  .wg .editor-modal :is(select, input:not([type='file']), textarea) {
+    font-size: 16px;
+  }
+}

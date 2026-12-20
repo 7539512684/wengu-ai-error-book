@@ -115,21 +115,25 @@ test('空错题本能直接录入，全部掌握后显示完成状态', async ({
     });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: '录入第一题' }).click();
-  await expect(page.locator('#note-editor')).toBeVisible();
+  const emptyAction = page.locator('.review-action');
+  await expect(emptyAction).toHaveText('添加错题');
+  await emptyAction.click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('navigation').getByRole('link', { name: '错题本' }).click();
   await expect(page.locator('.shelf-empty')).toBeVisible();
   await expect(page.locator('.book-footer')).toHaveCount(0);
-  await page.locator('.rail-add.ghost').click();
+  await page.locator('.rail-add').click();
+  await page.getByRole('menuitem', { name: /直接录入/ }).click();
   await expect(page.locator('#note-editor')).toBeVisible();
   await page.keyboard.press('Escape');
   mastered = true;
   await page.getByRole('navigation').getByRole('link', { name: '今天' }).click();
-  await expect(page.locator('.welcome-copy')).toContainText('全部错题都已掌握');
-  await expect(page.locator('.review-action')).toHaveText('查看统计');
+  await expect(page.locator('.review-title')).toHaveText('今天的复习完成了');
+  await expect(page.locator('.review-desc')).toContainText('已掌握');
+  await expect(page.locator('.review-action')).toHaveText('查看错题本');
   await page.locator('.review-action').click();
-  await expect(page).toHaveURL(/#\/stats$/);
+  await expect(page).toHaveURL(/#\/notebooks$/);
 });
 
 test('五门学科在侧栏宽度变化时都保留在筛选栏内', async ({ page }) => {
@@ -284,15 +288,16 @@ test('侧栏折叠后刷新、错题详情高亮及返回时保留筛选', async
   const current = nav.locator('[aria-current="page"]');
   await expect(current).toHaveAccessibleName('今天');
   const tutor = page.getByRole('button', { name: '问问小温' });
-  const list = page.locator('.items');
+  const list = page.locator('.recent-list');
   await expect(list).toBeVisible();
   const bounds = (await list.boundingBox())!;
   const launcher = (await tutor.boundingBox())!;
   expect(launcher.x).toBeGreaterThan(bounds.x + bounds.width);
   expect(launcher.y + launcher.height).toBeGreaterThan(page.viewportSize()!.height - 50);
-  await expect(tutor).toHaveText('AI 助手');
+  await expect(tutor).toHaveAccessibleName('问问小温');
+  await expect(tutor).toHaveText('问问小温');
   await expect.poll(() => tutor.locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
-  expect(bounds.width).toBeCloseTo((await page.locator('.welcome-banner').boundingBox())!.width, 0);
+  expect(bounds.width).toBeCloseTo((await page.locator('.today-review').boundingBox())!.width, 0);
   await page.getByRole('button', { name: '收起侧栏' }).click();
   await page.reload();
   const expand = page.getByRole('button', { name: '展开侧栏' });
@@ -412,8 +417,8 @@ test('手机底栏、小温、平板和英文布局不会横向溢出', async ({
   await expect(page.getByRole('button', { name: '收起侧栏' })).toBeHidden();
   await expect(page.getByRole('switch')).toHaveCount(0);
   expect((await nav.boundingBox())!.y).toBeGreaterThan(750);
-  const assistant = nav.getByRole('button', { name: '问问小温' });
-  await expect(assistant).toHaveText('AI 助手');
+  const assistant = page.getByRole('button', { name: '问问小温' });
+  await expect(assistant).toHaveAccessibleName('问问小温');
   await assistant.click();
   await expect(page.locator('#chat')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -425,7 +430,7 @@ test('手机底栏、小温、平板和英文布局不会横向溢出', async ({
   for (const width of [320, 390, 768, 975, 1024, 1061]) {
     await page.setViewportSize({ width, height: 844 });
     for (const [label, target] of [
-      ['Today', '.welcome-banner'],
+      ['Today', '.today-review'],
       ['Notebook', '.items'],
       ['Insights', '.graph svg'],
       [width <= 760 ? 'Settings' : 'Personal settings', '.settings'],
@@ -512,7 +517,8 @@ test('我的错题本、浏览器历史、键盘搜索和新建入口保留当�
   await math.click();
   await expect(page).toHaveURL(/subject=/);
   await expect(math).toHaveAttribute('aria-current', 'page');
-  await page.locator('.rail-add.ghost').click();
+  await page.locator('.rail-add').click();
+  await page.getByRole('menuitem', { name: /直接录入/ }).click();
   await expect(page.locator('[name=subject]')).toHaveValue('数学');
   await page.keyboard.press('Escape');
   await expect(page.locator('.editor-modal')).toHaveCount(0);
@@ -613,11 +619,13 @@ test('今天页只预览，键盘开始复习前不会创建记录，日期入�
   await page.goto('/');
   await expect(page.locator('.question-pager')).toContainText('01/04');
   await expect(page.locator('.question-excerpt .katex')).toBeVisible();
-  await expect(page.locator('.book-art img')).toBeVisible();
+  await expect(page.locator('.review-mascot')).toBeVisible();
+  await expect(page.locator('.book-art')).toHaveCount(0);
   await expect(page.locator('.pause-scene')).toHaveCount(0);
-  await expect(page.locator('#review-title')).toHaveText(note.knowledgePoints[0]);
-  await expect(page.locator('.recent-items .item')).toHaveCount(5);
-  await expect(page.locator('.recent-items .katex')).toHaveCount(5);
+  await expect(page.locator('#review-title')).toHaveText('今天，先复习哪道题？');
+  await expect(page.locator('.review-point')).toHaveText(note.knowledgePoints[0]);
+  await expect(page.locator('.recent-row')).toHaveCount(5);
+  await expect(page.locator('.recent-row .katex')).toHaveCount(5);
   await fitsScreen(page);
   // 当天收录的入口改从侧栏快捷入口进入。
   await page.locator('.rail-row').nth(1).hover();

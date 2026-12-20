@@ -12,7 +12,7 @@
 .wg .rail-row {
   display: flex;
   position: relative;
-  border-radius: 99px;
+  border-radius: 11px;
   min-height: var(--row-height);
   transition:
     background-color var(--quick),
@@ -53,7 +53,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: var(--row-height);
-  border-radius: 99px;
+  border-radius: 11px;
   pointer-events: none;
   opacity: 0;
   transform: translateY(calc(var(--row) * (100% + 3px)));
@@ -327,13 +327,13 @@
 .wg .rail-pop-enter-active .fly-layout > .fly-feature {
   animation-delay: 78ms;
 }
-.wg .home-workspace .copy-slot {
+.wg .home-workspace .review-copy {
   transition: opacity 120ms;
 }
-.wg .home-workspace:has(.rail-flyout:not(.rail-pop-leave-active)) .copy-slot {
+.wg .home-workspace:has(.rail-flyout:not(.rail-pop-leave-active)) .review-copy {
   opacity: 0;
 }
-.wg .home-workspace:has(.rail-quiet) .copy-slot {
+.wg .home-workspace:has(.rail-quiet) .review-copy {
   transition: none;
 }
 @keyframes fly-reveal {

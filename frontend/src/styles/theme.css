@@ -36,6 +36,67 @@
   --font:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
     sans-serif;
+  /* 温故品牌设计令牌（首页 / 工作台 / 侧栏），与旧令牌并存，新界面统一使用 --wg-*。 */
+  --wg-app-bg: #181817;
+  --wg-sidebar-bg: #272726;
+  --wg-sidebar-hover: #323231;
+  --wg-sidebar-active: #393938;
+  --wg-page-bg: #f8f7f2;
+  --wg-surface: #ffffff;
+  --wg-surface-soft: #f1f0e8;
+  --wg-surface-muted: #ecebe4;
+  --wg-text: #1b1b19;
+  --wg-text-secondary: #51514c;
+  --wg-text-muted: #686862;
+  --wg-border: #e5e4dc;
+  --wg-divider: #ecebe4;
+  --wg-primary: #1b1b1a;
+  --wg-primary-hover: #30302d;
+  --wg-accent: #c9eff1;
+  --wg-accent-hover: #b8e7ea;
+  --wg-accent-text: #24585c;
+  --wg-success-bg: #edf6ed;
+  --wg-success-text: #306244;
+  --wg-error-bg: #fbf0ee;
+  --wg-error-text: #9e4945;
+  --wg-warning-bg: #fbf4e7;
+  --wg-warning-text: #865e2d;
+  --wg-font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --wg-font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --wg-radius-control: 10px;
+  --wg-radius-card: 14px;
+  --wg-radius-panel: 16px;
+  --wg-radius-hero: 20px;
+  --wg-radius-workspace: 24px;
+  /* 文字与强调色底：--wg-accent 上的文字在深浅主题都要保持可读。 */
+  --wg-accent-ink: #1b1b19;
+  --wg-on-primary: #ffffff;
+  --wg-direct-bg: #f7edb3;
+  --wg-direct-ink: #6b5a1b;
+  --wg-border-strong: #d6d5cc;
+  --wg-disabled-bg: #e9e8e1;
+  --wg-disabled-ink: #9a9992;
+  /* 搜索命中高亮（浅青底 + 深青字，深浅主题各自校正对比度）。 */
+  --wg-hit-bg: #c9eff1;
+  --wg-hit-ink: #1b1b19;
+  /* 悬浮助手圆形底不随主题变化，保持品牌浅青识别。 */
+  --wg-fab-bg: #c9eff1;
+  --wg-fab-hover: #b8e7ea;
+  --wg-fab-border: #eaf8f9;
+  /* 遮罩与浮层阴影：弹窗 / 菜单 / 侧栏各用一档，避免组件各写一套。 */
+  --wg-overlay: rgba(24, 24, 23, 0.42);
+  --wg-overlay-soft: rgba(24, 24, 23, 0.22);
+  --wg-shadow-menu: 0 14px 36px rgba(18, 24, 24, 0.16);
+  --wg-shadow-dialog: 0 20px 56px rgba(27, 27, 25, 0.18);
+  --wg-shadow-panel: 0 10px 30px rgba(24, 40, 40, 0.1);
+  --wg-shadow-soft: 0 6px 16px rgba(24, 40, 40, 0.12);
+  --wg-focus-ring: 0 0 0 3px rgba(36, 88, 92, 0.12);
+  --wg-focus-ring-accent: 0 0 0 3px rgba(49, 108, 118, 0.14);
+  /* 动效时长规范：hover 150–180ms、弹窗 180–220ms、右侧面板 220–260ms。 */
+  --wg-dur-hover: 160ms;
+  --wg-dur-dialog: 200ms;
+  --wg-dur-panel: 240ms;
+  --wg-ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 :root.dark {
   color-scheme: dark;
@@ -60,6 +121,48 @@
   --pending: #ffc07a;
   --pending-bg: #45311e;
   --danger: #ff8b83;
+  /* 深色主题下沿用同一套 --wg-* 语义，仅调整页面与表面亮度。 */
+  --wg-app-bg: #111110;
+  --wg-sidebar-bg: #1d1d1c;
+  --wg-sidebar-hover: #292928;
+  --wg-sidebar-active: #313130;
+  --wg-page-bg: #1a1a19;
+  --wg-surface: #232322;
+  --wg-surface-soft: #262625;
+  --wg-surface-muted: #2e2e2c;
+  --wg-text: #f2f1ec;
+  --wg-text-secondary: #c4c3bc;
+  --wg-text-muted: #9a9992;
+  --wg-border: #3a3a37;
+  --wg-divider: #333330;
+  --wg-primary: #f2f1ec;
+  --wg-primary-hover: #ffffff;
+  --wg-accent: #254b4e;
+  --wg-accent-hover: #2d5c60;
+  --wg-accent-text: #bcebee;
+  --wg-success-bg: #1c3b2d;
+  --wg-success-text: #8fe0b1;
+  --wg-error-bg: #3d2523;
+  --wg-error-text: #ffaaa2;
+  --wg-warning-bg: #3e3120;
+  --wg-warning-text: #ffc07a;
+  --wg-accent-ink: #d8f3f4;
+  --wg-on-primary: #1b1b1a;
+  --wg-direct-bg: #4a411f;
+  --wg-direct-ink: #f1df94;
+  --wg-border-strong: #4a4a46;
+  --wg-disabled-bg: #2e2e2c;
+  --wg-disabled-ink: #77766f;
+  --wg-hit-bg: #2b5558;
+  --wg-hit-ink: #e4f7f8;
+  --wg-overlay: rgba(0, 0, 0, 0.56);
+  --wg-overlay-soft: rgba(0, 0, 0, 0.36);
+  --wg-shadow-menu: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --wg-shadow-dialog: 0 22px 60px rgba(0, 0, 0, 0.55);
+  --wg-shadow-panel: 0 12px 34px rgba(0, 0, 0, 0.45);
+  --wg-shadow-soft: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --wg-focus-ring: 0 0 0 3px rgba(188, 235, 238, 0.14);
+  --wg-focus-ring-accent: 0 0 0 3px rgba(188, 235, 238, 0.16);
 }
 @media (max-width: 760px) {
   :root {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import wen from '../assets/wengu/xiaowen-hello.webp';
+import XiaowenImage from './XiaowenImage.vue';
 </script>
 <template>
-  <img class="tutorface" :src="wen" alt="" width="44" height="44" draggable="false" />
+  <XiaowenImage class="tutorface" name="assistantAvatar" :height="44" decorative />
 </template>

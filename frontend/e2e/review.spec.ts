@@ -15,7 +15,7 @@ test('筛选范围内练习、自评、续练、报告、再练与历史记录',
   await page.locator('input[name=email]').fill(email);
   await page.locator('input[name=password]').fill(password);
   await button(page, '登录').click();
-  await page.locator('.welcome-banner').waitFor();
+  await page.locator('.today-review').waitFor();
   const key = '复习测试-' + randomUUID(),
     created: string[] = [];
   const request = async (path: string, method = 'GET', data?: unknown) => {
@@ -61,7 +61,7 @@ test('筛选范围内练习、自评、续练、报告、再练与历史记录',
     await page.goto('/');
     await expect(page.locator('.round-progress')).toContainText('1 / 3');
     await expect(page.locator('.question-excerpt .katex')).toBeVisible();
-    await expect(page.locator('.welcome-copy h2')).toHaveText(key);
+    await expect(page.locator('.review-point')).toHaveText(key);
     await button(page, '继续复习').click();
     await expect(page.locator('.practice-head')).toContainText('1 / 3');
     expect(page.url().split('?')[0]).toBe(url.split('?')[0]);

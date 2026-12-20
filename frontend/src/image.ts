@@ -12,7 +12,8 @@ export function toPhoto(input: HTMLCanvasElement | ImageBitmap) {
   return url;
 }
 export async function photo(blob: Blob) {
-  if (!blob.type.startsWith('image/') || blob.size > 20000000) throw Error('imgError');
+  if (!blob.type.startsWith('image/')) throw Error('imgError');
+  if (blob.size > 20000000) throw Error('tooLarge');
   const image = await createImageBitmap(blob).catch(() => {
     throw Error('imgError');
   });

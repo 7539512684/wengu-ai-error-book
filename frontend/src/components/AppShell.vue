@@ -89,6 +89,6 @@ onBeforeUnmount(() => {
       </main>
     </div>
     <MobileNav v-if="small" />
-    <TutorLauncher v-else v-show="!chatOpen && route.name != null" />
+    <TutorLauncher v-if="!chatOpen && route.name != null" />
   </div>
 </template>

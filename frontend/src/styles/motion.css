@@ -1,5 +1,5 @@
 .wg,
-.wg :is(.panel, .shell-header, .welcome-banner, .mobile-nav, .input-wrap, input, textarea, select) {
+.wg :is(.panel, .shell-header, .today-review, .mobile-nav, .input-wrap, input, textarea, select) {
   transition-property: background-color, color, border-color;
   transition-duration: var(--motion);
 }
@@ -7,7 +7,7 @@
   animation: page-in 180ms ease-out;
 }
 .wg dialog[open] {
-  animation: enter-dialog 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation: enter-dialog var(--wg-dur-dialog) var(--wg-ease-out);
 }
 .wg dialog[open]::backdrop,
 .wg .toast {

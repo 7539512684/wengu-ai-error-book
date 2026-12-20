@@ -13,7 +13,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await page.locator('input[name=email]').fill(email);
   await page.locator('input[name=password]').fill(password);
   await click('登录');
-  await expect(button('上传错题')).toBeVisible();
+  await expect(button('添加错题')).toBeVisible();
   const before = await (await page.request.get('/api/notes')).json();
   const account = await (await page.request.get('/api/me')).json();
   expect(account.configured, '离线测试请使用未配置模型的本机服务').toBe(false);
@@ -24,6 +24,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   const img = await sheet.locator('div').screenshot();
   await sheet.close();
   await page.locator('.rail-add').first().click();
+  await page.getByRole('menuitem', { name: /智能解析/ }).click();
   await page
     .locator('dialog input[type=file]')
     .first()
@@ -34,9 +35,10 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await click('关闭');
   await accept();
   await page.locator('.rail-add').first().click();
+  await page.getByRole('menuitem', { name: /智能解析/ }).click();
   await page.locator('.mode-tabs button').nth(1).click();
   await click('填入例题');
-  await click('提交 AI 解析');
+  await click('开始解析');
   await expect(get('尚未保存')).toBeVisible();
   await click('继续追问');
   await click('换一种解法');
@@ -59,12 +61,13 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await expect.poll(learned).toBe(before.overview.mastered + 1);
   await expect(button('标为待复习')).toBeVisible();
   await page.reload();
-  await click('问问小温 · AI 助手');
+  await click('问问小温');
   await expect(page.locator('.bubble.me')).toContainText('换一种解法');
   await click('关闭');
   await click('删除');
   await accept();
-  await page.locator('.rail-add.ghost').click();
+  await page.locator('.rail-add').click();
+  await page.getByRole('menuitem', { name: /直接录入/ }).click();
   const label = '速度练习 ' + randomUUID();
   await page.locator('[name=subject]').selectOption('物理');
   await page.locator('[name=questionText]').fill(label);

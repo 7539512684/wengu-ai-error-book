@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { Search } from 'lucide-vue-next';
 import { t, dialog, chatOpen } from '../state';
@@ -10,7 +10,21 @@ import GlobalSearch from './GlobalSearch.vue';
 defineProps<{ small: boolean }>();
 const route = useRoute();
 const searching = ref(false);
+const trigger = ref<HTMLButtonElement>();
 const ios = /Mac|iPhone|iPad/.test(navigator.platform);
+let returnTo: HTMLElement | null = null;
+function openSearch() {
+  const active = document.activeElement;
+  returnTo =
+    active instanceof HTMLElement && active !== document.body ? active : (trigger.value ?? null);
+  searching.value = true;
+}
+function closeSearch(restoreFocus = true) {
+  searching.value = false;
+  if (!restoreFocus) return;
+  const target = returnTo?.isConnected ? returnTo : trigger.value;
+  nextTick(() => target?.focus());
+}
 function keys(e: KeyboardEvent) {
   if (
     e.isComposing ||
@@ -28,7 +42,7 @@ function keys(e: KeyboardEvent) {
     (!isText && e.key === '/' && !e.altKey && !e.ctrlKey && !e.metaKey)
   ) {
     e.preventDefault();
-    searching.value = true;
+    openSearch();
   }
 }
 watch(
@@ -50,17 +64,18 @@ onBeforeUnmount(() => {
     <RouterLink class="mobile-brand" to="/" :aria-label="t.brand"><AppBrand /></RouterLink>
     <div class="tool-actions row">
       <button
+        ref="trigger"
         class="search-trigger"
         :title="t.shell.search"
         :aria-label="t.shell.search"
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+k Meta+k /"
-        @click="searching = true"
+        @click="openSearch"
       >
         <Search /><span>{{ t.shell.search }}</span
         ><kbd>{{ ios ? '⌘ K' : 'Ctrl K' }}</kbd>
       </button>
     </div>
-    <GlobalSearch v-if="searching" @close="searching = false" />
+    <GlobalSearch v-if="searching" @close="closeSearch" />
   </header>
 </template>

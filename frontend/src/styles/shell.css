@@ -1,12 +1,13 @@
 .wg .workspace {
-  --sidebar: 224px;
-  --bar: 82px;
-  --pad: clamp(28px, 3.65vw, 70px);
-  --max: 1220px;
+  --sidebar: 228px;
+  --bar: 78px;
+  --pad: clamp(20px, 2.6vw, 40px);
+  --max: 1168px;
 }
 .wg .workspace-body {
   margin-left: var(--sidebar);
   transition: margin-left var(--motion) cubic-bezier(0.33, 1, 0.68, 1);
+  background: var(--wg-page-bg);
 }
 .wg .is-collapsed {
   --sidebar: 72px;
@@ -33,12 +34,14 @@
 }
 .wg .brand-name {
   font-size: 21px;
-  letter-spacing: 0.03em;
-  font-weight: 650;
+  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 .wg .mark {
-  width: 32px;
-  height: 32px;
+  height: 34px;
+  width: auto;
+  max-width: 52px;
+  object-fit: contain;
 }
 .wg .rail {
   position: fixed;
@@ -47,19 +50,35 @@
   width: var(--sidebar);
   display: flex;
   flex-direction: column;
-  background: var(--rail);
-  border-right: 1px solid var(--rule);
+  background: var(--wg-sidebar-bg);
+  color: #e8e7e1;
+  border: none;
   transition: width var(--motion) cubic-bezier(0.33, 1, 0.68, 1);
 }
 .wg .rail-head {
-  min-height: var(--bar);
-  padding: 0 12px 0 22px;
+  min-height: 68px;
+  padding: 0 12px 0 18px;
+  gap: 6px;
+}
+.wg .rail-logo {
+  width: 40px;
+  height: auto;
+  max-height: 40px;
+  object-fit: contain;
+  flex: none;
+}
+.wg .rail-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
 }
 .wg .rail-body {
   flex: 1;
   overflow: auto;
   scrollbar-width: thin;
-  padding: 18px 14px 12px;
+  padding: 14px 12px 12px;
   white-space: nowrap;
 }
 .wg .rail-footer button span {
@@ -69,72 +88,156 @@
 .wg .profile {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 11px;
   min-height: 44px;
-  border-radius: 24px;
-  padding: 0 13px;
-  transition: background-color var(--quick);
+  border-radius: 11px;
+  padding: 0 12px;
+  color: #c7c6c0;
+  font-size: 14.5px;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
 }
 .wg .rail-link {
   margin-bottom: 3px;
 }
 .wg .rail-link .lucide {
-  color: var(--body);
-  width: 20px;
-  height: 20px;
+  color: #a7a69f;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
 }
 .wg .rail-link small {
   margin-left: auto;
+  font-size: 13px;
+  color: #97968f;
 }
 .wg .rail-link:hover,
 .wg .profile:hover {
-  background: var(--selected);
+  background: var(--wg-sidebar-hover);
+  color: #fff;
+}
+.wg .rail-link:hover .lucide {
+  color: #d8d7d1;
 }
 .wg .rail-link[aria-current],
 .wg .profile.router-link-active {
-  background: var(--wash);
-  color: var(--brand);
+  background: var(--wg-sidebar-active);
+  color: #fff;
 }
 .wg .rail-link[aria-current] .lucide {
-  color: var(--brand);
+  color: #fff;
   stroke-width: 2;
 }
-.wg .rail-add {
-  margin: 5px 15px 8px;
-  background: var(--cyan);
-  color: #131619;
-  height: 44px;
+.wg .rail-add-wrap {
+  position: relative;
+  margin: 6px 14px 10px;
   flex: none;
-  font-weight: 600;
-  border-radius: 24px;
+}
+.wg .rail-add {
+  width: 100%;
+  margin: 0;
+  height: 44px;
+  padding: 0 14px;
+  justify-content: flex-start;
   gap: 8px;
+  border-radius: 12px;
+  background: var(--wg-accent);
+  color: var(--wg-accent-ink);
+  font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
+  transition: background-color var(--quick);
+}
+.wg .rail-add .lucide {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.9;
 }
 .wg .rail-add:hover {
-  background: var(--cyan-hover);
+  background: var(--wg-accent-hover);
 }
-.wg .rail-add.ghost {
-  margin-top: 0;
-  background: var(--shade);
-  color: var(--ink);
+.wg .rail-add[aria-expanded='true'] {
+  background: var(--wg-accent-hover);
 }
-.wg .rail-add.ghost:hover {
-  background: var(--selected);
+.wg .add-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 276px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--wg-border);
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  box-shadow: var(--wg-shadow-menu);
+  white-space: normal;
+  text-align: left;
 }
-.wg .rail-menu {
-  right: auto;
-  transform-origin: top left;
+.wg .add-menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--wg-text);
 }
-.wg .mini .rail-add {
-  width: 42px;
-  height: 42px;
-  align-self: center;
+.wg .add-menu-item:hover,
+.wg .add-menu-item:focus-visible {
+  background: var(--wg-surface-soft);
 }
-.wg .mini .rail-add span {
-  display: none;
+.wg .add-menu-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--wg-accent);
+  color: var(--wg-accent-text);
+}
+.wg .add-menu-icon.direct {
+  background: var(--wg-direct-bg);
+  color: var(--wg-direct-ink);
+}
+.wg .add-menu-icon .lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.wg .add-menu-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.wg .add-menu-copy b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.wg .add-menu-copy small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--wg-text-muted);
+  white-space: normal;
+}
+.add-pop-enter-active,
+.add-pop-leave-active {
+  transition:
+    opacity 120ms ease,
+    transform 140ms ease;
+}
+.add-pop-enter-from,
+.add-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 .wg .mini .auto-icon {
-  display: block;
+  display: flex;
+  justify-content: center;
 }
 .wg .mini .auto-icon .brand-name {
   display: none;
@@ -144,16 +247,18 @@
   white-space: nowrap;
 }
 .wg .rail-head .fold {
-  color: var(--soft);
+  color: #a7a69f;
+  border-radius: 10px;
+}
+.wg .rail-head .fold:hover {
+  background: var(--wg-sidebar-hover);
+  color: #fff;
 }
 .wg .rail-brand .brand-name {
-  font-weight: 700;
-  font-size: 23px;
-  letter-spacing: -0.02em;
-}
-.wg .rail-brand .mark {
-  width: 35px;
-  height: 35px;
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: 0.02em;
+  color: #fff;
 }
 .wg .rail:not(.mini) .rail-link span,
 .wg .rail:not(.mini) .rail-add span {
@@ -164,18 +269,20 @@
   font-weight: 600;
 }
 .wg .subject-nav {
-  margin-top: 21px;
-  padding-top: 21px;
-  border-top: 1px solid var(--rule);
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #363635;
 }
 .wg .subject-nav h3 {
-  margin: 0 13px 9px;
-  color: var(--soft);
+  margin: 0 12px 8px;
+  color: #8f8e88;
   font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .wg .subject-nav p {
   font-size: 13px;
-  padding: 4px 13px;
+  padding: 4px 12px;
 }
 .wg .subject-nav i,
 .wg .subject-icon i {
@@ -185,22 +292,35 @@
   border-radius: 50%;
 }
 .wg .subject-nav i {
-  margin: 0 5.5px;
+  margin: 0 4px 0 1px;
 }
 .wg .subject-nav .rail-link {
-  min-height: 39px;
+  min-height: 38px;
+}
+.wg .subject-nav .rail-link small {
+  color: #c7c6c0;
+}
+.wg .subject-nav .rail-link.zero small {
+  opacity: 0.45;
 }
 .wg .rail-footer {
-  margin: 0 12px;
-  padding: 14px 0;
-  border-top: 1px solid var(--rule);
+  margin: 0 10px;
+  padding: 10px 0 12px;
+  border-top: 1px solid #363635;
   gap: 2px;
 }
 .wg .profile {
   min-width: 0;
   flex: 1;
   gap: 10px;
-  padding: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+}
+.wg .profile .lucide {
+  color: #a7a69f;
+}
+.wg .profile:hover .lucide {
+  color: #fff;
 }
 .wg .profile-copy {
   min-width: 0;
@@ -224,9 +344,34 @@
 .wg .mini :is(.rail-brand, .profile-copy, .rail-link span, .rail-link small, .subject-nav) {
   display: none;
 }
+.wg .mini .rail-brand.auto-icon {
+  display: flex;
+}
 .wg .mini :is(.rail-link, .rail-head, .profile) {
   justify-content: center;
   padding-inline: 0;
+}
+.wg .mini .rail-head {
+  padding-inline: 0;
+  justify-content: center;
+  gap: 0;
+}
+.wg .mini .rail-add-wrap {
+  width: 44px;
+  margin: 6px auto 10px;
+}
+.wg .mini .rail-add {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.wg .mini .rail-add span {
+  display: none;
+}
+.wg .mini .add-menu {
+  top: 0;
+  left: calc(100% + 10px);
 }
 .wg .mini .rail-footer {
   flex-direction: column;
@@ -245,43 +390,42 @@
   justify-content: space-between;
   padding-left: max(var(--pad), calc((100% - var(--max) - max(76px, var(--pad)) + var(--pad)) / 2));
   padding-right: max(76px, var(--pad), calc((100% - var(--max) + max(76px, var(--pad)) - var(--pad)) / 2));
-  backdrop-filter: blur(20px) saturate(160%);
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  border-bottom: 1px solid var(--rule);
+  backdrop-filter: blur(18px) saturate(140%);
+  background: color-mix(in srgb, var(--wg-page-bg) 88%, transparent);
+  border-bottom: 1px solid var(--wg-divider);
+}
+.wg .home-workspace .shell-header {
+  border-bottom-color: transparent;
 }
 .wg .shell-header .page-heading {
   margin: 0;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 .wg .shell-header .page-heading h1 {
-  font-weight: 700;
-  font-size: 28px;
-  letter-spacing: -0.04em;
+  font-family: var(--wg-font-sans);
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--wg-text);
 }
 .wg .shell-header .page-heading time {
   font-size: 14px;
+  color: var(--wg-text-muted);
 }
 .wg .shell-header .tool-actions {
   margin-left: auto;
 }
 .wg .shell-header .tool-account {
   margin-left: 14px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--wg-primary);
+  color: var(--wg-page-bg);
   font-size: 15px;
   width: 35px;
   height: 35px;
 }
 .wg .tool-actions {
   gap: 3px;
-}
-.wg .tool-actions .new-trigger {
-  color: var(--brand);
-}
-.wg .tool-actions .new-trigger .lucide {
-  width: 21px;
-  height: 21px;
 }
 .wg .tool-actions > i {
   width: 1px;
@@ -290,28 +434,33 @@
   margin: 0 9px 0 15px;
 }
 .wg .search-trigger {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  height: 37px;
-  width: 229px;
-  padding: 0 10px;
-  color: var(--soft);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-border);
+  border-radius: 10px;
+  height: 40px;
+  width: 240px;
+  padding: 0 10px 0 12px;
+  gap: 8px;
+  color: var(--wg-text-muted);
   font-size: 14px;
 }
 .wg .search-trigger:hover {
-  background: var(--selected);
+  background: var(--wg-surface-soft);
+  border-color: var(--wg-border-strong);
 }
 .wg .search-trigger .lucide {
   width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
 }
 .wg kbd {
   margin-left: auto;
-  font: 12px var(--font);
-  border: 1px solid var(--rule);
+  font: 11px var(--font);
+  color: var(--wg-text-muted);
+  border: 1px solid var(--wg-border);
   padding: 2px 5px;
   border-radius: 5px;
-  background: var(--paper);
+  background: var(--wg-page-bg);
 }
 .wg .mobile-brand {
   display: none;
@@ -341,6 +490,13 @@
 .wg .page-heading:has(#page-actions:not(:empty)) {
   align-items: center;
 }
+.wg #main-content > .page-heading h1 {
+  font-family: var(--wg-font-sans);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--wg-text);
+}
 .wg .page-heading time {
   color: var(--soft);
   font-size: 14px;
@@ -349,18 +505,58 @@
   display: block;
   object-fit: contain;
   flex: none;
-  width: 44px;
-  height: 44px;
 }
 .wg .tutor-button {
-  flex-direction: column;
-  gap: 2px;
+  position: fixed;
+  z-index: 18;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  gap: 0;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid var(--wg-fab-border);
+  border-radius: 50%;
+  background: var(--wg-fab-bg);
+  box-shadow: var(--wg-shadow-soft);
+  white-space: nowrap;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    transform var(--quick);
+}
+.wg .tutor-button .tutorface {
+  width: auto;
+  height: 46px;
+}
+.wg .tutor-button:hover:not(:disabled) {
+  background: var(--wg-fab-hover);
+  transform: translateY(-2px);
+}
+.wg .tutor-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.wg .tutor-tip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--wg-primary);
+  color: var(--wg-page-bg);
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.3;
   white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--quick) ease;
 }
-.wg .tutor-button:is(:hover, :focus-visible) {
-  color: var(--brand);
+.wg .tutor-button:is(:hover, :focus-visible) .tutor-tip {
+  opacity: 1;
 }
 @media (min-width: 761px) {
   /* Keep every row and its actions to the left of the fixed assistant. */
@@ -369,55 +565,23 @@
     max-width: calc(var(--max) + var(--pad) + var(--end-pad));
     padding-right: var(--end-pad);
   }
-  .wg .tutor-button {
-    position: fixed;
-    z-index: 8;
-    right: 10px;
-    bottom: 24px;
-    width: 58px;
-    border-radius: 15px;
-    padding-block: 6px;
-  }
-  .wg .tutor-button:is(:hover, :focus-visible) {
-    background: var(--shade);
-  }
-  .wg .tutor-button .tutorface {
-    width: 58px;
-    height: 58px;
-    animation: tutor-breathe 4s ease-in-out infinite;
-    transform-origin: bottom;
-  }
-  @keyframes tutor-breathe {
-    50% {
-      transform: translateY(-3px) rotate(2deg);
-    }
-  }
-  .wg .tutor-button:hover .tutorface {
-    animation-play-state: paused;
-  }
-  .wg .tutor-button {
-    bottom: 22px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .wg .rail-menu {
-    position: fixed;
-    max-height: calc(100dvh - 150px);
-  }
   .wg .rail-link small {
     font-size: 13px;
   }
   .wg .rail-head {
-    gap: 3px;
+    gap: 6px;
+  }
+  .wg .rail-brand .brand-name {
+    display: inline;
   }
 }
 @media (max-width: 1060px) {
   .wg .workspace {
     --sidebar: 72px;
-    --pad: 28px;
+    --pad: 24px;
   }
   .wg .rail-link {
-    min-height: 46px;
+    min-height: 44px;
   }
   .wg .shell-header {
     padding-inline: var(--pad) 76px;
@@ -462,14 +626,15 @@
   }
   .wg .brand-name {
     font-size: 18px;
+    font-weight: 600;
   }
   .wg .mark {
-    width: 27px;
-    height: 27px;
+    height: 30px;
+    width: auto;
   }
   .wg #main-content {
     padding-top: 17px;
-    padding-bottom: calc(var(--nav-height) + 24px);
+    padding-bottom: calc(var(--nav-height) + 100px);
   }
   .wg .page-heading {
     margin-bottom: 15px;
@@ -486,11 +651,11 @@
     inset: auto 0 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     height: var(--nav-height);
     padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--rail) 86%, transparent);
+    border-top: 1px solid var(--wg-border);
+    background: color-mix(in srgb, var(--wg-page-bg) 92%, transparent);
     backdrop-filter: saturate(160%) blur(22px);
   }
   .wg .mobile-nav a {
@@ -499,27 +664,22 @@
     justify-content: center;
     flex-direction: column;
     gap: 3px;
-    color: var(--soft);
+    color: var(--wg-text-muted);
     font-size: 12px;
   }
   .wg .mobile-nav .lucide {
     width: 22px;
     height: 22px;
   }
-  .wg .mobile-nav .tutor-button {
-    gap: 0;
-    color: var(--ink);
+  .wg .tutor-button {
+    right: 16px;
+    bottom: calc(var(--nav-height) + 16px);
   }
-  .wg .mobile-nav .tutorface {
-    width: 30px;
-    height: 30px;
-    margin-top: -5px;
-  }
-  .wg .mobile-nav .tutor-button:focus-visible {
-    outline-offset: -3px;
+  .wg .tutor-tip {
+    display: none;
   }
   .wg .mobile-nav [aria-current] {
-    color: var(--brand);
+    color: var(--wg-accent-text);
     font-weight: 600;
   }
 }
@@ -528,7 +688,7 @@
     font-size: 16px;
   }
   .wg .mobile-brand .mark {
-    width: 23px;
-    height: 23px;
+    height: 26px;
+    width: auto;
   }
 }
