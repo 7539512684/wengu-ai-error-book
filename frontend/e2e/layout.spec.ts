@@ -404,7 +404,7 @@ test('深浅主题、跟随系统与登录页固定浅色版式', async ({ page 
   await expect(page.getByRole('link', { name: '《用户协议》' })).toBeVisible();
   await page.getByRole('link', { name: '《用户协议》' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('用户协议');
-  await page.getByRole('link', { name: '返回登录' }).click();
+  await page.locator('.legal-top').getByRole('link', { name: '返回登录' }).click();
   await expect(page.getByRole('link', { name: '立即注册' })).toBeVisible();
 });
 

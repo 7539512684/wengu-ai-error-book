@@ -1,29 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { ArrowLeft } from 'lucide-vue-next';
 import { t } from './state';
-import photo from './assets/wengu/tianyi.webp';
+import LegalDocumentLayout from './components/LegalDocumentLayout.vue';
+
 const route = useRoute();
-const terms = route.name === 'terms';
-const title = computed(() => (terms ? t.value.termsTitle : t.value.privacyTitle));
-const sections = computed(() => (terms ? t.value.termsSections : t.value.privacySections));
+const terms = computed(() => route.name === 'terms');
+const title = computed(() => (terms.value ? t.value.termsTitle : t.value.privacyTitle));
+const mark = computed(() => (terms.value ? t.value.termsMark : t.value.privacyMark));
+const sections = computed(() => (terms.value ? t.value.termsSections : t.value.privacySections));
+const mascot = computed<'reading' | 'holdingBook'>(() => (terms.value ? 'reading' : 'holdingBook'));
+const relatedTo = computed(() => (terms.value ? '/privacy' : '/terms'));
+const relatedLabel = computed(() => (terms.value ? t.value.viewPrivacy : t.value.viewTerms));
 </script>
 <template>
-  <div class="login legal-page">
-    <div class="login-visual" aria-hidden="true">
-      <img class="login-photo" :src="photo" alt="" draggable="false" />
-    </div>
-    <div class="legal-wrap">
-      <article class="legal-card">
-        <RouterLink class="legal-back" to="/login"><ArrowLeft />{{ t.backLogin }}</RouterLink>
-        <h1>{{ title }}</h1>
-        <p class="legal-updated">{{ t.legalUpdated }}</p>
-        <section v-for="(s, i) in sections" :key="i">
-          <h2>{{ s.h }}</h2>
-          <p>{{ s.p }}</p>
-        </section>
-      </article>
-    </div>
-  </div>
+  <LegalDocumentLayout
+    :title="title"
+    :updated="t.legalUpdated"
+    :mascot="mascot"
+    :mark="mark"
+    :back-label="t.backLogin"
+    :related-to="relatedTo"
+    :related-label="relatedLabel"
+  >
+    <section v-for="(s, i) in sections" :key="i">
+      <h2>{{ s.h }}</h2>
+      <p>{{ s.p }}</p>
+    </section>
+  </LegalDocumentLayout>
 </template>

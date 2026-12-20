@@ -14,6 +14,7 @@ import './styles/rail.css';
 import './styles/menus.css';
 import './learn.css';
 import './styles/account.css';
+import './styles/legal.css';
 import './styles/notebook.css';
 import './styles/library.css';
 import './styles/home.css';

@@ -354,6 +354,10 @@ export const learnEn = {
   legalUpdated: 'Last updated: December 2026',
   termsTitle: 'Terms of Service',
   privacyTitle: 'Privacy Policy',
+  termsMark: 'Terms',
+  privacyMark: 'Privacy',
+  viewTerms: 'View Terms of Service',
+  viewPrivacy: 'View Privacy Policy',
   termsSections: [
     {
       h: '1. About the service',

@@ -176,6 +176,7 @@
 - **学习统计**：核心是“看清真实掌握情况并决定下一步”。只展示真实数据；图表用墨色 + 浅青 + 学科色，避免彩虹化与大幅渐变；无数据时给自然引导，不能有虚假数字。
 - **个人中心**：核心是“管理账号与学习偏好”。表单分组清晰、说明简短；退出登录等危险操作弱化并二次确认；不写营销文案。
 - **复习**：核心是“专注完成当前这道题”。一次只呈现当前任务与一个主操作；进度真实；反馈温和；不用庆祝动画打断作答，完成后可用小温与安静反馈收尾。
+- **用户协议 / 隐私政策**：核心是“安静读完一份文档”。与登录页同一套暖米白纸张（`#F8F7F2`），文档直接排在纸面上，禁止照片背景、半透明卡片、毛玻璃与整页阴影；顶部 76px 品牌导航（小温 logo + 温故 + 返回登录），居中单栏 760px；宋体主标题 + 登录页同款浅青手绘划线（「协议」/「隐私」）；标题右侧小温 `reading` / `holdingBook`（桌面 96px、平板 80px、移动端 68px、<380px 缩至 64px、<340px 隐藏）；正文 16px/1.9，章节靠留白区分；底部为返回登录、另一份协议互跳与学校署名。两个页面共用 `LegalDocumentLayout.vue` 与 `styles/legal.css`。
 
 ---
 
@@ -328,13 +329,13 @@
 
 - 布局与导航：`components/AppShell.vue`、`Sidebar.vue`、`Toolbar.vue`、`MobileNav.vue`、`TutorLauncher.vue`、`useRailHover.ts`
 - 品牌：`components/XiaowenImage.vue` + `assets/xiaowen/index.ts`
-- 基础控件：`Modal.vue`、`components/ConfirmDialog.vue`、`components/FormulaPreview.vue`、`components/Content.vue`（公式/文本渲染）
+- 基础控件：`Modal.vue`、`components/ConfirmDialog.vue`、`components/FormulaPreview.vue`、`components/Content.vue`（公式/文本渲染）、`components/LegalDocumentLayout.vue`（用户协议/隐私政策公共文档布局：顶部品牌导航、标题与浅青划线、小温插画、底部导航与学校署名）
 - 业务复用：`components/NoteItems.vue`（错题列表/最近录入）、`RecentNotes.vue`、`TodayReview.vue`、`useNotes.ts`、`useNoteSequence.ts`、`useUnsaved.ts`、`useSpeech.ts`、`state.ts`（`api`、`t`、`subjectName`、`causeName`）
 - 学科色：`stores/covers.ts`（`useCovers()`）
 
 样式文件组织：
 
-- `theme.css`（令牌）→ `motion.css` → 基础/外壳（`shell.css`、`rail.css`、`home.css`、`notebook.css`、`sheet.css`、`paper.css` 等）→ 新功能样式（`capture.css`、`result.css`、`chat.css`、`editor.css`、`search.css`）在 `main.ts` 中按依赖顺序引入。
+- `theme.css`（令牌）→ `motion.css` → 基础/外壳（`shell.css`、`rail.css`、`home.css`、`notebook.css`、`sheet.css`、`paper.css` 等）→ 新功能样式（`capture.css`、`result.css`、`chat.css`、`editor.css`、`search.css`、`legal.css`）在 `main.ts` 中按依赖顺序引入；`legal.css` 紧跟 `account.css`，两者分别只作用于登录/注册页与协议文档页。
 - 新页面样式作用域限定在页面容器类（如 `.wg .result-page`、`.wg .capture-modal`），避免污染其他页面。
 - 同一视觉规则只写一处；发现重复颜色/阴影/圆角/动效时提取为 `--wg-*` 令牌或公共类，不做与任务无关的大规模重构。
 

@@ -306,6 +306,10 @@ export const learnZh = {
   legalUpdated: '最近更新：2026 年 12 月',
   termsTitle: '用户协议',
   privacyTitle: '隐私政策',
+  termsMark: '协议',
+  privacyMark: '隐私',
+  viewTerms: '查看用户协议',
+  viewPrivacy: '查看隐私政策',
   termsSections: [
     {
       h: '一、服务说明',

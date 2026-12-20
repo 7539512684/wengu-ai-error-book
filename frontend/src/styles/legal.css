@@ -1,0 +1,309 @@
+/* 用户协议 / 隐私政策：与登录页同一套暖米白纸张语言。
+   文档直接排在纸面上，不使用照片背景、半透明卡片、毛玻璃或阴影。
+   作用域限定在 .wg .login.legal-page，不影响登录/注册/找回密码页面。 */
+.wg .login.legal-page {
+  --legal-ink: #1b1b19;
+  --legal-body: #42423e;
+  --legal-muted: #70706a;
+  --legal-nav: #51514c;
+  --legal-line: #e8e6de;
+  --legal-paper: #f8f7f2;
+  --legal-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --legal-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --legal-mascot-size: 96px;
+  position: relative;
+  display: block;
+  min-height: 100dvh;
+  background: var(--legal-paper);
+  color: var(--legal-ink);
+  font-family: var(--legal-sans);
+  overflow-x: clip;
+}
+
+/* 顶部品牌导航栏 */
+.wg .login.legal-page .legal-top {
+  background: var(--legal-paper);
+  border-bottom: 1px solid var(--legal-line);
+}
+.wg .login.legal-page .legal-top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1200px;
+  height: 76px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+.wg .login.legal-page .legal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--legal-ink);
+  text-decoration: none;
+  border-radius: 8px;
+}
+.wg .login.legal-page .legal-brand:focus-visible {
+  outline: 2px solid var(--legal-ink);
+  outline-offset: 4px;
+}
+.wg .login.legal-page .legal-logo {
+  width: 40px;
+  height: auto;
+  flex: none;
+  object-fit: contain;
+}
+.wg .login.legal-page .legal-wordmark {
+  color: var(--legal-ink);
+  font-family: var(--legal-sans);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 返回登录 / 查看另一份协议：轻量文字链接，不用胶囊按钮 */
+.wg .login.legal-page .legal-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  color: var(--legal-nav);
+  font-family: var(--legal-sans);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 4px;
+  transition: color 0.16s ease;
+}
+.wg .login.legal-page .legal-nav-link:hover {
+  color: var(--legal-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.wg .login.legal-page .legal-nav-link:focus-visible {
+  outline: 2px solid var(--legal-ink);
+  outline-offset: 4px;
+}
+.wg .login.legal-page .legal-nav-link .lucide {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-width: 1.7;
+}
+.wg .login.legal-page .legal-top-nav {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/* 单栏文档阅读区域：直接排在纸面上，无卡片、无阴影、无圆角外框 */
+.wg .login.legal-page .legal-main {
+  width: 100%;
+  padding: 64px 40px 48px;
+}
+.wg .login.legal-page .legal-article {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* 标题区：左标题 + 更新时间，右小温插画 */
+.wg .login.legal-page .legal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--legal-line);
+}
+.wg .login.legal-page .legal-head-text {
+  min-width: 0;
+}
+.wg .login.legal-page .legal-title {
+  margin: 0;
+  color: var(--legal-ink);
+  font-family: var(--legal-serif);
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+/* 与登录页「知新」同款手绘荧光笔划线：位于文字下层，不遮挡字形 */
+.wg .login.legal-page .legal-mark {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.02em;
+}
+.wg .login.legal-page .legal-marker {
+  position: absolute;
+  left: -4%;
+  bottom: 0.01em;
+  z-index: 0;
+  width: 108%;
+  height: 0.38em;
+  overflow: visible;
+  pointer-events: none;
+}
+.wg .login.legal-page .legal-mark-text {
+  position: relative;
+  z-index: 1;
+}
+.wg .login.legal-page .legal-updated {
+  margin: 11px 0 0;
+  color: var(--legal-muted);
+  font-family: var(--legal-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.wg .login.legal-page .legal-mascot {
+  flex: none;
+  margin-top: 2px;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* 正文：章节靠留白区分，不用卡片、彩色图标、折叠面板或横向分割线 */
+.wg .login.legal-page .legal-body {
+  margin-top: 32px;
+}
+.wg .login.legal-page .legal-body section + section {
+  margin-top: 30px;
+}
+.wg .login.legal-page .legal-body h2 {
+  margin: 0 0 8px;
+  color: var(--legal-ink);
+  font-family: var(--legal-sans);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+.wg .login.legal-page .legal-body p {
+  margin: 0;
+  color: var(--legal-body);
+  font-family: var(--legal-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+/* 文档底部导航 */
+.wg .login.legal-page .legal-foot-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--legal-line);
+}
+
+/* 学校署名：沿用登录页底部的校徽、文字与灰色，位于正常文档流 */
+.wg .login.legal-page .legal-school {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  max-width: 760px;
+  margin: 48px auto 0;
+  color: #8b8b83;
+  font-family: var(--legal-sans);
+  font-size: 12.5px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.wg .login.legal-page .legal-school img {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  object-fit: contain;
+  opacity: 0.8;
+}
+
+/* 平板：768–1024px */
+@media (max-width: 1024px) {
+  .wg .login.legal-page {
+    --legal-mascot-size: 80px;
+  }
+  .wg .login.legal-page .legal-main {
+    padding: 52px 40px 44px;
+  }
+  .wg .login.legal-page .legal-title {
+    font-size: 35px;
+  }
+}
+
+/* 移动端：<768px */
+@media (max-width: 767px) {
+  .wg .login.legal-page {
+    --legal-mascot-size: 68px;
+  }
+  .wg .login.legal-page .legal-top-inner {
+    height: 62px;
+    padding: 0 20px;
+  }
+  .wg .login.legal-page .legal-logo {
+    width: 32px;
+  }
+  .wg .login.legal-page .legal-wordmark {
+    font-size: 18px;
+  }
+  .wg .login.legal-page .legal-nav-link {
+    font-size: 14px;
+  }
+  .wg .login.legal-page .legal-main {
+    padding: 36px 20px 32px;
+  }
+  .wg .login.legal-page .legal-head {
+    gap: 16px;
+    padding-bottom: 26px;
+  }
+  .wg .login.legal-page .legal-title {
+    font-size: 32px;
+  }
+  .wg .login.legal-page .legal-body {
+    margin-top: 28px;
+  }
+  .wg .login.legal-page .legal-body section + section {
+    margin-top: 28px;
+  }
+  .wg .login.legal-page .legal-body h2 {
+    font-size: 17px;
+  }
+  .wg .login.legal-page .legal-body p {
+    font-size: 16px;
+    line-height: 1.85;
+  }
+  .wg .login.legal-page .legal-foot-nav {
+    margin-top: 40px;
+    padding-top: 20px;
+  }
+  .wg .login.legal-page .legal-school {
+    margin-top: 40px;
+    font-size: 12px;
+  }
+}
+
+/* 超窄屏：380px 以下缩小插画；标题区确实拥挤时（<340px）隐藏装饰性插画 */
+@media (max-width: 379.98px) {
+  .wg .login.legal-page {
+    --legal-mascot-size: 64px;
+  }
+}
+@media (max-width: 339.98px) {
+  .wg .login.legal-page .legal-mascot {
+    display: none;
+  }
+}
