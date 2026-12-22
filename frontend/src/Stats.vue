@@ -9,7 +9,6 @@ import {
   Clock3,
   Target,
   ChevronRight,
-  PlayCircle,
   RefreshCw,
 } from 'lucide-vue-next';
 import { t, api, failure, localDate, subjectName, lang, open } from './state';
@@ -145,14 +144,6 @@ const cards = computed(() => {
       <div v-for="i in 7" :key="i" class="panel"></div>
     </div>
     <template v-else>
-      <RouterLink
-        class="resume-review line"
-        v-if="data.resume?.id"
-        :to="{ name: 'practice', params: { round: data.resume.id }, query: { from: route.fullPath } }"
-      >
-        <span class="row"><PlayCircle />{{ t.practice.resume }}</span>
-        <span class="row">{{ data.resume.finished }} / {{ data.resume.total }} <ChevronRight /></span>
-      </RouterLink>
       <section v-if="!data.total" class="panel empty stack empty-stats">
         <span class="metric-icon"><BarChart3 /></span>
         <h2>{{ t.noStats }}</h2>
@@ -182,9 +173,8 @@ const cards = computed(() => {
         <section class="panel stat-block wide">
           <div class="line wrap">
             <h2>{{ t.practice.day }} <small v-if="lang === 'zh'">（道）</small></h2>
-            <small>{{ t.drill }}</small>
           </div>
-          <Chart :options="trend" :label="t.trend" @pick="(i) => visit('day', data?.days[i]?.name)" />
+          <Chart :options="trend" :label="t.trend" />
         </section>
         <section id="subjects" v-section class="panel stat-block">
           <h2>{{ t.distribution }}</h2>

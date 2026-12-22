@@ -321,6 +321,60 @@
   opacity: 1;
   cursor: not-allowed;
 }
+/* 学科选择：与主题联动的圆角下拉 */
+.wg .editor-modal .subject-select {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.wg .editor-modal .subject-select select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 44px 0 16px;
+  border: 1px solid var(--wg-border);
+  border-radius: 14px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color var(--wg-dur-hover),
+    border-color var(--wg-dur-hover),
+    box-shadow var(--wg-dur-hover);
+}
+.wg .editor-modal .subject-select select:hover:not(:disabled) {
+  background: var(--wg-surface);
+  border-color: var(--wg-border-strong);
+}
+.wg .editor-modal .subject-select select:focus {
+  outline: none;
+  border-color: var(--wg-accent-text);
+  box-shadow: var(--wg-focus-ring-accent);
+}
+.wg .editor-modal .subject-select select:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+.wg .editor-modal .subject-select > svg.lucide {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  width: 18px;
+  height: 18px;
+  color: var(--wg-text-muted);
+  stroke-width: 1.8;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.wg .editor-modal .subject-select option {
+  background: var(--wg-surface);
+  color: var(--wg-text);
+}
 .wg .editor-modal .edit-field.invalid :is(input, select, textarea) {
   border-color: var(--wg-error-text);
   background: var(--wg-error-bg);

@@ -421,21 +421,24 @@ onMounted(() => {
         </div>
         <div class="edit-field" :class="{ invalid: !!errors.subject }">
           <label class="edit-label" for="ed-subject">{{ t.subject }} <em aria-hidden="true">*</em></label>
-          <select
-            id="ed-subject"
-            ref="subjectBox"
-            v-model="note.subject"
-            name="subject"
-            required
-            :aria-invalid="!!errors.subject"
-            :aria-describedby="errors.subject ? 'ed-subject-err' : undefined"
-            @change="onSubjectChange"
-          >
-            <option value="">{{ t.choose }}</option>
-            <option v-for="s in options" :key="s" :value="s">
-              {{ subjectName(s) }}
-            </option>
-          </select>
+          <span class="themed-select subject-select">
+            <select
+              id="ed-subject"
+              ref="subjectBox"
+              v-model="note.subject"
+              name="subject"
+              required
+              :aria-invalid="!!errors.subject"
+              :aria-describedby="errors.subject ? 'ed-subject-err' : undefined"
+              @change="onSubjectChange"
+            >
+              <option value="">{{ t.choose }}</option>
+              <option v-for="s in options" :key="s" :value="s">
+                {{ subjectName(s) }}
+              </option>
+            </select>
+            <ChevronDown aria-hidden="true" />
+          </span>
           <p v-if="errors.subject" id="ed-subject-err" class="field-error" role="alert">
             <CircleAlert aria-hidden="true" />{{ errors.subject }}
           </p>

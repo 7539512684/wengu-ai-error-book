@@ -10,7 +10,7 @@ import HomeEntries from './components/HomeEntries.vue';
 import RecentNotes from './components/RecentNotes.vue';
 import XiaowenImage from './components/XiaowenImage.vue';
 
-const { data, error, load } = useNotes(() => new URLSearchParams({ limit: '5', preview: 'review' }));
+const { data, error, load } = useNotes(() => new URLSearchParams({ limit: '8', preview: 'review' }));
 const layout = useLayoutStore();
 watch([() => layout.today, () => layout.revision], load);
 function draftTime(ts?: number) {

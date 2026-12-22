@@ -79,6 +79,7 @@ export const learnZh = {
   confirmPw: '确认新密码',
   checkPw: '确认密码',
   backLogin: '返回登录',
+  backHome: '返回首页',
   email: '邮箱账号',
   password: '密码',
   remember: '记住邮箱',

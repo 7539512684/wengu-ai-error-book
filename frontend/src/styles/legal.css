@@ -197,11 +197,11 @@
   overflow-wrap: anywhere;
 }
 
-/* 文档底部导航 */
+/* 文档底部导航：只保留与另一份协议的互跳，靠右对齐 */
 .wg .login.legal-page .legal-foot-nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   margin-top: 44px;
   padding-top: 22px;

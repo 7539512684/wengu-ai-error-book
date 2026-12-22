@@ -3,7 +3,7 @@ import { blank } from '../src/model';
 
 // Local HTTP fixtures keep marking, deletion prompts and transient answers off real accounts.
 async function fixture(page: Page, learned = false) {
-  const records = Array.from({ length: 8 }, (_, i) => ({
+  const records = Array.from({ length: 10 }, (_, i) => ({
     ...blank,
     id: String(i + 1),
     version: 1,
@@ -47,10 +47,10 @@ async function fixture(page: Page, learned = false) {
           items: filtered.slice(start, start + n),
           reviewTotal: filtered.filter((n) => n.masteryLevel !== 2).length,
           overview: {
-            total: 8,
+            total: 10,
             mastered,
             addedToday: 0,
-            subjects: [{ name: '数学', count: 8, mastered, addedToday: 0 }],
+            subjects: [{ name: '数学', count: 10, mastered, addedToday: 0 }],
           },
         },
       });
@@ -96,20 +96,20 @@ test('按当前排序跨页切换题目，保留视图和页码，标记后刷�
   await button(page, '卡片视图').click();
   await page.locator('.note-cards .item').last().click();
   const count = page.locator('.question-position small');
-  await expect(count).toHaveText('06 / 08');
+  await expect(count).toHaveText('09 / 10');
   await button(page, '下一题').click();
-  await expect(count).toHaveText('07 / 08');
-  await expect(page.locator('.task-question')).toContainText('第7题');
+  await expect(count).toHaveText('10 / 10');
+  await expect(page.locator('.task-question')).toContainText('第10题');
   await page.keyboard.press('ArrowLeft');
-  await expect(count).toHaveText('06 / 08');
+  await expect(count).toHaveText('09 / 10');
   await page.keyboard.press('ArrowRight');
-  await expect(count).toHaveText('07 / 08');
+  await expect(count).toHaveText('10 / 10');
   await button(page, '标为已掌握').click();
   await expect(page.locator('.sheet-status')).toHaveText('已掌握');
   await button(page, '返回').click();
   await expect(page).toHaveURL(/order=oldest&page=2$/);
-  await expect(page.locator('.note-cards .item')).toHaveCount(2);
-  await expect(page.locator('.book-result')).toContainText('13%');
+  await expect(page.locator('.note-cards .item')).toHaveCount(1);
+  await expect(page.locator('.book-result')).toContainText('10%');
   expect(changes).toEqual([{ version: 1, masteryLevel: 2 }]);
 });
 
@@ -146,12 +146,12 @@ test('待复习列表最后一行标为掌握后，下一题不会跳过原本�
   await page.locator('.status-options').getByRole('button', { name: '待复习' }).click();
   await expect(page).toHaveURL(/status=review/);
   await page.locator('.item').last().click();
-  await expect(page.locator('.question-position small')).toHaveText('06 / 08');
+  await expect(page.locator('.question-position small')).toHaveText('09 / 10');
   await button(page, '标为已掌握').click();
   await expect(page.locator('.sheet-status')).toHaveText('已掌握');
   await button(page, '下一题').click();
-  await expect(page.locator('.task-question')).toContainText('第7题');
-  await expect(page.locator('.question-position small')).toHaveText('06 / 07');
+  await expect(page.locator('.task-question')).toContainText('第10题');
+  await expect(page.locator('.question-position small')).toHaveText('09 / 09');
   await button(page, '上一题').click();
-  await expect(page.locator('.task-question')).toContainText('第5题');
+  await expect(page.locator('.task-question')).toContainText('第8题');
 });

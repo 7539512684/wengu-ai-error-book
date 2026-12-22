@@ -63,6 +63,7 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
             },
           },
           emphasis: { scale: 1.4 },
+          cursor: 'default',
           color: c.line,
         },
       ],

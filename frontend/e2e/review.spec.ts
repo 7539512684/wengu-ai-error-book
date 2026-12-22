@@ -69,8 +69,9 @@ test('筛选范围内练习、自评、续练、报告、再练与历史记录',
     await expect(page).toHaveURL(/#\/$/);
     await expect(page.locator('.round-progress')).toContainText('1 / 3');
     await page.goto('/#/stats');
-    await expect(page.locator('.resume-review')).toContainText('1 / 3');
-    await page.locator('.resume-review').click();
+    await expect(page.locator('.resume-review')).toHaveCount(0);
+    await page.goto('/#/');
+    await button(page, '继续复习').click();
     await page.setViewportSize({ width: 360, height: 747 });
     await button(page, '查看答案').click();
     await expectFit(page);

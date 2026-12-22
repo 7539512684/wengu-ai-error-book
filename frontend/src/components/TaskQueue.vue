@@ -46,9 +46,24 @@ function openResult(task: SolveTask) {
   current.value = result;
   void router.push('/notes/' + result.id);
 }
+// 解析中的任务点击后重新打开智能解析的等待界面，完成后自动进入结果页。
+function openTask(task: SolveTask) {
+  panelOpen.value = false;
+  open(task.kind === 'manual' ? 'text' : 'photo', task.context, task.id);
+}
 // 失败的解析任务回到智能解析，把原图、题干和错误一起带回，方便直接重试。
 function retrySolve(task: SolveTask) {
   panelOpen.value = false;
+  if (task.kind === 'manual') {
+    solve.remove(task.id);
+    open('text', {
+      ...task.context,
+      questionText: task.questionText,
+      wrongAnswerText: task.wrongAnswerText,
+      originalImageUrl: task.image,
+    });
+    return;
+  }
   if (!capture.hasTask) capture.resetIdle();
   capture.restoreItem({
     name: task.name,
@@ -123,31 +138,30 @@ onBeforeUnmount(() => {
               <small>{{ captureStatus }}</small>
             </span>
           </button>
-          <template v-for="task in solve.tasks" :key="task.id">
-            <button
-              v-if="task.status !== 'running'"
-              type="button"
-              class="task-row"
-              :class="'is-' + task.status"
-              :title="task.questionText"
-              @click="task.status === 'done' ? openResult(task) : retrySolve(task)"
-            >
-              <span class="task-icon" aria-hidden="true">
-                <Sparkles v-if="task.status === 'done'" /><CircleAlert v-else />
-              </span>
-              <span class="task-copy">
-                <b>{{ title(task) }}</b>
-                <small>{{ solveStatus(task) }}</small>
-              </span>
-            </button>
-            <div v-else class="task-row static" :title="task.questionText" role="status">
-              <span class="task-icon" aria-hidden="true"><LoaderCircle class="spinning" /></span>
-              <span class="task-copy">
-                <b>{{ title(task) }}</b>
-                <small>{{ solveStatus(task) }}</small>
-              </span>
-            </div>
-          </template>
+          <button
+            v-for="task in solve.tasks"
+            :key="task.id"
+            type="button"
+            class="task-row"
+            :class="'is-' + task.status"
+            :title="task.questionText"
+            @click="
+              task.status === 'running'
+                ? openTask(task)
+                : task.status === 'done'
+                  ? openResult(task)
+                  : retrySolve(task)
+            "
+          >
+            <span class="task-icon" aria-hidden="true">
+              <LoaderCircle v-if="task.status === 'running'" class="spinning" />
+              <Sparkles v-else-if="task.status === 'done'" /><CircleAlert v-else />
+            </span>
+            <span class="task-copy">
+              <b>{{ title(task) }}</b>
+              <small>{{ solveStatus(task) }}</small>
+            </span>
+          </button>
         </div>
         <p v-else class="task-empty">{{ t.taskQueueEmpty }}</p>
       </div>

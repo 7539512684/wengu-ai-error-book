@@ -34,16 +34,22 @@ watch(
     chatOpen.value = false;
   },
 );
-export type DialogState = { type: 'edit' | 'text' | 'photo'; seq: number; initial: Fields & Partial<Note> };
+export type DialogState = {
+  type: 'edit' | 'text' | 'photo';
+  seq: number;
+  initial: Fields & Partial<Note>;
+  /** 从任务队列重新打开时，接回仍在解析中的任务 */
+  taskId?: number;
+};
 export const dialog = shallowRef<DialogState | null>(null);
 let dialogSeq = 0;
-export function open(type: DialogState['type'], initial: Partial<Note> = {}) {
+export function open(type: DialogState['type'], initial: Partial<Note> = {}, taskId?: number) {
   chatOpen.value = false;
   // Deep-copy the payload so a form can never mutate the note it was opened from,
   // and every open starts from a fresh object instead of reusing the previous draft.
   const source = JSON.parse(JSON.stringify({ ...blank, ...initial }));
   source.knowledgePoints = Array.isArray(source.knowledgePoints) ? [...source.knowledgePoints] : [];
-  dialog.value = { type, seq: ++dialogSeq, initial: source };
+  dialog.value = { type, seq: ++dialogSeq, initial: source, ...(taskId == null ? {} : { taskId }) };
 }
 export const notice = ref('');
 let timer: number | undefined;

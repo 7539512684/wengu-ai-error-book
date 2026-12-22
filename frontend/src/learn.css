@@ -25,6 +25,63 @@
 .wg .setting select {
   width: auto;
 }
+/* 外观主题、界面语言：跟随当前主题的圆角下拉 */
+.wg .setting-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.wg .setting-select select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: auto;
+  min-width: 124px;
+  height: 42px;
+  margin: 0;
+  padding: 0 40px 0 14px;
+  border: 1px solid var(--wg-border);
+  border-radius: 12px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+  font-family: var(--wg-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color var(--wg-dur-hover),
+    border-color var(--wg-dur-hover),
+    box-shadow var(--wg-dur-hover);
+}
+.wg .setting-select select:hover:not(:disabled) {
+  background: var(--wg-surface);
+  border-color: var(--wg-border-strong);
+}
+.wg .setting-select select:focus {
+  outline: none;
+  border-color: var(--wg-text-secondary);
+  box-shadow: var(--wg-focus-ring);
+}
+.wg .setting-select select:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.wg .setting-select > svg.lucide {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--wg-text-muted);
+  stroke-width: 1.8;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.wg .setting-select option {
+  background: var(--wg-surface);
+  color: var(--wg-text);
+}
 .wg .setting .lucide {
   color: var(--soft);
 }

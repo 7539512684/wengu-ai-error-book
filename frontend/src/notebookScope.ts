@@ -3,7 +3,7 @@ import type { Entry } from './model';
 import { lang, subjectName, t } from './state';
 
 const keys = ['subject', 'folder', 'unfiled', 'status', 'q', 'tag', 'cause', 'from', 'to', 'order'];
-export const desktopPageSize = 6;
+export const desktopPageSize = 9;
 export const compactPageSize = 5;
 
 export function notebookScope(query: LocationQuery) {

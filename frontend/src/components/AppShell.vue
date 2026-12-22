@@ -18,7 +18,7 @@ const narrow = useSmallScreen(1060),
   mini = computed(() => narrow.value || (chatOpen.value && tight.value)),
   small = useSmallScreen(),
   day = computed(() => layout.today);
-const titleInBar = computed(() => !small.value && ['home', 'book', 'detail'].includes(String(route.name)));
+const titleInBar = computed(() => !small.value && ['home', 'book', 'detail', 'stats'].includes(String(route.name)));
 const dayLabel = computed(() =>
   new Intl.DateTimeFormat(lang.value === 'zh' ? 'zh-CN' : 'en-US', {
     weekday: small.value && lang.value === 'en' ? undefined : 'long',

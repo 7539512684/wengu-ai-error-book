@@ -632,7 +632,7 @@ test('流程 G：AI 未配置时使用本地解析并明确标注，语音权限
   await page.locator('.quick-card.smart').click();
   const dialog = page.locator('dialog[open]');
   await dialog.locator('.mode-tabs button').nth(1).click();
-  await dialog.getByRole('button', { name: '填入例题' }).click();
+  await dialog.locator('#manual-question').fill('解方程 x² − 5x + 6 = 0。');
   await expect(dialog.locator('#manual-question')).toHaveValue('解方程 x² − 5x + 6 = 0。');
   await expect(dialog.locator('.parse-status')).toContainText('未配置 AI');
   await expect(dialog.locator('.dialogfoot .primary')).toHaveText('本地解析');

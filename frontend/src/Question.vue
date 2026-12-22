@@ -15,7 +15,6 @@ import {
   MicOff,
   RotateCw,
   ScanLine,
-  Sparkles,
   Undo2,
   X,
 } from 'lucide-vue-next';
@@ -24,7 +23,6 @@ import 'cropperjs/dist/cropper.css';
 import { storeToRefs } from 'pinia';
 import Modal from './Modal.vue';
 import {
-  api,
   t,
   authorize,
   dialog,
@@ -35,7 +33,6 @@ import {
   current as activeNote,
   type DialogState,
 } from './state';
-import { example, type Note } from './model';
 import { toPhoto } from './image';
 import { useCaptureStore, type CaptureItem } from './stores/capture';
 import { useSolveStore, type SolveTask } from './stores/solve';
@@ -51,14 +48,27 @@ const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 const capture = useCaptureStore();
 const solve = useSolveStore();
 const { items, activeId, active, adding, reading } = storeToRefs(capture);
+// 从任务队列重新打开正在解析的任务时，接回原任务并让它重新处于前台。
+const pendingTask =
+  input.taskId == null
+    ? undefined
+    : solve.tasks.find((task) => task.id === input.taskId && task.status === 'running');
+if (pendingTask) {
+  pendingTask.owner = input.seq;
+  pendingTask.foreground = true;
+}
 // 只在以图片识别打开弹窗时接回后台任务；文字录入仍是一份独立表单。
 const restored = input.type === 'photo' && capture.hasTask ? capture.snapshot : null;
 if (input.type === 'photo' && !capture.hasTask) capture.resetIdle();
-const tab = ref<'photo' | 'manual'>(restored?.tab ?? (input.type === 'photo' ? 'photo' : 'manual'));
+const tab = ref<'photo' | 'manual'>(
+  pendingTask?.kind === 'manual'
+    ? 'manual'
+    : restored?.tab ?? (input.type === 'photo' ? 'photo' : 'manual'),
+);
 const attached = ref(input.type === 'photo' || tab.value === 'photo');
-const q = ref(restored?.q ?? input.initial.questionText);
-const wrong = ref(restored?.wrong ?? input.initial.wrongAnswerText);
-const image = ref(restored?.image ?? input.initial.originalImageUrl);
+const q = ref(pendingTask?.questionText ?? restored?.q ?? input.initial.questionText);
+const wrong = ref(pendingTask?.wrongAnswerText ?? restored?.wrong ?? input.initial.wrongAnswerText);
+const image = ref(pendingTask?.image ?? restored?.image ?? input.initial.originalImageUrl);
 const crop = ref(false),
   cropReady = ref(false),
   dragging = ref(false);
@@ -66,8 +76,11 @@ const original = ref<HTMLImageElement>(),
   picker = ref<HTMLInputElement>(),
   folder = ref<HTMLInputElement>(),
   manualInput = ref<HTMLTextAreaElement>();
-const working = ref<'' | 'manual' | 'photo'>('');
-const foregroundTaskId = ref<number | null>(null);
+const working = ref<'' | 'manual' | 'photo'>(pendingTask?.kind ?? '');
+const picking = ref(false);
+let pickerTimer: number | undefined;
+const foregroundTaskId = ref<number | null>(pendingTask?.id ?? null);
+let mounted = true;
 const manualError = ref('');
 const manualErrorCode = ref('');
 const error = computed<string>({
@@ -86,7 +99,6 @@ const errorCode = computed<string>({
 });
 
 const solving = computed(() => !!working.value);
-const modalBusy = computed(() => working.value === 'manual');
 const busy = computed(
   () => solving.value || (tab.value === 'photo' && (adding.value || reading.value)),
 );
@@ -113,13 +125,6 @@ const canClose = useUnsaved(
   () => dirty.value,
   () => busy.value,
 );
-
-// 图片识别：选择图片 → 识别与校对 → 解析。文字输入没有虚构的核对步骤。
-const photoSteps = computed(() => [t.value.scanSelect, t.value.stepRecognize, t.value.solveNow]);
-const stepIndex = computed(() => {
-  if (solving.value) return 2;
-  return items.value.length ? 1 : 0;
-});
 
 // 本地模式只处理整系数一元方程与部分二次方程，与后端 EquationSolver 的规则保持一致。
 function normalizeLocal(text: string) {
@@ -269,7 +274,6 @@ watch(tab, (value) => {
 });
 
 let cropper: Cropper | undefined;
-let mounted = true;
 
 function size(bytes: number) {
   return bytes > 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
@@ -308,9 +312,9 @@ async function close() {
     end();
     return;
   }
-  // 识别或图片解析进行中直接收起弹窗，任务继续在后台运行，已选图片和校对内容保留在 snapshot 中。
-  if (tab.value === 'photo' && (capture.busy || working.value === 'photo')) {
-    if (capture.hasTask) {
+  // 识别或 AI 解析进行中直接收起弹窗，任务继续在后台运行，已选图片和校对内容保留在 snapshot 中。
+  if (capture.busy || solving.value) {
+    if (tab.value === 'photo' && capture.hasTask) {
       capture.saveSnapshot({
         tab: tab.value,
         q: q.value,
@@ -319,6 +323,7 @@ async function close() {
         context: clone(input.initial),
       });
     }
+    solve.background(input.seq);
     dialog.value = null;
     return;
   }
@@ -350,10 +355,23 @@ async function addFiles(list: FileList | File[] | null | undefined) {
   await capture.addFiles(list);
 }
 
+function choosePicker(input?: HTMLInputElement) {
+  if (!input || busy.value) return;
+  picking.value = true;
+  input.click();
+}
+function settlePicking(delay = 0) {
+  window.clearTimeout(pickerTimer);
+  pickerTimer = window.setTimeout(() => (picking.value = false), delay);
+}
+function pickerFocus() {
+  if (picking.value) settlePicking(200);
+}
 function pick(e: Event) {
   const el = e.target as HTMLInputElement;
   void addFiles(el.files);
   el.value = '';
+  settlePicking();
 }
 function drop(e: DragEvent) {
   void addFiles(e.dataTransfer?.files);
@@ -370,11 +388,16 @@ function paste(e: ClipboardEvent) {
     void addFiles(files);
   }
 }
-onMounted(() => document.addEventListener('paste', paste));
+onMounted(() => {
+  document.addEventListener('paste', paste);
+  window.addEventListener('focus', pickerFocus);
+});
 onBeforeUnmount(() => {
   mounted = false;
   solve.background(input.seq);
   document.removeEventListener('paste', paste);
+  window.removeEventListener('focus', pickerFocus);
+  window.clearTimeout(pickerTimer);
   cropper?.destroy();
   speech.release();
 });
@@ -459,14 +482,6 @@ function end(apply = false) {
   if (apply && item) void capture.readPending();
 }
 
-async function sample() {
-  if (busy.value) return;
-  if ((q.value || wrong.value) && !(await ask(t.value.replacedPrompt, t.value.shell.replace, true))) return;
-  q.value = example;
-  wrong.value = 'x = −2, x = −3';
-  clearError();
-}
-
 function toDirect() {
   const item = tab.value === 'photo' ? active.value : undefined;
   const questionText = (item ? item.questionText : q.value).trim();
@@ -510,7 +525,7 @@ async function handleForegroundSolve() {
     await nextTick();
     await router.push('/notes/' + result.id);
   } else if (task.status === 'failed') {
-    restoreTaskItem(task);
+    if (task.kind === 'photo') restoreTaskItem(task);
     solve.remove(task.id);
     foregroundTaskId.value = null;
     working.value = '';
@@ -529,6 +544,7 @@ watch(
   () => {
     void handleForegroundSolve();
   },
+  { immediate: true },
 );
 
 async function startPhotoSolve(item: CaptureItem, questionText: string) {
@@ -539,6 +555,7 @@ async function startPhotoSolve(item: CaptureItem, questionText: string) {
       return;
     }
     const task = solve.start({
+      kind: 'photo',
       owner: input.seq,
       foreground: true,
       questionText,
@@ -594,26 +611,26 @@ async function submit() {
   }
   working.value = 'manual';
   try {
-    if (!(await authorize()) || !mounted) return;
-    const result = await api<Note>('/tutor/solve', 'POST', {
-      ...(input.initial.subject ? { subject: input.initial.subject, folder: input.initial.folder } : {}),
+    if (!(await authorize()) || !mounted) {
+      working.value = '';
+      return;
+    }
+    const task = solve.start({
+      kind: 'manual',
+      owner: input.seq,
+      foreground: true,
       questionText,
       wrongAnswerText: wrong.value.trim(),
-      originalImageUrl: image.value,
-      lang: lang.value,
+      image: image.value,
+      name: '',
+      size: 0,
+      context: clone(input.initial),
     });
-    if (!mounted) return;
-    // 先更新当前题目，结果页可直接显示本次最新的解析，不会短暂读到旧草稿。
-    activeNote.value = result;
-    preserveRemaining();
-    dialog.value = null;
-    await nextTick();
-    await router.push('/notes/' + result.id);
+    foregroundTaskId.value = task.id;
   } catch (e) {
+    working.value = '';
     error.value = failure(e);
     errorCode.value = e instanceof Error ? e.message : '';
-  } finally {
-    working.value = '';
   }
 }
 </script>
@@ -621,12 +638,12 @@ async function submit() {
   <Modal
     class="study-modal capture-modal upload-modal"
     :title="t.smartParse"
-    :busy="modalBusy"
+    :busy="picking"
     :error="footerError"
     @close="close"
   >
-    <input ref="picker" hidden type="file" accept="image/*" multiple @change="pick" />
-    <input ref="folder" hidden type="file" webkitdirectory multiple @change="pick" />
+    <input ref="picker" hidden type="file" accept="image/*" multiple @change="pick" @cancel="settlePicking(200)" />
+    <input ref="folder" hidden type="file" webkitdirectory multiple @change="pick" @cancel="settlePicking(200)" />
 
     <template v-if="solving">
       <div class="solve-stage" role="status" aria-live="polite">
@@ -680,19 +697,6 @@ async function submit() {
 
       <!-- 图片识别 -->
       <template v-if="tab === 'photo'">
-        <ol class="read-steps" :aria-label="t.modeImage">
-          <li
-            v-for="(label, i) in photoSteps"
-            :key="label"
-            :class="{ done: i < stepIndex, active: i === stepIndex }"
-            :aria-current="i === stepIndex ? 'step' : undefined"
-          >
-            <span class="step-mark"
-              ><Check v-if="i < stepIndex" aria-hidden="true" /><template v-else>{{ i + 1 }}</template></span
-            ><span>{{ label }}</span>
-          </li>
-        </ol>
-
         <div
           class="capture-area"
           @dragover.prevent="dragging = true"
@@ -705,17 +709,17 @@ async function submit() {
               class="drop-zone"
               :class="{ dragging }"
               :disabled="busy"
-              @click="picker?.click()"
+              @click="choosePicker(picker)"
             >
               <ImageUp class="drop-glyph" aria-hidden="true" />
               <strong>{{ dragging ? t.dropRelease : t.dropTitle }}</strong>
               <span class="drop-sub">{{ t.dropSub }}</span>
             </button>
             <div class="pick-row">
-              <button type="button" class="pick-btn" :disabled="busy" @click="picker?.click()">
+              <button type="button" class="pick-btn" :disabled="busy" @click="choosePicker(picker)">
                 <ImageUp aria-hidden="true" />{{ t.pickFile }}
               </button>
-              <button type="button" class="pick-btn" :disabled="busy" @click="folder?.click()">
+              <button type="button" class="pick-btn" :disabled="busy" @click="choosePicker(folder)">
                 <FolderOpen aria-hidden="true" />{{ t.pickFolder }}
               </button>
             </div>
@@ -826,7 +830,6 @@ async function submit() {
                     :placeholder="t.inputQuestionPlaceholder"
                     @input="setActive('questionText', $event)"
                   />
-                  <small class="formula-hint">{{ t.formulaTip }}</small>
                   <FormulaPreview :value="active?.questionText ?? ''" />
                 </div>
                 <label class="field wrong-field">
@@ -851,9 +854,6 @@ async function submit() {
         <div class="field-block">
           <div class="field-heading line">
             <label for="manual-question">{{ t.question }} <em>*</em></label>
-            <button type="button" class="sample-btn" :disabled="busy" @click="sample">
-              <Sparkles aria-hidden="true" />{{ t.useSample }}
-            </button>
           </div>
           <textarea
             id="manual-question"
@@ -867,7 +867,6 @@ async function submit() {
             @input="clearError"
           />
           <div class="input-tools">
-            <small class="formula-hint">{{ t.formulaTip }}</small>
             <button
               v-if="speech.supported.value"
               type="button"
@@ -924,13 +923,11 @@ async function submit() {
 
     <template #foot>
       <template v-if="crop">
-        <button type="button" class="secondary" @click="end()">{{ t.cancel }}</button>
         <button type="button" class="primary" :disabled="!cropReady" @click="end(true)">
           <Check aria-hidden="true" />{{ t.apply }}
         </button>
       </template>
       <template v-else>
-        <button type="button" class="secondary" :disabled="modalBusy" @click="close">{{ t.cancel }}</button>
         <button type="button" class="primary" :disabled="primaryDisabled" @click="submit">
           <template v-if="primaryBusy"><LoaderCircle class="spinning" aria-hidden="true" />{{ workingLabel }}</template>
           <template v-else

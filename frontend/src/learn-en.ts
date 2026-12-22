@@ -126,6 +126,7 @@ export const learnEn = {
   confirmPw: 'Confirm new password',
   checkPw: 'Confirm password',
   backLogin: 'Back to sign in',
+  backHome: 'Back to home',
   email: 'Email',
   password: 'Password',
   remember: 'Remember email',

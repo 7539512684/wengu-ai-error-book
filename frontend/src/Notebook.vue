@@ -462,7 +462,6 @@ watch(data, (value) => {
         @open="(book, key) => turn(book, true, key)"
         @create="design()"
         @manage="openManager"
-        @add="addNote"
       />
       <section v-if="filters.subject" class="wb-inside" :inert="!!flip">
         <button v-if="!organizing" class="wb-return link" @click="returnToShelf($event.detail === 0)">

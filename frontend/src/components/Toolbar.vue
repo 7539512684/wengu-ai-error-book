@@ -14,6 +14,7 @@ const trigger = ref<HTMLButtonElement>();
 const ios = /Mac|iPhone|iPad/.test(navigator.platform);
 let returnTo: HTMLElement | null = null;
 function openSearch() {
+  if (route.name === 'stats') return;
   const active = document.activeElement;
   returnTo =
     active instanceof HTMLElement && active !== document.body ? active : (trigger.value ?? null);
@@ -27,6 +28,7 @@ function closeSearch(restoreFocus = true) {
 }
 function keys(e: KeyboardEvent) {
   if (
+    route.name === 'stats' ||
     e.isComposing ||
     e.defaultPrevented ||
     dialog.value ||
@@ -64,6 +66,7 @@ onBeforeUnmount(() => {
     <RouterLink class="mobile-brand" to="/" :aria-label="t.brand"><AppBrand /></RouterLink>
     <div class="tool-actions row">
       <button
+        v-if="route.name !== 'stats'"
         ref="trigger"
         class="search-trigger"
         :title="t.shell.search"

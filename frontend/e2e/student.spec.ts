@@ -37,7 +37,7 @@ test('本地识别、解析、追问、编辑、统计与登录状态', async ({
   await page.locator('.rail-add').first().click();
   await page.getByRole('menuitem', { name: /智能解析/ }).click();
   await page.locator('.mode-tabs button').nth(1).click();
-  await click('填入例题');
+  await page.locator('#manual-question').fill('解方程 x² − 5x + 6 = 0。');
   await click('开始解析');
   await expect(get('尚未保存')).toBeVisible();
   await click('继续追问');

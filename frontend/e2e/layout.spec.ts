@@ -164,7 +164,8 @@ test('五门学科在侧栏宽度变化时都保留在筛选栏内', async ({ pa
   );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/notebooks');
-  await expect(page.locator('.wb-index [aria-label]')).toHaveCount(6);
+  await expect(page.locator('.wb-index')).toHaveCount(0);
+  await expect(page.locator('.wb-top .primary')).toHaveCount(0);
   await expect(page.locator('.wb-slot[aria-pressed=true]')).toHaveCount(1);
   await expect.poll(()=>page.locator('.wb-slot').count()).toBeGreaterThan(5);
   for (const width of [975, 1060, 1061, 1140, 1440]) {
@@ -481,6 +482,9 @@ test('统计概览、推荐范围与日期筛选保持一致，空数据也能�
     }),
   );
   await page.goto('/#/stats?from=' + from + '&to=' + to);
+  await expect(page.locator('.shell-header h1')).toHaveText('学习统计');
+  await expect(page.locator('.shell-header .task-trigger')).toHaveCount(1);
+  await expect(page.locator('.search-trigger')).toHaveCount(0);
   await expect(page.locator('.metric strong')).toHaveText(['5', '2', '3', '40%']);
   await expect(page.locator('.graph svg')).toHaveCount(3);
   await expect(page.locator('.advice-copy')).toContainText('方程');
@@ -624,8 +628,8 @@ test('今天页只预览，键盘开始复习前不会创建记录，日期入�
   await expect(page.locator('.pause-scene')).toHaveCount(0);
   await expect(page.locator('#review-title')).toHaveText('今天，先复习哪道题？');
   await expect(page.locator('.review-point')).toHaveText(note.knowledgePoints[0]);
-  await expect(page.locator('.recent-row')).toHaveCount(5);
-  await expect(page.locator('.recent-row .katex')).toHaveCount(5);
+  await expect(page.locator('.recent-row')).toHaveCount(6);
+  await expect(page.locator('.recent-row .katex')).toHaveCount(6);
   await fitsScreen(page);
   // 当天收录的入口改从侧栏快捷入口进入。
   await page.locator('.rail-row').nth(1).hover();

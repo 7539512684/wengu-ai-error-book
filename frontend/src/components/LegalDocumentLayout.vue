@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ArrowLeft, ArrowRight } from 'lucide-vue-next';
-import { t } from '../state';
+import { t, user } from '../state';
 import XiaowenImage from './XiaowenImage.vue';
 import brandLogo from '../assets/wengu/logo.webp';
 import schoolLogo from '../assets/wengu/sdnu-logo.png';
@@ -22,6 +22,11 @@ const props = defineProps<{
   relatedLabel: string;
 }>();
 
+// 登录用户直接打开协议页时不再提示“返回登录”（/login 会把已登录用户送回首页），
+// 统一回到应用首页；访客则回到登录页。
+const backTo = computed(() => (user.value ? '/' : '/login'));
+const backText = computed(() => (user.value ? t.value.backHome : props.backLabel));
+
 // 将标题拆成「前 / 高亮 / 后」三段，用与登录页一致的手绘划线标记高亮片段。
 const titleParts = computed(() => {
   const title = props.title;
@@ -36,7 +41,7 @@ const titleParts = computed(() => {
   <div class="login legal-page">
     <header class="legal-top">
       <div class="legal-top-inner">
-        <RouterLink class="legal-brand" to="/login">
+        <RouterLink class="legal-brand" :to="backTo">
           <img
             class="legal-logo"
             :src="brandLogo"
@@ -49,8 +54,8 @@ const titleParts = computed(() => {
           <span class="legal-wordmark">{{ t.shell.wordmark }}</span>
         </RouterLink>
         <nav class="legal-top-nav">
-          <RouterLink class="legal-nav-link" to="/login">
-            <ArrowLeft aria-hidden="true" />{{ backLabel }}
+          <RouterLink class="legal-nav-link" :to="backTo">
+            <ArrowLeft aria-hidden="true" />{{ backText }}
           </RouterLink>
         </nav>
       </div>
@@ -92,9 +97,6 @@ const titleParts = computed(() => {
         </div>
 
         <nav class="legal-foot-nav">
-          <RouterLink class="legal-nav-link" to="/login">
-            <ArrowLeft aria-hidden="true" />{{ backLabel }}
-          </RouterLink>
           <RouterLink class="legal-nav-link legal-next" :to="relatedTo">
             {{ relatedLabel }}<ArrowRight aria-hidden="true" />
           </RouterLink>

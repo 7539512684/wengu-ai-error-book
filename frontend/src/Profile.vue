@@ -2,7 +2,15 @@
 import { ask } from './confirm';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ChevronRight, Languages, LockKeyhole, Palette, Pencil, ShieldCheck } from 'lucide-vue-next';
+import {
+  ChevronDown,
+  ChevronRight,
+  Languages,
+  LockKeyhole,
+  Palette,
+  Pencil,
+  ShieldCheck,
+} from 'lucide-vue-next';
 import SignOutButton from './components/SignOutButton.vue';
 import { user, api, t, profile, notify, failure } from './state';
 import type { Student } from './model';
@@ -81,27 +89,31 @@ async function consent(e: Event) {
       </div>
       <label class="line setting"
         ><span class="row"><Palette />{{ t.theme }}</span
-        ><select
-          :disabled="busy"
-          :value="user.theme"
-          @change="update({ theme: ($event.target as HTMLSelectElement).value as Student['theme'] })"
-        >
-          <option value="light">{{ t.light }}</option>
-          <option value="dark">{{ t.dark }}</option>
-          <option value="system">{{ t.system }}</option>
-        </select></label
-      >
+        ><span class="setting-select"
+          ><select
+            :disabled="busy"
+            :value="user.theme"
+            @change="update({ theme: ($event.target as HTMLSelectElement).value as Student['theme'] })"
+          >
+            <option value="light">{{ t.light }}</option>
+            <option value="dark">{{ t.dark }}</option>
+            <option value="system">{{ t.system }}</option>
+          </select>
+          <ChevronDown aria-hidden="true" /></span
+      ></label>
       <label class="line setting"
         ><span class="row"><Languages />{{ t.language }}</span
-        ><select
-          :disabled="busy"
-          :value="user.lang"
-          @change="update({ lang: ($event.target as HTMLSelectElement).value as Student['lang'] })"
-        >
-          <option value="zh">简体中文</option>
-          <option value="en">English</option>
-        </select></label
-      >
+        ><span class="setting-select"
+          ><select
+            :disabled="busy"
+            :value="user.lang"
+            @change="update({ lang: ($event.target as HTMLSelectElement).value as Student['lang'] })"
+          >
+            <option value="zh">简体中文</option>
+            <option value="en">English</option>
+          </select>
+          <ChevronDown aria-hidden="true" /></span
+      ></label>
       <div class="line setting wrap">
         <div>
           <h3>{{ t.doubao }}</h3>

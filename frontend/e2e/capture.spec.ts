@@ -70,7 +70,7 @@ test('智能解析弹窗结构、模式切换保留输入与重新打开重置',
   expect(box.width).toBeGreaterThanOrEqual(680);
   expect(box.width).toBeLessThanOrEqual(740);
   await expect(page.locator('.mode-tabs button')).toHaveText(['图片识别', '文字输入']);
-  await expect(page.locator('.read-steps li')).toHaveText(['1选择图片', '2识别与校对', '3解析']);
+  await expect(page.locator('.read-steps')).toHaveCount(0);
   await expect(page.locator('.drop-zone')).toContainText('拖入题目图片，或点击选择');
   await expect(page.locator('.drop-zone')).toContainText('也可以直接粘贴截图');
   await expect(page.locator('.pick-row button')).toHaveText(['选择文件', '选择文件夹']);
@@ -90,6 +90,8 @@ test('智能解析弹窗结构、模式切换保留输入与重新打开重置',
   await expect(page.locator('.read-steps')).toHaveCount(0);
   const field = page.locator('#manual-question');
   await expect(field).toHaveAttribute('placeholder', '输入题目，或直接粘贴文字');
+  await expect(page.locator('.sample-btn')).toHaveCount(0);
+  await expect(page.locator('.formula-hint')).toHaveCount(0);
   await field.fill('解方程 $x^2-5x+6=0$');
   await expect(page.locator('.formula-preview .katex')).toBeVisible();
   await expect(primary).toHaveText('开始解析');
@@ -100,11 +102,6 @@ test('智能解析弹窗结构、模式切换保留输入与重新打开重置',
   await expect(page.locator('.drop-zone')).toBeVisible();
   await page.locator('.mode-tabs button').nth(1).click();
   await expect(field).toHaveValue('解方程 $x^2-5x+6=0$');
-
-  await page.locator('.sample-btn').click();
-  await page.locator('.confirm-dialog .confirm-accept').click();
-  await expect(field).toHaveValue('解方程 x² − 5x + 6 = 0。');
-  await expect(page.locator('.formula-preview .katex')).toBeVisible();
 
   await page.keyboard.press('Escape');
   await page.locator('.confirm-dialog .confirm-accept').click();
@@ -209,7 +206,7 @@ test('语音不支持提示、权限拒绝说明与关闭弹窗释放麦克风',
   await released.locator('.voice-toggle').click();
   await expect(released.locator('.voice-toggle')).toHaveAttribute('aria-pressed', 'true');
   await expect(released.locator('.voice-recording')).toBeVisible();
-  await released.locator('dialog[open] .dialogfoot .secondary').click();
+  await released.locator('dialog[open] .dialoghdr .iconbtn').click();
   await expect(released.locator('dialog[open]')).toHaveCount(0);
   expect(await released.evaluate(() => (window as unknown as { __aborted?: boolean }).__aborted)).toBe(true);
   await released.close();
@@ -266,9 +263,9 @@ test('识别进行中可以收起弹窗并在后台继续，任务队列可回�
   ]);
   await expect(page.locator('.queue-row')).toHaveCount(2);
   await expect(page.locator('.queue-row').first()).toContainText('识别中');
-  // 识别中关闭按钮、取消按钮、Esc 都可用；收起不弹确认。
+  // 识别中右上角关闭按钮与 Esc 都可用；收起不弹确认。
   await expect(dialog.locator('.dialoghdr .iconbtn')).toBeEnabled();
-  await expect(dialog.locator('.dialogfoot .secondary')).toBeEnabled();
+  await expect(dialog.locator('.dialogfoot .secondary')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.locator('.confirm-dialog')).toHaveCount(0);
@@ -515,13 +512,26 @@ test('一张识别完成后即可先解析，其他图片继续识别，多个�
   const secondRow = panelAgain.locator('.task-row', { hasText: '识别题目2' });
   await expect(firstRow).toContainText('解析中');
   await expect(secondRow).toContainText('解析中');
+  // 解析中的任务可以从任务列表回到解析界面，再收起后继续后台运行。
+  await firstRow.click();
+  const resumed = page.locator('dialog[open]');
+  await expect(resumed.locator('.solve-stage')).toBeVisible();
+  await expect(page.locator('#task-queue-panel')).toHaveCount(0);
+  await resumed.locator('.dialoghdr .iconbtn').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await trigger.click();
+  const panelResumed = page.locator('#task-queue-panel');
+  const firstAgain = panelResumed.locator('.task-row', { hasText: '手动修改后的题目' });
+  const secondAgain = panelResumed.locator('.task-row', { hasText: '识别题目2' });
+  await expect(firstAgain).toContainText('解析中');
+  await expect(secondAgain).toContainText('解析中');
   releaseSolve();
-  await expect(firstRow).toContainText('解析完成');
-  await expect(secondRow).toContainText('解析完成');
+  await expect(firstAgain).toContainText('解析完成');
+  await expect(secondAgain).toContainText('解析完成');
   await expect(page).toHaveURL(/#\/$/);
 
   // 后台完成的解析任务点击后才打开结果，不影响其他已完成的解析任务。
-  await firstRow.click();
+  await firstAgain.click();
   await expect(page).toHaveURL(/#\/notes\/n1$/);
   await trigger.click();
   const last = page.locator('#task-queue-panel .task-row', { hasText: '识别题目2' });

@@ -59,7 +59,7 @@ test('用户协议统一到登录页的纸张阅读体系，旧校园背景与�
   expect((await page.locator('.legal-top-inner').boundingBox())!.height).toBe(76);
   await expect(top).toHaveCSS('border-bottom-color', 'rgb(232, 230, 222)');
   const logo = page.locator('.legal-logo');
-  await expect(logo).toHaveAttribute('src', /logo\.webp/);
+  await expect(logo).toHaveAttribute('src', /logo[^/]*\.webp$/);
   expect((await logo.boundingBox())!.width).toBe(40);
   expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await expect(page.locator('.legal-wordmark')).toHaveText('温故');
@@ -100,7 +100,7 @@ test('用户协议统一到登录页的纸张阅读体系，旧校园背景与�
 
   // 右侧小温插画：reading、96px、透明底无装饰、无持续动画
   const mascot = page.locator('.legal-mascot');
-  await expect(mascot).toHaveAttribute('src', /reading\.webp/);
+  await expect(mascot).toHaveAttribute('src', /reading[^/]*\.webp$/);
   await expect(mascot).toHaveAttribute('alt', '');
   await expect(mascot).toHaveCSS('animation-name', 'none');
   expect((await mascot.boundingBox())!.width).toBe(96);
@@ -133,9 +133,11 @@ test('用户协议统一到登录页的纸张阅读体系，旧校园背景与�
   expect(sectionGap).toBeGreaterThanOrEqual(28);
   expect(sectionGap).toBeLessThanOrEqual(32);
 
-  // 底部导航：返回登录 + 查看隐私政策（轻量文字链接）
+  // 底部导航：只保留“查看隐私政策”，返回入口统一放在顶部，同一屏不出现两个“返回登录”
   const footNav = page.locator('.legal-foot-nav');
-  await expect(footNav.getByRole('link', { name: '返回登录' })).toHaveAttribute('href', /#\/login$/);
+  await expect(footNav.getByRole('link')).toHaveCount(1);
+  await expect(footNav.getByRole('link', { name: '返回登录' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '返回登录' })).toHaveCount(1);
   const next = footNav.getByRole('link', { name: '查看隐私政策' });
   await expect(next).toHaveAttribute('href', /#\/privacy$/);
   await expect(next).toHaveCSS('font-size', '14.5px');
@@ -160,7 +162,7 @@ test('隐私政策使用同一套布局，并保留原有正文与更新时间',
   await expect(page.locator('.legal-title')).toHaveText('隐私政策');
   await expect(page.locator('.legal-mark-text')).toHaveText('隐私');
   await expect(page.locator('.legal-updated')).toHaveText('最近更新：2026 年 12 月');
-  await expect(page.locator('.legal-mascot')).toHaveAttribute('src', /holding-book\.webp/);
+  await expect(page.locator('.legal-mascot')).toHaveAttribute('src', /holding-book[^/]*\.webp$/);
   expect((await page.locator('.legal-mascot').boundingBox())!.width).toBe(96);
   await expect(page.locator('.login-visual, .login-photo, .legal-card, .legal-wrap')).toHaveCount(0);
   await expect(page.locator('.legal-page')).toHaveCSS('background-color', 'rgb(248, 247, 242)');
@@ -176,7 +178,7 @@ test('隐私政策使用同一套布局，并保留原有正文与更新时间',
 
   const next = page.locator('.legal-foot-nav').getByRole('link', { name: '查看用户协议' });
   await expect(next).toHaveAttribute('href', /#\/terms$/);
-  await expect(page.locator('.legal-foot-nav').getByRole('link', { name: '返回登录' })).toHaveAttribute('href', /#\/login$/);
+  await expect(page.locator('.legal-foot-nav').getByRole('link')).toHaveCount(1);
   await noOverflow(page);
 });
 
@@ -206,13 +208,30 @@ test('两份协议可互相跳转并回到顶部，直接访问与刷新均正�
   await openLegal(page, 'privacy');
   await expect(page.locator('.legal-title')).toHaveText('隐私政策');
 
-  // 顶部与底部返回登录都能回到登录页
+  // 返回登录只在顶部出现一次，读到底部也不会再出现第二个入口
   await page.locator('.legal-top').getByRole('link', { name: '返回登录' }).click();
   await expect(page.locator('.login.auth-page')).toBeVisible();
   await openLegal(page, 'terms');
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await page.locator('.legal-foot-nav').getByRole('link', { name: '返回登录' }).click();
-  await expect(page.locator('.login.auth-page')).toBeVisible();
+  await expect(page.locator('.legal-foot-nav').getByRole('link', { name: '返回登录' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '返回登录' })).toHaveCount(1);
+});
+
+test('已登录用户直接打开协议页，顶部返回入口指向首页而不是登录页', async ({ page }) => {
+  // 后注册的 route 优先级更高：本次覆盖 beforeEach 里的 401，模拟已登录
+  await page.route('**/api/me', (route) =>
+    route.fulfill({ json: { id: 'fixture', name: '林同学', lang: 'zh', theme: 'light', configured: false } }),
+  );
+  await openLegal(page, 'terms');
+  const top = page.locator('.legal-top');
+  const backHome = top.getByRole('link', { name: '返回首页' });
+  await expect(backHome).toHaveAttribute('href', /#\/$/);
+  await expect(top.getByRole('link', { name: '返回登录' })).toHaveCount(0);
+  // 品牌 logo 与返回入口一致，避免先跳到 /login 再被守卫送回首页
+  await expect(page.locator('.legal-brand')).toHaveAttribute('href', /#\/$/);
+  await expect(page.locator('.legal-foot-nav').getByRole('link', { name: '返回登录' })).toHaveCount(0);
+  await backHome.click();
+  await expect(page).toHaveURL(/#\/$/);
 });
 
 test('登录、注册、找回密码页面不受影响', async ({ page }) => {
@@ -284,15 +303,14 @@ test('移动端与窄屏保持可读：无溢出、插画按宽度缩放或隐�
   await noOverflow(page);
   await expect(page.locator('.legal-mascot')).toBeHidden();
   await expect(page.locator('.legal-title')).toBeVisible();
+  // 底部只保留协议互跳，单个链接靠右对齐且不出界
   const links = page.locator('.legal-foot-nav a');
-  await expect(links).toHaveCount(2);
-  for (const box of await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(320);
-  }
-  // 两个链接在同一行且不重叠
-  const [backBox, nextLinkBox] = await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
-  expect(backBox.x + backBox.width).toBeLessThanOrEqual(nextLinkBox.x);
+  await expect(links).toHaveCount(1);
+  const linkBox = (await links.first().boundingBox())!;
+  expect(linkBox.x).toBeGreaterThanOrEqual(0);
+  expect(linkBox.x + linkBox.width).toBeLessThanOrEqual(320);
+  const narrowArticle = (await page.locator('.legal-article').boundingBox())!;
+  expect(Math.abs(linkBox.x + linkBox.width - (narrowArticle.x + narrowArticle.width))).toBeLessThanOrEqual(1.5);
 });
 
 test('系统深色模式下协议页仍保持与登录页一致的浅色纸张，英文版正常', async ({ page }) => {
@@ -313,6 +331,7 @@ test('系统深色模式下协议页仍保持与登录页一致的浅色纸张�
   await expect(page.locator('.legal-updated')).toHaveText('Last updated: December 2026');
   await expect(page.locator('.legal-wordmark')).toHaveText('Wengu');
   await expect(page.locator('.legal-top').getByRole('link', { name: 'Back to sign in' })).toBeVisible();
+  await expect(page.locator('.legal-foot-nav').getByRole('link', { name: 'Back to sign in' })).toHaveCount(0);
   await expect(page.locator('.legal-foot-nav').getByRole('link', { name: 'View Terms of Service' })).toBeVisible();
   await noOverflow(page);
   await page.evaluate(() => localStorage.removeItem('wengu-lang'));

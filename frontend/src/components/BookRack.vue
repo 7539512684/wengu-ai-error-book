@@ -4,14 +4,12 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  Pause,
-  Play,
   Plus,
   Ellipsis,
   SlidersHorizontal,
 } from 'lucide-vue-next';
 import { bookName } from '../notebookScope';
-import { t, lang, dialog } from '../state';
+import { t, lang } from '../state';
 import { useLayoutStore } from '../stores/layout';
 import { type Book, jacket, num, mix, smooth, clamp, bookInfo } from './bookArt';
 const props = defineProps<{ books: Book[]; focus: string; active: boolean }>();
@@ -20,7 +18,6 @@ const emit = defineEmits<{
   open: [book: Book, keyboard: boolean];
   create: [];
   manage: [book?: Book];
-  add: [];
 }>();
 const zh = computed(() => lang.value === 'zh');
 const layout = useLayoutStore();
@@ -36,24 +33,17 @@ const current = computed(() => props.books[selected.value]);
 const total = computed(() => props.books.length);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const wrap = (n: number) => ((n % total.value) + total.value) % total.value;
-const playing = ref(false),
-  rolling = ref(false),
+const rolling = ref(false),
   dragging = ref(false);
-let timer: number | undefined,
-  frame = 0;
+let frame = 0;
 let drag: { id: number; x: number; start: number; step: number } | undefined;
 let suppress = false;
-function stop() {
-  clearInterval(timer);
-  playing.value = false;
-}
 function cancel() {
   cancelAnimationFrame(frame);
   rolling.value = false;
 }
 function reset() {
   cancel();
-  stop();
   drag = undefined;
   dragging.value = false;
   position.value = selected.value;
@@ -120,13 +110,8 @@ const visible = computed(() => {
   }
   return result;
 });
-const indices = computed(() => {
-  const start = Math.max(0, Math.min(total.value - 8, selected.value - 3));
-  return props.books.map((book, i) => ({ book, i })).slice(start, start + 8);
-});
-function select(index: number, auto = false, exact = false) {
+function select(index: number, exact = false) {
   if (!props.active || !total.value || (total.value === 1 && !exact)) return;
-  if (!auto) stop();
   cancel();
   const start = position.value,
     target = wrap(index),
@@ -159,34 +144,16 @@ function click(index: number, keyboard: boolean, slot: number) {
     suppress = false;
     return;
   }
-  if (slot !== Math.round(position.value) || index !== selected.value) select(slot, false, true);
+  if (slot !== Math.round(position.value) || index !== selected.value) select(slot, true);
   else {
     reset();
     emit('open', current.value, keyboard);
   }
 }
-function autoPlay() {
-  if (playing.value) {
-    stop();
-    return;
-  }
-  playing.value = true;
-  timer = window.setInterval(() => {
-    if (
-      !document.hidden &&
-      !dialog.value &&
-      !rack.value?.matches(':hover,:focus-within') &&
-      !rolling.value &&
-      !drag
-    )
-      select(selected.value + 1, true);
-  }, 4000);
-}
 function down(e: PointerEvent) {
   if (e.button !== 0 || !e.isPrimary || !rack.value) return;
   suppress = false;
   if (!total.value) return;
-  stop();
   drag = {
     id: e.pointerId,
     x: e.clientX,
@@ -219,7 +186,6 @@ function release(e: PointerEvent) {
     Math.abs(delta) > 0.22 && Math.abs(delta) < 0.5
       ? Math.round(start) + Math.sign(delta)
       : Math.round(position.value),
-    false,
     true,
   );
 }
@@ -270,49 +236,16 @@ onBeforeUnmount(() => {
       <small>{{ total }} {{ zh ? '本' : total === 1 ? 'book' : 'books' }}</small>
       <button
         class="wb-create"
-        @click="
-          stop();
-          emit('create');
-        "
+        @click="emit('create')"
       >
         <Plus />{{ zh ? '新增学科' : 'Add subject' }}
       </button>
       <button
         v-if="total"
         class="wb-create"
-        @click="
-          stop();
-          emit('manage');
-        "
+        @click="emit('manage')"
       >
         <SlidersHorizontal />{{ zh ? '管理书架' : 'Manage shelf' }}
-      </button>
-      <div v-if="total > 1" class="wb-index">
-        <button
-          v-for="{ book, i } in indices"
-          :key="book.name"
-          :aria-pressed="selected === i"
-          :aria-label="bookName(book.name)"
-          @click="select(i)"
-        >
-          {{ num(i + 1) }}
-        </button>
-        <button
-          :aria-pressed="playing"
-          :aria-label="playing ? (zh ? '暂停轮播' : 'Pause') : zh ? '自动轮播' : 'Auto play'"
-          @click="autoPlay"
-        >
-          <Pause v-if="playing" /><Play v-else />
-        </button>
-      </div>
-      <button
-        class="primary"
-        @click="
-          stop();
-          emit('add');
-        "
-      >
-        <Plus />{{ t.add }}
       </button>
     </div>
     <template v-if="current">
@@ -358,10 +291,7 @@ onBeforeUnmount(() => {
         <button
           class="studio-more"
           :aria-label="zh ? '管理当前书本' : 'Manage current book'"
-          @click="
-            stop();
-            emit('manage', current);
-          "
+          @click="emit('manage', current)"
         >
           <Ellipsis />
         </button>

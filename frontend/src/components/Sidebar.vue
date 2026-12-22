@@ -142,14 +142,12 @@ onBeforeUnmount(() => {
             <span class="add-menu-icon" aria-hidden="true"><ScanLine /></span>
             <span class="add-menu-copy">
               <b>{{ t.smartParse }}</b>
-              <small>{{ t.smartParseHint }}</small>
             </span>
           </button>
           <button class="add-menu-item" type="button" role="menuitem" @click="pick('edit')">
             <span class="add-menu-icon direct" aria-hidden="true"><SquarePen /></span>
             <span class="add-menu-copy">
               <b>{{ t.directEntry }}</b>
-              <small>{{ t.directEntryHint }}</small>
             </span>
           </button>
         </div>

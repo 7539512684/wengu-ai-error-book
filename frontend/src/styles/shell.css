@@ -177,7 +177,7 @@
 }
 .wg .add-menu-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 11px;
   width: 100%;
   padding: 9px 10px;
@@ -393,9 +393,6 @@
   backdrop-filter: blur(18px) saturate(140%);
   background: color-mix(in srgb, var(--wg-page-bg) 88%, transparent);
   border-bottom: 1px solid var(--wg-divider);
-}
-.wg .home-workspace .shell-header {
-  border-bottom-color: transparent;
 }
 .wg .shell-header .page-heading {
   margin: 0;
