@@ -125,8 +125,3 @@ CREATE TABLE IF NOT EXISTS password_resets (
   expires_at BIGINT NOT NULL,
   FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS legacy_imports (
-  source_name VARCHAR(100) PRIMARY KEY,
-  finished_at BIGINT NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

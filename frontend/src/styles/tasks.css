@@ -162,26 +162,4 @@
   }
 }
 
-@media (max-width: 760px) {
-  .wg .task-trigger {
-    width: 44px;
-    height: 44px;
-    background: none;
-  }
-  .wg .task-trigger .lucide {
-    width: 20px;
-    height: 20px;
-  }
-  .wg .task-dot {
-    position: absolute;
-    top: 9px;
-    right: 9px;
-  }
-  .wg .task-panel {
-    position: fixed;
-    top: calc(var(--bar) + 8px);
-    right: 12px;
-    left: 12px;
-    width: auto;
-  }
-}
+

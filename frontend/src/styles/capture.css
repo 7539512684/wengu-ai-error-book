@@ -114,57 +114,6 @@
   opacity: 0.55;
 }
 
-/* 轻量步骤条 */
-.wg .capture-modal .read-steps {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--wg-text-muted);
-}
-.wg .capture-modal .read-steps li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-}
-.wg .capture-modal .read-steps li + li::before {
-  content: '';
-  width: 26px;
-  margin-right: 6px;
-  border-top: 1px solid var(--wg-border);
-}
-.wg .capture-modal .read-steps .step-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  color: inherit;
-}
-.wg .capture-modal .read-steps .step-mark .lucide {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2;
-}
-.wg .capture-modal .read-steps .done {
-  color: var(--wg-text-secondary);
-}
-.wg .capture-modal .read-steps .done .step-mark {
-  color: var(--wg-success-text);
-}
-.wg .capture-modal .read-steps .active {
-  color: var(--wg-text);
-  font-weight: 500;
-}
-
 /* 图片上传区 */
 .wg .capture-modal .capture-area {
   display: grid;
@@ -495,24 +444,6 @@
   font-style: normal;
   color: var(--danger);
 }
-.wg .capture-modal .sample-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 6px;
-  border-radius: 7px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--wg-accent-text);
-}
-.wg .capture-modal .sample-btn:hover:not(:disabled) {
-  background: var(--wg-surface-soft);
-}
-.wg .capture-modal .sample-btn .lucide {
-  width: 14px;
-  height: 14px;
-}
 .wg .capture-modal .field,
 .wg .capture-modal .wrong-field {
   display: grid;
@@ -573,12 +504,6 @@
   padding: 12px 14px;
   font-size: 15px;
   line-height: 1.6;
-}
-.wg .capture-modal .formula-hint {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--wg-text-muted);
 }
 .wg .capture-modal .formula-preview {
   margin: 0;
@@ -795,43 +720,7 @@
   height: 16px;
 }
 
-@media (max-width: 680px) {
-  .wg dialog.capture-modal[open] {
-    width: 96vw;
-    max-height: 93dvh;
-  }
-  .wg .capture-modal .dialoghdr {
-    padding: 15px 16px 10px 18px;
-  }
-  .wg .capture-modal .dialoghdr h2 {
-    font-size: 19px;
-  }
-  .wg .capture-modal .modal-body {
-    padding: 4px 16px 16px;
-  }
-  .wg .capture-modal .dialogfoot {
-    padding: 12px 16px max(14px, env(safe-area-inset-bottom));
-  }
-  .wg .capture-modal .mode-tabs {
-    width: 100%;
-  }
-  .wg .capture-modal .mode-tabs button {
-    flex: 1;
-    padding-inline: 10px;
-  }
-  .wg .capture-modal .drop-zone {
-    height: 186px;
-    min-height: 186px;
-  }
-  .wg .capture-modal .pick-btn {
-    padding-inline: 8px;
-    font-size: 13px;
-  }
-  .wg .capture-modal .capture-grid.split {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-}
+
 
 /* 解析进行中：只展示真实的等待状态，不生成虚假步骤或百分比 */
 .wg .capture-modal .solve-stage {

@@ -39,8 +39,6 @@ const loading = ref(true);
 const failed = ref(false);
 const active = ref(-1);
 const composing = ref(false);
-const narrow = ref(false);
-const viewportHeight = ref(0);
 let composedAt = 0;
 let timer: number | undefined;
 let controller: AbortController | undefined;
@@ -50,11 +48,6 @@ const trimmed = computed(() => query.value.trim());
 const path = computed(() => ({ name: 'book', query: trimmed.value ? { q: trimmed.value } : {} }));
 const items = computed(() => results.value?.items ?? []);
 const total = computed(() => results.value?.total ?? 0);
-const dialogStyle = computed(() =>
-  narrow.value && viewportHeight.value
-    ? { height: viewportHeight.value + 'px', maxHeight: viewportHeight.value + 'px' }
-    : undefined,
-);
 
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -213,24 +206,14 @@ function onKey(e: KeyboardEvent) {
     jump(active.value);
   }
 }
-function syncViewport() {
-  narrow.value = window.innerWidth <= 760;
-  viewportHeight.value = Math.round(window.visualViewport?.height || window.innerHeight);
-}
-
 onMounted(() => {
   popup.value?.showModal();
   field.value?.focus();
-  syncViewport();
-  window.addEventListener('resize', syncViewport);
-  window.visualViewport?.addEventListener('resize', syncViewport);
   schedule('');
 });
 onBeforeUnmount(() => {
   window.clearTimeout(timer);
   controller?.abort();
-  window.removeEventListener('resize', syncViewport);
-  window.visualViewport?.removeEventListener('resize', syncViewport);
   popup.value?.close();
 });
 </script>
@@ -240,7 +223,6 @@ onBeforeUnmount(() => {
     class="omni"
     ref="popup"
     :aria-label="t.shell.search"
-    :style="dialogStyle"
     @cancel.prevent="close"
     @click.self="close"
     @keydown="onKey"

@@ -2,8 +2,8 @@
 import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { t, lang, tutorId, open, user, notify, failure, api } from './state';
-import { useNotes, useSmallScreen } from './useNotes';
-import { bookName, compactPageSize, desktopPageSize, listParams, notebookScope } from './notebookScope';
+import { useNotes } from './useNotes';
+import { bookName, desktopPageSize, listParams, notebookScope } from './notebookScope';
 import { RotateCcw, ArrowLeft, Plus, Sparkles, CheckCircle, X } from 'lucide-vue-next';
 import OrganizePanel from './components/OrganizePanel.vue';
 import BookRack from './components/BookRack.vue';
@@ -24,9 +24,8 @@ import NoteItems from './components/NoteItems.vue';
 
 const route = useRoute();
 const router = useRouter();
-const small = useSmallScreen();
 const layout = useLayoutStore();
-const pageSize = computed(() => (small.value ? compactPageSize : desktopPageSize));
+const pageSize = desktopPageSize;
 const cards = ref(localStorage.getItem('wengu-notes-view') === 'cards');
 function setView(value: boolean) {
   cards.value = value;
@@ -36,8 +35,8 @@ const scope = computed(() => notebookScope(route.query));
 const filters = computed(() => scope.value.filters);
 const page = computed(() => scope.value.page);
 const { data, busy, error, load } = useNotes(() => {
-  const params = listParams(filters.value, page.value, pageSize.value);
-  if (!small.value) params.set('preview', 'review');
+  const params = listParams(filters.value, page.value, pageSize);
+  params.set('preview', 'review');
   if (filters.value.subject) params.set('sections', '1');
   return params;
 });
@@ -421,7 +420,7 @@ function change(patch: Record<string, string>, next = 1) {
 function reset() {
   return router.replace({
     name: 'book',
-    query: !small.value && currentBook.value ? { subject: filters.value.subject } : {},
+    query: currentBook.value ? { subject: filters.value.subject } : {},
   });
 }
 const panel = ref<HTMLElement>();
@@ -434,7 +433,7 @@ watch(data, (value) => {
   if (value) tutorId.value = value.items[0]?.id || '';
   // The last record of a page may have been deleted or marked as mastered in detail.
   if (value && page.value > 1 && !value.items.length)
-    change({}, Math.max(1, Math.ceil(value.total / pageSize.value)));
+    change({}, Math.max(1, Math.ceil(value.total / pageSize)));
 });
 </script>
 
@@ -444,14 +443,7 @@ watch(data, (value) => {
     ref="library"
     :class="{ turning: flip, 'inside-ready': flip?.opening && filters.subject }"
   >
-    <SubjectShelf
-      :small="small"
-      v-if="data && small"
-      :info="data.overview"
-      :selected="filters.subject"
-      @select="change({ subject: $event, folder: '', unfiled: '' })"
-    />
-    <template v-else-if="data">
+    <template v-if="data">
       <BookRack
         v-show="!filters.subject"
         :books="books"
@@ -495,8 +487,6 @@ watch(data, (value) => {
         </div>
         <SubjectShelf
           v-if="currentBook"
-          :small="false"
-          :info="data.overview"
           :selected="filters.subject"
           :folder="folder"
           :folders="data.folders"
@@ -575,7 +565,7 @@ watch(data, (value) => {
     </template>
     <div
       v-if="data || error"
-      v-show="!organizing || small || !currentBook || !!error"
+      v-show="!organizing || !currentBook || !!error"
       ref="panel"
       class="book-list"
       :inert="!!flip"
@@ -586,9 +576,7 @@ watch(data, (value) => {
             {{
               folder !== undefined
                 ? folder || t.unfiled
-                : small && filters.subject
-                  ? bookName(filters.subject)
-                  : t.allQuestions
+                : t.allQuestions
             }}
           </h2>
           <small>{{
@@ -609,10 +597,10 @@ watch(data, (value) => {
           :disabled="busy"
           class="primary"
           :title="t.practice.filters"
-          >{{ filtered || small ? t.practice.title : t.beginReview }}</StartReview
+          >{{ filtered ? t.practice.title : t.beginReview }}</StartReview
         >
         <RouterLink
-          v-else-if="!small && !busy && data.items.length"
+          v-else-if="!busy && data.items.length"
           class="primary"
           :to="{
             name: 'detail',
@@ -653,7 +641,7 @@ watch(data, (value) => {
         </div>
         <template v-else-if="data">
           <div
-            v-if="currentBook && !small && folders.length && data.items.length"
+            v-if="currentBook && folders.length && data.items.length"
             class="studio-batch row wrap"
           >
             <template v-if="batch">
@@ -674,7 +662,7 @@ watch(data, (value) => {
           </div>
           <NoteItems
             v-if="data.items.length"
-            :folders="currentBook && !small && folders.length ? folders : undefined"
+            :folders="currentBook && folders.length ? folders : undefined"
             :batch="batch"
             :picks="picks"
             @toggle="toggle"
@@ -683,9 +671,9 @@ watch(data, (value) => {
             :key="data.items.map((item) => item.id).join(',')"
             :items="data.items"
             :today="data.today"
-            :cards="cards && !small"
+            :cards="cards"
           />
-          <div v-else-if="!small && currentBook && !summary.count && !busy" class="empty stack">
+          <div v-else-if="currentBook && !summary.count && !busy" class="empty stack">
             <span>{{
               data.overview.total ? (lang === 'zh' ? '这里还没有错题' : 'No notes here yet') : t.emptyBook
             }}</span>

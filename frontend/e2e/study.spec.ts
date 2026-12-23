@@ -128,10 +128,8 @@ test('手动输入预览公式，取消离开时保留输入，切换方式不�
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 });
 
-test('手机拖放、旋转裁剪、粘贴图片，校对后再提交解析', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+test('拖放、旋转裁剪、粘贴图片，校对后再提交解析', async ({ page }) => {
   await page.goto('/');
-  // 手机端没有侧栏，入口在首页的两张卡片上。
   await page.locator('.quick-card.smart').click();
   const data = await page.evaluateHandle(() => {
     const transfer = new DataTransfer(),
@@ -321,7 +319,6 @@ test('长回复按字显示且不会在 3.8 秒内整段跳出，断流后可重
 
 test('已入本的题目会先带入表单，能恢复原文和保留未发消息', async ({ page }) => {
   await page.route('**/api/notes/q', (r) => r.fulfill({ json: { ...note, draft: false } }));
-  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/#/notes/q');
   await button(page, '继续追问').click();
   const field = page.locator('#chat textarea');

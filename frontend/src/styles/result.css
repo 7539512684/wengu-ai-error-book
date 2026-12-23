@@ -566,17 +566,4 @@
     padding: 0 12px;
   }
 }
-@media (max-width: 760px) {
-  .wg .result-tools {
-    margin-bottom: 12px;
-  }
-  .wg .result-card {
-    padding: 18px 16px;
-  }
-  .wg .result-correct .article {
-    font-size: 18px;
-  }
-  .wg .result-steps .solution-steps li .article {
-    font-size: 15.5px;
-  }
-}
+

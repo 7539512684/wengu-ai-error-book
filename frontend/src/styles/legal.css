@@ -232,7 +232,7 @@
   opacity: 0.8;
 }
 
-/* 平板：768–1024px */
+/* 窄屏：≤1024px */
 @media (max-width: 1024px) {
   .wg .login.legal-page {
     --legal-mascot-size: 80px;
@@ -242,68 +242,5 @@
   }
   .wg .login.legal-page .legal-title {
     font-size: 35px;
-  }
-}
-
-/* 移动端：<768px */
-@media (max-width: 767px) {
-  .wg .login.legal-page {
-    --legal-mascot-size: 68px;
-  }
-  .wg .login.legal-page .legal-top-inner {
-    height: 62px;
-    padding: 0 20px;
-  }
-  .wg .login.legal-page .legal-logo {
-    width: 32px;
-  }
-  .wg .login.legal-page .legal-wordmark {
-    font-size: 18px;
-  }
-  .wg .login.legal-page .legal-nav-link {
-    font-size: 14px;
-  }
-  .wg .login.legal-page .legal-main {
-    padding: 36px 20px 32px;
-  }
-  .wg .login.legal-page .legal-head {
-    gap: 16px;
-    padding-bottom: 26px;
-  }
-  .wg .login.legal-page .legal-title {
-    font-size: 32px;
-  }
-  .wg .login.legal-page .legal-body {
-    margin-top: 28px;
-  }
-  .wg .login.legal-page .legal-body section + section {
-    margin-top: 28px;
-  }
-  .wg .login.legal-page .legal-body h2 {
-    font-size: 17px;
-  }
-  .wg .login.legal-page .legal-body p {
-    font-size: 16px;
-    line-height: 1.85;
-  }
-  .wg .login.legal-page .legal-foot-nav {
-    margin-top: 40px;
-    padding-top: 20px;
-  }
-  .wg .login.legal-page .legal-school {
-    margin-top: 40px;
-    font-size: 12px;
-  }
-}
-
-/* 超窄屏：380px 以下缩小插画；标题区确实拥挤时（<340px）隐藏装饰性插画 */
-@media (max-width: 379.98px) {
-  .wg .login.legal-page {
-    --legal-mascot-size: 64px;
-  }
-}
-@media (max-width: 339.98px) {
-  .wg .login.legal-page .legal-mascot {
-    display: none;
   }
 }

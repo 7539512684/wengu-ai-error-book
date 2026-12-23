@@ -2,15 +2,13 @@
 import { Check, PaintRoller, Plus, X, Folders, Ellipsis } from 'lucide-vue-next';
 import { ref, computed, nextTick, watch } from 'vue';
 import { swatches, useCovers } from '../stores/covers';
-import { subjectName, open, t, lang } from '../state';
+import { t, lang } from '../state';
 import { updateNode } from './library';
 import { failure, notify } from '../state';
-import { subjectColor, type Overview, type Folder } from '../model';
+import type { Folder } from '../model';
 
 const props = defineProps<{
-  info: Overview;
   selected: string;
-  small: boolean;
   folder?: string;
   folders?: Folder[];
   changes?: Map<string, number>;
@@ -106,7 +104,7 @@ async function edit(event: MouseEvent, subject: string) {
     ?.focus({ preventScroll: true });
 }
 watch(
-  () => [props.selected, props.small, props.info],
+  () => props.selected,
   () => {
     editing.value = '';
   },
@@ -115,7 +113,7 @@ watch(
 <template>
   <section class="shelf-section" :class="{ 'suggestion-shelf': !!changes }" aria-labelledby="shelf-heading">
     <div class="line shelf-heading">
-      <div v-if="!small" class="wb-heading">
+      <div class="wb-heading">
         <h2 id="shelf-heading">{{ t.folders }}</h2>
         <small
           >{{ groups.filter((f) => f.name && !f.proposed).length }}
@@ -136,29 +134,14 @@ watch(
         </button>
       </div>
       <button
-        v-if="!small && !changes && folder !== undefined"
+        v-if="!changes && folder !== undefined"
         class="link all-subjects"
         @click="$emit('classify')"
       >
         <X />{{ lang === 'zh' ? '全部分类' : 'All topics' }}
       </button>
-      <div v-if="small" class="row wrap">
-        <h2 id="shelf-heading">{{ t.bookshelf }}</h2>
-        <small v-if="info.subjects.length"
-          >{{ info.subjects.length }}
-          {{ lang === 'en' && info.subjects.length === 1 ? 'subject' : t.shelfCount }}</small
-        >
-        <button v-if="selected" class="link all-subjects" @click="$emit('select', '')">
-          <X />{{ t.listAll }}
-        </button>
-      </div>
-      <Teleport to="#page-actions" v-if="small"
-        ><button class="primary" @click="open('edit', { subject: selected })">
-          <Plus />{{ t.add }}
-        </button></Teleport
-      >
     </div>
-    <div v-if="!small" class="shelf volumes">
+    <div class="shelf volumes">
       <div
         v-for="(book, index) in groups"
         :key="book.key"
@@ -273,21 +256,5 @@ watch(
         </div>
       </div>
     </div>
-    <div v-else-if="info.subjects.length" class="shelf">
-      <button
-        v-for="book in [{ name: '', count: info.total }, ...info.subjects]"
-        :key="book.name"
-        type="button"
-        :class="['shelf-book', { 'all-book': !book.name }]"
-        :aria-pressed="selected === book.name"
-        :aria-label="book.name ? subjectName(book.name) : t.listAll"
-        :style="{ '--subject': subjectColor(book.name) }"
-        @click="$emit('select', selected === book.name ? '' : book.name)"
-      >
-        <strong>{{ book.name ? subjectName(book.name) : t.allLabel }}</strong>
-        <span>{{ book.count }} {{ lang === 'en' && book.count === 1 ? 'note' : t.problemCount }}</span>
-      </button>
-    </div>
-    <div v-else class="panel empty shelf-empty">{{ t.noBooks }}</div>
   </section>
 </template>

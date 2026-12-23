@@ -125,7 +125,6 @@
   transition: transform 0.35s;
   cursor: grab;
   user-select: none;
-  touch-action: none;
 }
 .wg .studio-sample:active {
   transition: none;
@@ -418,11 +417,6 @@
 @container library (max-width:700px) {
   .wg .wb-top {
     gap: 4px;
-  }
-  .wg .wb-index {
-    order: 2;
-    width: 100%;
-    justify-content: center;
   }
   .wg .wb-top .primary {
     margin-left: auto;

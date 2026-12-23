@@ -45,14 +45,11 @@
   color: inherit;
   font: inherit;
 }
-.wg :is(label, button, a) {
-  -webkit-tap-highlight-color: transparent;
-}
 .wg a {
   color: inherit;
   text-decoration: none;
 }
-.wg :is(button, a, label.camera, label.link, select, input[type='checkbox']) {
+.wg :is(button, a, label.link, select, input[type='checkbox']) {
   cursor: pointer;
 }
 .wg a.primary,
@@ -403,54 +400,6 @@ body:has(.wg dialog[open]) {
     padding: 20px;
   }
 }
-@media (max-width: 760px) {
-  .wg h2 {
-    font-size: 18px;
-  }
-  .wg .padded {
-    padding: 16px;
-  }
-  .wg .primary,
-  .wg .secondary {
-    padding: 10px 13px;
-  }
-  .wg .iconbtn {
-    width: 44px;
-    height: 44px;
-  }
-  .wg .tab {
-    padding: 8px 10px;
-  }
-  .wg .dialogfoot,
-  .wg .dialoghdr {
-    padding: 12px 15px;
-  }
-  .wg .dialogfoot button {
-    padding-inline: 12px;
-  }
-  .wg .fields {
-    gap: 12px;
-  }
-  .wg :is(input, textarea, select) {
-    font-size: 16px;
-  }
-  .wg .toast {
-    top: 70px;
-  }
-}
-@media (max-width: 520px) {
-  .wg .fields label:has(input[name='tags']),
-  .wg .fields label:has(input[name='wrong']) {
-    grid-column: 1/-1;
-  }
-}
-@media (max-width: 390px) {
-  .wg .dialogfoot button {
-    font-size: 13px;
-  }
-}
-@media (max-width: 380px) {
-  .wg .fields {
-    grid-template-columns: 1fr;
-  }
-}
+
+
+

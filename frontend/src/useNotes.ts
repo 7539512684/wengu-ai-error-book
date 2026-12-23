@@ -32,7 +32,7 @@ export function useNotes(query: () => URLSearchParams) {
   return { data, busy, error, load };
 }
 
-export function useSmallScreen(width = 760) {
+export function useMaxWidth(width: number) {
   const media = matchMedia(`(max-width: ${width}px)`);
   const small = ref(media.matches);
   const update = () => {

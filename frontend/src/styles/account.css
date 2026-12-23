@@ -514,42 +514,6 @@
   }
 }
 
-/* 窄屏：隐藏右侧品牌区，表单居中，保留 24px 安全边距 */
-@media (max-width: 899.98px) {
-  .wg .login.auth-page {
-    grid-template-columns: minmax(0, 1fr);
-    background: #f8f7f2;
-  }
-  .wg .login.auth-page .auth-showcase {
-    display: none;
-  }
-  .wg .login.auth-page .auth-main {
-    min-height: 100dvh;
-  }
-  .wg .login.auth-page .auth-form-area {
-    padding: 32px 24px 20px;
-  }
-  .wg .login.auth-page .auth-control input {
-    font-size: 16px;
-  }
-  .wg .login.auth-page .auth-foot {
-    padding: 8px 24px 24px;
-  }
-  .wg .login.auth-page .account-heading h1 {
-    font-size: 34px;
-  }
-}
-@media (max-width: 420px) {
-  .wg .login.auth-page .account-heading h1 {
-    font-size: 32px;
-  }
-  .wg .login.auth-page .auth-form-area {
-    padding-top: 28px;
-  }
-  .wg .login.auth-page .auth-brand {
-    margin-bottom: 24px;
-  }
-}
 @media (max-width: 1100px) {
   .wg .login.auth-page .showcase-slogan {
     font-size: 37px;

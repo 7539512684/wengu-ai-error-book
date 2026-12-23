@@ -311,37 +311,3 @@ test('等待回复时显示 thinking 小温，不生成虚假步骤或进度', a
   await expect(page.locator('.thinking-avatar')).toHaveCount(0, { timeout: 10000 });
   await expect(page.locator('.chat-msg')).toHaveCount(2);
 });
-
-test('移动端悬浮位置、全屏聊天与底部输入可见', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await install(page, { preview: true });
-  await page.goto('/');
-  const position = await page.evaluate(() => {
-    const launcher = document.querySelector('.tutor-button')!.getBoundingClientRect();
-    const nav = document.querySelector('.mobile-nav')!.getBoundingClientRect();
-    return {
-      right: innerWidth - launcher.right,
-      gap: nav.top - launcher.bottom,
-      columns: getComputedStyle(document.querySelector('.mobile-nav')!).gridTemplateColumns.split(' ').length,
-    };
-  });
-  expect(position.right).toBe(16);
-  expect(position.gap).toBe(16);
-  expect(position.columns).toBe(4);
-  await page.locator('.tutor-button').click();
-  const chat = page.locator('dialog#chat');
-  await expect(chat).toBeVisible();
-  const panel = (await chat.boundingBox())!;
-  expect(panel.width).toBeCloseTo(390, 0);
-  expect(panel.height).toBeCloseTo(844, 0);
-  const field = page.locator('#chat textarea');
-  await field.fill('这道题为什么这样做？'.repeat(8));
-  const compose = (await page.locator('.chat-compose').boundingBox())!;
-  expect(compose.y + compose.height).toBeLessThanOrEqual(844);
-  expect((await field.boundingBox())!.height).toBeLessThanOrEqual(124);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await chat.getByRole('button', { name: '关闭' }).click();
-  // 未发送的输入仍保留二次确认
-  await page.locator('.confirm-dialog .confirm-accept').click();
-  await expect(page.locator('.tutor-button')).toBeVisible();
-});

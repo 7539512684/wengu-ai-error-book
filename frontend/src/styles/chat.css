@@ -604,7 +604,7 @@
   flex: none;
   display: grid;
   gap: 9px;
-  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  padding: 10px 14px 12px;
   border-top: 1px solid var(--wg-divider);
   background: var(--wg-page-bg);
 }
@@ -700,52 +700,7 @@
   }
 }
 
-@media (max-width: 760px) {
-  .wg dialog#chat[open] {
-    width: 100vw;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .wg .chat-title {
-    padding: 14px 14px 10px 16px;
-  }
-  .wg .chat-context {
-    margin: 0 12px 8px;
-  }
-  .wg .chat-welcome {
-    margin-top: clamp(14px, 5vh, 34px);
-    padding-inline: 0;
-  }
-  .wg .welcome-art {
-    width: 110px;
-    margin-bottom: 18px;
-  }
-  .wg .chat-welcome h3 {
-    font-size: 19px;
-  }
-  .wg .welcome-prompts {
-    gap: 7px;
-    margin-top: 18px;
-  }
-  .wg .welcome-prompts .prompt {
-    padding: 7px 10px;
-    font-size: 12.5px;
-  }
-  .wg #history {
-    padding: 8px 12px 14px;
-    gap: 14px;
-  }
-  .wg .bubble {
-    font-size: 15px;
-  }
-  .wg .chat-compose {
-    padding: 9px 12px calc(12px + env(safe-area-inset-bottom));
-  }
-  .wg .chat-hint {
-    display: none;
-  }
-}
+
 
 @media (max-height: 600px) {
   .wg .chat-title {

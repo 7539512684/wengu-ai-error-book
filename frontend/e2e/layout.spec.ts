@@ -232,57 +232,6 @@ test('开书后保留状态筛选，知识点文件夹展开和独立换色，�
   await expect(page.locator('.wb-stage')).toHaveCount(0);
 });
 
-test('手机分页、组合筛选与范围校验', async ({ page }) => {
-  const records = Array.from({ length: 11 }, (_, i) => ({
-    ...blank,
-    id: String(i),
-    subject: '数学',
-    questionText: '练习题 ' + (i + 1),
-    errorType: '计算错误',
-    masteryLevel: 0,
-    date: '2026-12-15',
-    time: '11:28',
-  }));
-  await page.route('**/api/notes?*', (route) => {
-    const params = new URL(route.request().url()).searchParams;
-    const offset = (Number(params.get('page')) - 1) * Number(params.get('limit'));
-    return route.fulfill({
-      json: {
-        items: records.slice(offset, offset + Number(params.get('limit'))),
-        today: '2026-12-15',
-        drafts: [],
-        total: 11,
-        overview: {
-          total: 11,
-          mastered: 0,
-          addedToday: 11,
-          subjects: [{ name: '数学', count: 11, mastered: 0, addedToday: 11 }],
-        },
-      },
-    });
-  });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/notebooks');
-  await expect(page.locator('.item')).toHaveCount(5);
-  await page.getByRole('button', { name: '下一页' }).click();
-  await expect(page.locator('.item').first()).toContainText('练习题 6');
-  await page.getByRole('button', { name: '下一页' }).click();
-  await expect(page.locator('.item')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: '下一页' })).toBeDisabled();
-  await page.getByRole('button', { name: '更多筛选' }).click();
-  await page.locator('#filter-options select').selectOption('计算错误');
-  await page.getByLabel('开始日期').fill('2026-12-15');
-  await page.getByLabel('结束日期').fill('2026-12-14');
-  await expect(page.getByRole('button', { name: '应用' })).toBeDisabled();
-  await page.getByLabel('结束日期').fill('2026-12-15');
-  await page.getByRole('button', { name: '应用' }).click();
-  await expect(page).toHaveURL(/cause=.+from=2026-12-15&to=2026-12-15/);
-  await expect(page.locator('.item').first()).toContainText('练习题 1');
-  await fitsScreen(page);
-  await page.getByRole('button', { name: '重置' }).click();
-  await expect(page).toHaveURL(/#\/notebooks$/);
-});
-
 test('侧栏折叠后刷新、错题详情高亮及返回时保留筛选', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation');
@@ -336,9 +285,6 @@ test('登录页切换注册、找回密码和密码可见性', async ({ page }) 
   await page.getByRole('link', { name: '立即注册' }).click();
   await expect(page.locator('[autocomplete=nickname]')).toBeVisible();
   await expect(password).toHaveAttribute('type', 'password');
-  await page.setViewportSize({ width: 360, height: 740 });
-  await fitsScreen(page);
-  await expect(page.locator('.auth-showcase')).toBeHidden();
   await page.getByRole('link', { name: '返回登录' }).click();
   await page.getByRole('link', { name: '忘记密码？' }).click();
   await expect(page.getByRole('button', { name: '发送重置链接' })).toBeVisible();
@@ -362,13 +308,10 @@ test('首页复习入口、书架、排序和视图选择会保留到详情返�
   await page.locator('.back').click();
   await expect(page.locator('.note-cards .item')).toHaveCount(1);
   await expect(page.locator('.sort-notes')).toHaveText('最早录入');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.note-cards')).toHaveCount(0);
-  await page.getByRole('button', { name: '全部学科', exact: true }).click();
-  await expect(page).not.toHaveURL(/subject=/);
+  await page.locator('.wb-return').click();
+  await expect(page.locator('.wb-home')).toBeVisible();
   await page.getByRole('button', { name: '重置' }).click();
   await expect(page).toHaveURL(/#\/notebooks$/);
-  await page.setViewportSize({ width: 1366, height: 900 });
   await page.getByRole('button', { name: '列表视图' }).click();
   await expect(page.locator('.note-cards')).toHaveCount(0);
 });
@@ -409,32 +352,28 @@ test('深浅主题、跟随系统与登录页固定浅色版式', async ({ page 
   await expect(page.getByRole('link', { name: '立即注册' })).toBeVisible();
 });
 
-test('手机底栏、小温、平板和英文布局不会横向溢出', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('桌面窄窗口、小温与英文布局不会横向溢出', async ({ page }) => {
   await page.goto('/');
-  const nav = page.getByRole('navigation');
-  await expect(nav.getByRole('link')).toHaveCount(4);
   await expect(page.locator('.quick-card')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: '收起侧栏' })).toBeHidden();
+  await expect(page.getByRole('button', { name: '收起侧栏' })).toBeVisible();
   await expect(page.getByRole('switch')).toHaveCount(0);
-  expect((await nav.boundingBox())!.y).toBeGreaterThan(750);
   const assistant = page.getByRole('button', { name: '问问小温' });
   await expect(assistant).toHaveAccessibleName('问问小温');
   await assistant.click();
   await expect(page.locator('#chat')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#chat')).toBeHidden();
-  await nav.getByRole('link', { name: '设置' }).click();
-  await expect(page.getByRole('button', { name: '退出登录' })).toBeVisible();
+  await page.getByRole('link', { name: '个人管理' }).click();
+  await expect(page.locator('.settings')).toBeVisible();
   await page.getByRole('combobox', { name: '界面语言' }).selectOption('en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  for (const width of [320, 390, 768, 975, 1024, 1061]) {
-    await page.setViewportSize({ width, height: 844 });
+  for (const width of [1024, 1180, 1366, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
     for (const [label, target] of [
       ['Today', '.today-review'],
       ['Notebook', '.items'],
       ['Insights', '.graph svg'],
-      [width <= 760 ? 'Settings' : 'Personal settings', '.settings'],
+      ['Personal settings', '.settings'],
     ]) {
       const link = page.getByRole('link', { name: label, exact: true });
       await link.click();
@@ -499,7 +438,6 @@ test('统计概览、推荐范围与日期筛选保持一致，空数据也能�
   await page.getByRole('button', { name: '查看答案' }).click();
   await expect(page.locator('.comparison')).toContainText('没有填写答案');
   await page.getByRole('link', { name: '返回', exact: true }).click();
-  await page.setViewportSize({ width: 320, height: 760 });
   await page.getByLabel('开始日期').fill('2026-01-20');
   await page.getByRole('button', { name: '应用' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
@@ -562,8 +500,8 @@ test('工具栏位置稳定，搜索范围有区分，减少动态效果时弹�
   await box.fill('方程');
   await box.press('Escape');
   await expect(search).toBeFocused();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('#page-actions .primary').click();
+  await page.locator('.rail-add').first().click();
+  await page.getByRole('menuitem', { name: /直接录入/ }).click();
   const editor = page.locator('.editor-modal');
   await expect(editor).toBeVisible();
   await expect(editor).toHaveCSS('animation-name', 'none');

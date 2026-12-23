@@ -1,5 +1,5 @@
 .wg,
-.wg :is(.panel, .shell-header, .today-review, .mobile-nav, .input-wrap, input, textarea, select) {
+.wg :is(.panel, .shell-header, .today-review, .input-wrap, input, textarea, select) {
   transition-property: background-color, color, border-color;
   transition-duration: var(--motion);
 }

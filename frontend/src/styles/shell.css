@@ -459,14 +459,11 @@
   border-radius: 5px;
   background: var(--wg-page-bg);
 }
-.wg .mobile-brand {
-  display: none;
-}
 .wg #main-content {
   outline: none;
   max-width: calc(var(--max) + var(--pad) * 2);
   margin: 0 auto;
-  padding: 32px var(--pad) calc(32px + var(--nav-height));
+  padding: 32px var(--pad);
 }
 .wg #main-content:has(.settings) {
   --max: 800px;
@@ -477,15 +474,6 @@
   gap: 17px;
   margin-bottom: 24px;
   flex-wrap: wrap;
-}
-.wg #page-actions:empty {
-  display: none;
-}
-.wg #page-actions {
-  margin-left: auto;
-}
-.wg .page-heading:has(#page-actions:not(:empty)) {
-  align-items: center;
 }
 .wg #main-content > .page-heading h1 {
   font-family: var(--wg-font-sans);
@@ -555,7 +543,7 @@
 @media (min-width: 761px) {
   /* Keep every row and its actions to the left of the fixed assistant. */
   .wg #main-content {
-    --end-pad: max(76px, var(--pad));
+    --end-pad: max(88px, var(--pad));
     max-width: calc(var(--max) + var(--pad) + var(--end-pad));
     padding-right: var(--end-pad);
   }
@@ -582,107 +570,5 @@
   }
   .wg #main-content {
     padding-top: 24px;
-  }
-}
-@media (max-width: 760px) {
-  .wg .workspace {
-    --sidebar: 0px;
-    --bar: 56px;
-    --pad: clamp(15px, 5vw, 25px);
-  }
-  .wg .search-trigger :is(span, kbd),
-  .wg .tool-actions > i {
-    display: none;
-  }
-  .wg .shell-header {
-    padding: 0 calc(var(--pad) - 10px) 0 var(--pad);
-  }
-  .wg .tool-actions {
-    gap: 0;
-  }
-  .wg .tool-actions .search-trigger {
-    width: 44px;
-    height: 44px;
-    background: none;
-  }
-  .wg .tool-actions .lucide {
-    width: 20px;
-    height: 20px;
-  }
-  .wg .tool-actions .search-trigger .lucide {
-    width: 20px;
-  }
-  .wg .mobile-brand {
-    display: flex;
-  }
-  .wg .brand {
-    gap: 7px;
-  }
-  .wg .brand-name {
-    font-size: 18px;
-    font-weight: 600;
-  }
-  .wg .mark {
-    height: 30px;
-    width: auto;
-  }
-  .wg #main-content {
-    padding-top: 17px;
-    padding-bottom: calc(var(--nav-height) + 100px);
-  }
-  .wg .page-heading {
-    margin-bottom: 15px;
-    gap: 12px;
-  }
-  .wg .page-heading time {
-    font-size: 13px;
-  }
-  .wg .profile-logout {
-    display: inline-flex;
-  }
-  .wg .mobile-nav {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 20;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    height: var(--nav-height);
-    padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--wg-border);
-    background: color-mix(in srgb, var(--wg-page-bg) 92%, transparent);
-    backdrop-filter: saturate(160%) blur(22px);
-  }
-  .wg .mobile-nav a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 3px;
-    color: var(--wg-text-muted);
-    font-size: 12px;
-  }
-  .wg .mobile-nav .lucide {
-    width: 22px;
-    height: 22px;
-  }
-  .wg .tutor-button {
-    right: 16px;
-    bottom: calc(var(--nav-height) + 16px);
-  }
-  .wg .tutor-tip {
-    display: none;
-  }
-  .wg .mobile-nav [aria-current] {
-    color: var(--wg-accent-text);
-    font-weight: 600;
-  }
-}
-@media (max-width: 355px) {
-  .wg .mobile-brand .brand-name {
-    font-size: 16px;
-  }
-  .wg .mobile-brand .mark {
-    height: 26px;
-    width: auto;
   }
 }

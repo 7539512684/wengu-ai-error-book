@@ -64,10 +64,5 @@
   color: #1d1d1f;
 }
 .wg :is(button, a, input, textarea, select) {
-  scroll-margin-block: 80px calc(var(--nav-height) + 16px);
-}
-@media (max-width: 760px) {
-  .wg .confirm-dialog {
-    padding: 22px;
-  }
+  scroll-margin-block: 80px 16px;
 }

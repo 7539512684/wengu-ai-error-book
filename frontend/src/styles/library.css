@@ -6,38 +6,6 @@
   gap: 8px;
   font-size: 13px;
 }
-.wg .wb-index {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.wg .wb-index button {
-  font-size: 12px;
-  color: var(--soft);
-  width: 29px;
-  height: 28px;
-  border-radius: 50%;
-}
-.wg .wb-index button:hover {
-  background: var(--shade);
-  color: var(--ink);
-}
-.wg .wb-index button[aria-pressed='true'] {
-  font-weight: 650;
-  color: var(--bg);
-  background: var(--ink);
-}
-.wg .wb-index button:last-child {
-  margin-left: 6px;
-  border: 1px solid var(--rule);
-  width: 28px;
-}
-.wg .wb-index .lucide {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
-}
 .wg .wb-rack {
   --wb-h: min(38cqw, var(--wb-limit));
   position: relative;
@@ -45,7 +13,6 @@
   height: calc(var(--wb-h) * 1.21);
   font-size: calc(var(--wb-h) * 0.01);
   margin: 6px auto 1px;
-  touch-action: pan-y;
   user-select: none;
   cursor: grab;
 }
@@ -75,7 +42,6 @@
   background: transparent;
   min-height: 0;
   border: 0;
-  touch-action: pan-y;
   border-radius: 1em;
 }
 .wg .wb-rack .wb-slot[aria-pressed='true'] {
@@ -325,17 +291,6 @@
   }
 }
 @container library (max-width:365px) {
-  .wg .wb-index {
-    margin: auto;
-    gap: 1px;
-    width: 100%;
-    justify-content: space-between;
-  }
-  .wg .wb-index button {
-    width: 25px;
-    height: 25px;
-    font-size: 11px;
-  }
   .wg .wb-name b {
     font-size: 15px;
   }
@@ -565,9 +520,6 @@
 .wg .wb-postage {
   will-change: transform;
 }
-.wg .wb-home .wb-index button[aria-pressed='true'] {
-  font-family: 'Segoe UI', Arial, sans-serif;
-}
 .wg .wb-create {
   font-size: 12px;
   color: var(--soft);
@@ -582,11 +534,6 @@
 .wg .wb-create:hover {
   background: var(--shade);
   color: var(--ink);
-}
-.wg .wb-index {
-  max-width: 100%;
-  flex-wrap: wrap;
-  justify-content: flex-end;
 }
 .wg .wb-rack.wb-long {
   --wb-h: min(43cqw, var(--wb-limit));
@@ -627,7 +574,6 @@
   max-width: none;
 }
 .wg .wb-name,
-.wg .wb-index button,
 .wg .wb-create,
 .wg .wb-kind button,
 .wg .wb-arrow {
@@ -728,10 +674,6 @@
 }
 .wg .wb-inside .shelf-section {
   margin-bottom: 5px;
-}
-.wg .wb-index button svg {
-  width: 12px;
-  height: 12px;
 }
 .wg .wb-title .primary {
   margin-left: auto;

@@ -2,7 +2,7 @@ import { computed, onMounted, onScopeDispose, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, failure, lang, notify, t } from './state';
 import type { Note, Summary } from './model';
-import { bookName, compactPageSize, desktopPageSize, listParams, notebookScope } from './notebookScope';
+import { bookName, desktopPageSize, listParams, notebookScope } from './notebookScope';
 
 // Resolve the same sorted and filtered page even after a refresh or a link from global search.
 export function useNoteSequence(note: () => Note) {
@@ -11,7 +11,7 @@ export function useNoteSequence(note: () => Note) {
   const from = String(route.query.from || '/');
   const origin = router.resolve(/^\/(notebooks|review\/[^/?#]+)(?:[?#]|$)/.test(from) ? from : '/');
   const { page, filters } = notebookScope(origin.query);
-  const size = matchMedia('(max-width:760px)').matches ? compactPageSize : desktopPageSize;
+  const size = desktopPageSize;
   const backLabel = computed(() => {
     const name =
       origin.name === 'book'

@@ -3,11 +3,9 @@ import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { Search } from 'lucide-vue-next';
 import { t, dialog, chatOpen } from '../state';
-import AppBrand from './AppBrand.vue';
 import GlobalSearch from './GlobalSearch.vue';
 // The bar keeps the page heading and search. Theme lives in Profile and the account entry
 // stays in the sidebar, so nothing else belongs here.
-defineProps<{ small: boolean }>();
 const route = useRoute();
 const searching = ref(false);
 const trigger = ref<HTMLButtonElement>();
@@ -63,7 +61,6 @@ onBeforeUnmount(() => {
 <template>
   <header class="shell-header">
     <slot />
-    <RouterLink class="mobile-brand" to="/" :aria-label="t.brand"><AppBrand /></RouterLink>
     <div class="tool-actions row">
       <button
         v-if="route.name !== 'stats'"

@@ -31,7 +31,7 @@ import {
   subjectName,
 } from './state';
 import { askTutor, createReplyPlayer } from './tutorReply';
-import { useSmallScreen } from './useNotes';
+import { useMaxWidth } from './useNotes';
 import type { Message, Note, Suggestion } from './model';
 import Content from './Content.vue';
 import XiaowenImage from './components/XiaowenImage.vue';
@@ -46,7 +46,7 @@ const prompts = [
   ['similar', BookPlus],
   ['verify', CircleCheck],
 ] as const;
-const compact = useSmallScreen(960);
+const compact = useMaxWidth(960);
 const panel = ref<HTMLElement>(),
   box = ref<HTMLElement>(),
   input = ref<HTMLTextAreaElement>();
@@ -153,7 +153,7 @@ watch(
   },
   { flush: 'post' },
 );
-// 移动端键盘弹出时跟随 visualViewport，避免输入区被遮挡。
+  // 窄窗口弹出输入键盘时跟随 visualViewport，避免输入区被遮挡。
 function syncViewport() {
   const vv = window.visualViewport;
   if (!compact.value || !vv) {

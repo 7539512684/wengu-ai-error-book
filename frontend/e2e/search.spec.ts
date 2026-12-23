@@ -497,36 +497,3 @@ test('方向键选择、回车打开详情、查看全部结果传递关键词',
   expect(decodeURIComponent(page.url())).toContain('q=因式分解');
   await expect(page.getByRole('searchbox')).toHaveValue('因式分解');
 });
-
-test('移动端搜索面板接近全屏，结果区独立滚动', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 470 });
-  await install(page);
-  await page.goto('/');
-  const dialog = await openSearch(page);
-  const panel = await dialog.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    const results = el.querySelector('.omni-results') as HTMLElement;
-    const footer = el.querySelector('.omni-foot')!.getBoundingClientRect();
-    const field = el.querySelector('.omni-field')!.getBoundingClientRect();
-    return {
-      rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
-      fieldTop: Math.round(field.top),
-      fieldH: Math.round(field.height),
-      footerBottom: Math.round(footer.bottom),
-      scrollable: results.scrollHeight > results.clientHeight,
-      keys: getComputedStyle(el.querySelector('.omni-keys')!).display,
-      overflowX: document.documentElement.scrollWidth > innerWidth,
-    };
-  });
-  expect(panel.rect).toEqual([0, 0, 390, 470]);
-  expect(panel.fieldTop).toBe(0);
-  expect(panel.footerBottom).toBe(470);
-  expect(panel.scrollable).toBe(true);
-  expect(panel.keys).toBe('none');
-  expect(panel.overflowX).toBe(false);
-
-  const results = dialog.locator('.omni-results');
-  await results.evaluate((el) => (el.scrollTop = el.scrollHeight));
-  await expect(dialog.locator('.hit').last()).toBeVisible();
-  await expect(dialog.locator('.show-results')).toBeVisible();
-});

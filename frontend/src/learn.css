@@ -118,16 +118,5 @@
 .wg .settings .setting.wrap .tip {
   min-width: 0;
 }
-@media (max-width: 760px) {
-  .wg .setting {
-    flex-wrap: wrap;
-  }
-  .wg .setting select {
-    font-size: 14px;
-  }
-}
-@media (max-width: 410px) {
-  .wg .settings .line {
-    gap: 14px;
-  }
-}
+
+

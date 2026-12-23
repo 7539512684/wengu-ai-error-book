@@ -258,61 +258,6 @@ test('登录、注册、找回密码页面不受影响', async ({ page }) => {
   }
 });
 
-test('移动端与窄屏保持可读：无溢出、插画按宽度缩放或隐藏、链接可点', async ({ page }) => {
-  // 390：常规手机
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openLegal(page, 'terms');
-  await noOverflow(page);
-  expect((await page.locator('.legal-top-inner').boundingBox())!.height).toBe(62);
-  expect((await page.locator('.legal-logo').boundingBox())!.width).toBe(32);
-  await expect(page.locator('.legal-wordmark')).toHaveCSS('font-size', '18px');
-  await expect(page.locator('.legal-title')).toHaveCSS('font-size', '32px');
-  expect((await page.locator('.legal-mascot').boundingBox())!.width).toBe(68);
-  await expect(page.locator('.legal-body h2').first()).toHaveCSS('font-size', '17px');
-  await expect(page.locator('.legal-body p').first()).toHaveCSS('font-size', '16px');
-  await expect(page.locator('.legal-body p').first()).toHaveCSS('line-height', '29.6px');
-  const article = (await page.locator('.legal-article').boundingBox())!;
-  expect(article.x).toBe(20);
-  expect(article.width).toBe(350);
-  const titleBox = (await page.locator('.legal-title').boundingBox())!;
-  expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(390 - 20);
-  // 标题与插画不重叠
-  const mascotBox = (await page.locator('.legal-mascot').boundingBox())!;
-  expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(mascotBox.x);
-  // 底部链接在视口内且可点击
-  const footNext = page.locator('.legal-foot-nav').getByRole('link', { name: '查看隐私政策' });
-  await footNext.scrollIntoViewIfNeeded();
-  const nextBox = (await footNext.boundingBox())!;
-  expect(nextBox.x + nextBox.width).toBeLessThanOrEqual(390 - 19);
-  await footNext.click();
-  await expect(page.locator('.legal-title')).toHaveText('隐私政策');
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-
-  // 375：保留 64px 插画
-  await page.setViewportSize({ width: 375, height: 812 });
-  await openLegal(page, 'privacy');
-  await noOverflow(page);
-  expect((await page.locator('.legal-mascot').boundingBox())!.width).toBe(64);
-  const narrowTitle = (await page.locator('.legal-title').boundingBox())!;
-  expect(narrowTitle.x + narrowTitle.width).toBeLessThanOrEqual(375 - 20);
-  await expect(page.locator('.legal-foot-nav').getByRole('link', { name: '查看用户协议' })).toBeVisible();
-
-  // 320：标题区拥挤时隐藏装饰性插画，正文与链接仍完整
-  await page.setViewportSize({ width: 320, height: 812 });
-  await openLegal(page, 'privacy');
-  await noOverflow(page);
-  await expect(page.locator('.legal-mascot')).toBeHidden();
-  await expect(page.locator('.legal-title')).toBeVisible();
-  // 底部只保留协议互跳，单个链接靠右对齐且不出界
-  const links = page.locator('.legal-foot-nav a');
-  await expect(links).toHaveCount(1);
-  const linkBox = (await links.first().boundingBox())!;
-  expect(linkBox.x).toBeGreaterThanOrEqual(0);
-  expect(linkBox.x + linkBox.width).toBeLessThanOrEqual(320);
-  const narrowArticle = (await page.locator('.legal-article').boundingBox())!;
-  expect(Math.abs(linkBox.x + linkBox.width - (narrowArticle.x + narrowArticle.width))).toBeLessThanOrEqual(1.5);
-});
-
 test('系统深色模式下协议页仍保持与登录页一致的浅色纸张，英文版正常', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await openLegal(page, 'terms');

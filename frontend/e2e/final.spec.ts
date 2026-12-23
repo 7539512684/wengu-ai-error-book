@@ -697,19 +697,16 @@ test('流程 H：新用户空状态、待复习、今日完成与暂无复习安
   await expect(page.locator('.review-action')).toHaveText('查看错题本');
 });
 
-// ---------------- 响应式与可访问性 ----------------
+// ---------------- 桌面视口与可访问性 ----------------
 const sizes = [
   [1920, 1080],
   [1440, 900],
   [1366, 768],
   [1280, 720],
   [1024, 768],
-  [768, 1024],
-  [390, 844],
-  [375, 812],
 ] as const;
 
-test('八档视口：无横向溢出、无未命名按钮/无标签输入框、弹窗不超出视口', async ({ page }) => {
+test('桌面视口：无横向溢出、无未命名按钮/无标签输入框、弹窗不超出视口', async ({ page }) => {
   test.setTimeout(120000);
   await install(page, { drafts: [{ id: 'd1' }] });
   for (const [w, h] of sizes) {
@@ -746,8 +743,7 @@ test('八档视口：无横向溢出、无未命名按钮/无标签输入框、�
       expect(info.unlabeled, `${w}x${h} ${path} 无标签输入框`).toEqual([]);
       expect(info.fabInside, `${w}x${h} ${path} 悬浮助手超出视口`).toBe(true);
       if (w >= 1280) expect(info.rail).toBe(228);
-      if (w > 760 && w <= 1060) expect(info.rail).toBe(72);
-      if (w <= 760) expect(info.rail).toBe(0);
+      else expect(info.rail).toBe(72);
     }
     // 直接录入弹窗完整落在视口内，底部操作可见
     await page.goto('/#/');
@@ -770,18 +766,6 @@ test('八档视口：无横向溢出、无未命名按钮/无标签输入框、�
     expect(primary!.y + primary!.height).toBeLessThanOrEqual(h);
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
-    // 搜索弹窗在移动端铺满视口且可关闭
-    if (w <= 760) {
-      await page.locator('.search-trigger').click();
-      const omni = page.locator('dialog.omni');
-      await expect(omni).toBeVisible();
-      const box = await omni.boundingBox();
-      expect(box!.x).toBeGreaterThanOrEqual(-1);
-      expect(box!.width).toBeLessThanOrEqual(w + 1);
-      expect(box!.y + box!.height).toBeLessThanOrEqual(h + 1);
-      await page.keyboard.press('Escape');
-      await expect(omni).toHaveCount(0);
-    }
   }
 });
 

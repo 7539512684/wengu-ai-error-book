@@ -341,8 +341,4 @@
 }
 
 /* 小屏底部操作区为右下角悬浮小温留出让位，避免遮挡掌握/删除/追问按钮。 */
-@media (max-width: 760px) {
-  .wg .saved-sheet .sheet-actions {
-    padding-right: 64px;
-  }
-}
+

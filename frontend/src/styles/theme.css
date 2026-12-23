@@ -32,7 +32,6 @@
   --gutter: 22px;
   --quick: 150ms;
   --motion: 300ms;
-  --nav-height: 0px;
   --font:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
     sans-serif;
@@ -160,14 +159,7 @@
   --wg-focus-ring: 0 0 0 3px rgba(188, 235, 238, 0.14);
   --wg-focus-ring-accent: 0 0 0 3px rgba(188, 235, 238, 0.16);
 }
-@media (max-width: 760px) {
-  :root {
-    --radius-panel: 14px;
-    --radius-banner: 17px;
-    --gutter: 14px;
-    --nav-height: calc(62px + env(safe-area-inset-bottom));
-  }
-}
+
 body {
   margin: 0;
   background: var(--bg);
