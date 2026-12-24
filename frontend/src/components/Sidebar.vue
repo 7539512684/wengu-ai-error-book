@@ -64,6 +64,7 @@ const links = computed(
 // 添加错题：一个入口展开「智能解析 / 直接录入」，两者仍走原有上传与空白表单逻辑。
 const menuOpen = ref(false);
 const addWrap = ref<HTMLElement>();
+let lastPointerType = '';
 function create(kind: 'photo' | 'edit') {
   const subject = String(route.query.subject || '');
   const folder = route.query.unfiled === '1' ? '' : String(route.query.folder || '') || null;
@@ -72,6 +73,30 @@ function create(kind: 'photo' | 'edit') {
 function pick(kind: 'photo' | 'edit') {
   menuOpen.value = false;
   create(kind);
+}
+function canHover() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+function pointerEnterAdd(e: PointerEvent) {
+  lastPointerType = e.pointerType;
+  if (e.pointerType === 'mouse' || e.pointerType === 'pen') menuOpen.value = true;
+}
+function pointerLeaveAdd(e: PointerEvent) {
+  lastPointerType = e.pointerType;
+  if (e.pointerType === 'mouse' || e.pointerType === 'pen') menuOpen.value = false;
+}
+function toggleAdd(e: MouseEvent) {
+  if (e.detail === 0 || !canHover() || lastPointerType === 'touch') {
+    menuOpen.value = !menuOpen.value;
+    return;
+  }
+  // 鼠标悬停即展开；点击不再收起已展开的菜单，菜单关闭后点击仅用于重新展开。
+  if (!menuOpen.value) menuOpen.value = true;
+}
+function focusLeaveAdd(e: FocusEvent) {
+  if (menuOpen.value && e.relatedTarget instanceof Node && !addWrap.value?.contains(e.relatedTarget)) {
+    menuOpen.value = false;
+  }
 }
 function outsideAdd(e: Event) {
   if (menuOpen.value && e.target instanceof Node && !addWrap.value?.contains(e.target)) menuOpen.value = false;
@@ -124,7 +149,13 @@ onBeforeUnmount(() => {
         <PanelLeft />
       </button>
     </div>
-    <div ref="addWrap" class="rail-add-wrap">
+    <div
+      ref="addWrap"
+      class="rail-add-wrap"
+      @pointerenter="pointerEnterAdd"
+      @pointerleave="pointerLeaveAdd"
+      @focusout="focusLeaveAdd"
+    >
       <button
         class="rail-add"
         type="button"
@@ -132,7 +163,7 @@ onBeforeUnmount(() => {
         :aria-expanded="menuOpen"
         :aria-label="t.addQuestion"
         :title="t.addQuestion"
-        @click="menuOpen = !menuOpen"
+        @click="toggleAdd"
       >
         <Plus aria-hidden="true" /><span>{{ t.addQuestion }}</span>
       </button>
