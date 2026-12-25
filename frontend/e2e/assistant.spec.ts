@@ -159,13 +159,15 @@ test('追问面板标题、题目上下文、欢迎插画与五个快捷入口',
   const chat = page.locator('aside#chat');
   await expect(chat).toBeVisible();
   await expect(chat.locator('.chat-heading h2')).toHaveText('小温');
-  await expect(chat.locator('.chat-heading small')).toHaveText('学习助手');
+  await expect(chat.locator('.chat-heading small')).toHaveCount(0);
   const panel = await chat.evaluate((el) => ({
     width: el.getBoundingClientRect().width,
     bg: getComputedStyle(el).backgroundColor,
     radius: getComputedStyle(el).borderRadius,
     avatar: el.querySelector('.chat-brand-avatar')?.getAttribute('src'),
     avatarH: el.querySelector('.chat-brand-avatar')?.getBoundingClientRect().height,
+    titleSize: getComputedStyle(el.querySelector('.chat-heading h2')!).fontSize,
+    animationDuration: getComputedStyle(el).animationDuration,
   }));
   expect(panel.width).toBeGreaterThanOrEqual(380);
   expect(panel.width).toBeLessThanOrEqual(420);
@@ -174,6 +176,12 @@ test('追问面板标题、题目上下文、欢迎插画与五个快捷入口',
   expect(panel.avatar).toMatch(/assistant-avatar/);
   expect(panel.avatarH).toBeGreaterThanOrEqual(32);
   expect(panel.avatarH).toBeLessThanOrEqual(36);
+  expect(panel.titleSize).toBe('17px');
+  // 侧栏弹出时长放慢，并让主区域让位动画与侧栏使用同一节奏。
+  expect(panel.animationDuration).toBe('0.6s');
+  await expect
+    .poll(() => page.locator('.workspace-body').evaluate((el) => getComputedStyle(el).transitionDuration))
+    .toBe('0.3s, 0.6s');
   const ctx = chat.locator('.chat-context');
   await expect(ctx.locator('.context-tag')).toHaveText('题目追问');
   await expect(ctx.locator('.context-subject')).toContainText('数学 · 二次函数');
@@ -249,7 +257,8 @@ test('未配置 AI 时明确标注本地能力，并保留可用的本地追问'
   const calls = await install(page, { configured: false });
   await page.goto('/#/notes/d1');
   await page.locator('.result-ask').click();
-  await expect(page.locator('.chat-heading small')).toContainText('本地模式');
+  await expect(page.locator('.chat-heading small')).toHaveCount(0);
+  await expect(page.locator('.chat-heading')).not.toContainText('学习助手');
   await expect(page.locator('.chat-welcome p')).toContainText('开放式问答需要先配置 AI');
   await expect(page.locator('.chat-hint')).toContainText('本地模式');
   await expect(page.locator('.welcome-prompts .prompt')).toHaveText(promptLabels);

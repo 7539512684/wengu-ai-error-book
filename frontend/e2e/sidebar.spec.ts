@@ -322,6 +322,10 @@ test('面板保留首页按钮间隙，离开时不跳回首项，快捷入口�
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(actions.y - 14);
   await page.locator('.rail-add').first().hover();
   await expect(panel(page)).toBeHidden();
+  await expect(page.locator('.add-menu')).toBeVisible();
+  // 悬停菜单会盖住下方导航行，先移出菜单再悬停首行。
+  await page.mouse.move(900, 420);
+  await expect(page.locator('.add-menu')).toHaveCount(0);
   const pill = (await page.locator('.rail-ink').boundingBox())!;
   expect(pill.y).toBeCloseTo((await row(page, 1).boundingBox())!.y, 0);
   await row(page, 0).hover();

@@ -1,12 +1,22 @@
 /* ===== 第五阶段：小温 AI 助手与连续追问侧边栏 ===== */
 .wg {
   --tutor-width: clamp(380px, 28vw, 420px);
+  /* 侧栏滑入与主区域让位共用同一时长和缓动，避免二者脱节。 */
+  --chat-enter-duration: 600ms;
+  --chat-enter-ease: cubic-bezier(0.2, 0.72, 0.18, 1);
 }
 
 /* 桌面：为侧边栏让出列宽；空间不足时改为覆盖式 */
 @media (min-width: 961px) {
   .wg .workspace-body {
     transition-property: margin-left, margin-right;
+    transition-duration: var(--motion), var(--chat-enter-duration);
+    transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1), var(--chat-enter-ease);
+  }
+  /* 圆角描边与主区域同步收放。 */
+  .wg .workspace::after {
+    transition-duration: var(--motion), var(--chat-enter-duration);
+    transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1), var(--chat-enter-ease);
   }
   .wg.with-tutor .workspace {
     --right: calc(var(--tutor-width) + var(--edge) * 2);
@@ -32,7 +42,8 @@
     overflow: hidden;
     background: var(--wg-page-bg);
     box-shadow: var(--wg-shadow-panel);
-    animation: chat-enter var(--wg-dur-panel) cubic-bezier(0.2, 0.72, 0.18, 1);
+    animation: chat-enter-push var(--chat-enter-duration) var(--chat-enter-ease);
+    will-change: transform, opacity;
   }
   /* 主内容不足时不再压缩主区域，助手改为覆盖在右侧的侧边栏 */
   @media (max-width: 1000px) {
@@ -137,7 +148,8 @@
   backdrop-filter: none;
 }
 .wg #chat[open] {
-  animation: chat-enter var(--wg-dur-panel) cubic-bezier(0.2, 0.72, 0.18, 1);
+  animation: chat-enter var(--chat-enter-duration) var(--chat-enter-ease);
+  will-change: transform, opacity;
 }
 
 /* ===== 面板整体 ===== */
@@ -173,8 +185,8 @@
   height: 34px;
 }
 .wg .chat-heading {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  align-items: center;
   min-width: 0;
 }
 .wg .chat-heading h2 {
@@ -184,12 +196,6 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--wg-text);
-}
-.wg .chat-heading small {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--wg-text-muted);
 }
 .wg .chat-close {
   flex: none;
@@ -728,5 +734,13 @@
   from {
     opacity: 0.35;
     transform: translateX(40px);
+  }
+}
+
+/* 桌面侧栏从视口右侧完整滑入，与主区域让位同步，避免弹出时压住正文。 */
+@keyframes chat-enter-push {
+  from {
+    opacity: 0.35;
+    transform: translateX(100%);
   }
 }

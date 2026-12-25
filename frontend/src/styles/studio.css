@@ -318,6 +318,12 @@
 .wg .studio-batch button:last-child {
   margin-left: auto;
 }
+.wg .studio-batch-actions {
+  margin-left: auto;
+}
+.wg .studio-batch .studio-batch-actions button:last-child {
+  margin-left: 0;
+}
 .wg .studio-batch small {
   color: var(--soft);
 }

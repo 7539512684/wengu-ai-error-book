@@ -393,10 +393,12 @@ onMounted(() => {
     :error="error"
     @close="dismiss"
   >
-    <template #icon
-      ><span class="title-icon"><NotebookPen aria-hidden="true" /></span
-    ></template>
-    <template #subtitle><p class="editor-subtitle">{{ subtitle }}</p></template>
+    <template #icon>
+      <span v-if="!isManual" class="title-icon"><NotebookPen aria-hidden="true" /></span>
+    </template>
+    <template #subtitle>
+      <p v-if="!isManual" class="editor-subtitle">{{ subtitle }}</p>
+    </template>
     <template #hdr>
       <button
         v-if="canRestore"

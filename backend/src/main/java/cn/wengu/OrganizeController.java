@@ -17,14 +17,14 @@ class OrganizeController {
     private final JdbcTemplate db;
     private final LibraryCatalog library;
     private final ObjectMapper json;
-    private final DoubaoClient ark;
+    private final DeepSeekClient ai;
     private final Throttle throttle;
 
-    OrganizeController(JdbcTemplate db, LibraryCatalog library, ObjectMapper json, DoubaoClient ark, Throttle throttle) {
+    OrganizeController(JdbcTemplate db, LibraryCatalog library, ObjectMapper json, DeepSeekClient ai, Throttle throttle) {
         this.db = db;
         this.library = library;
         this.json = json;
-        this.ark = ark;
+        this.ai = ai;
         this.throttle = throttle;
     }
 
@@ -75,12 +75,12 @@ class OrganizeController {
             items.addObject().put("id", q.id()).put("version", q.version()).put("text", q.text())
                 .put("from", q.from()).put("folder", choice.folder()).put("reason", choice.reason());
         }
-        return Map.of("items", items, "provider", remote ? "doubao" : "local", "limit", LIMIT);
+        return Map.of("items", items, "provider", remote ? "deepseek" : "local", "limit", LIMIT);
     }
 
     private List<Choice> recommend(String student, String subject, List<Question> questions,
                                   List<String> folders, boolean en) {
-        if (!ark.enabled()) throw new ApiError(503,"unconfigured");
+        if (!ai.enabled()) throw new ApiError(503,"unconfigured");
         if (!Boolean.TRUE.equals(db.queryForObject("SELECT ai_consent FROM students WHERE id=?", Boolean.class, student)))
             throw new ApiError(403,"consentNeeded");
         throttle.hit("ai"+student, 60);
@@ -93,7 +93,7 @@ class OrganizeController {
             rows.addObject().put("index",i).put("question",q.text()).put("current",q.from())
                 .set("tags",json.valueToTree(q.tags()));
         }
-        return decode(ark.ask("organize",en,input,""),questions.size(),folders);
+        return decode(ai.ask("organize",en,input,""),questions.size(),folders);
     }
 
     @PostMapping("/organize")

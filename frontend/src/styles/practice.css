@@ -1,0 +1,516 @@
+/* 举一反三（m01909）：错题详情页的 AI 同类题练习弹层。
+   所有选择器都限定在 .wg / .wg .practice-dialog 下，复用 theme.css 的 --wg-* 与旧版语义变量。 */
+
+/* 弹层骨架：标题 / 可滚动内容区 / 底部操作栏 */
+.wg dialog.practice-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 95vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--wg-border);
+  border-radius: 20px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  box-shadow: var(--wg-shadow-dialog);
+}
+.wg dialog.practice-dialog::backdrop {
+  background: var(--wg-overlay);
+  backdrop-filter: blur(2px);
+}
+
+.wg .practice-dialog .dialoghdr {
+  position: static;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px 16px;
+  background: var(--wg-surface);
+  border-bottom: 1px solid var(--wg-divider);
+}
+.wg .practice-dialog .dialoghdr .modal-title {
+  min-width: 0;
+}
+.wg .practice-dialog .dialoghdr h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--wg-text);
+}
+.wg .practice-dialog .dialoghdr .iconbtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--wg-text-muted);
+}
+.wg .practice-dialog .dialoghdr .iconbtn:hover:not(:disabled) {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text);
+}
+
+.wg .practice-dialog .modal-body {
+  flex: 1 1 auto;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-height: 0;
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--wg-surface);
+}
+
+.wg .practice-dialog .dialogfoot {
+  position: static;
+  flex: none;
+  gap: 10px;
+  padding: 14px 24px 16px;
+  background: var(--wg-surface);
+  border-top: 1px solid var(--wg-divider);
+}
+.wg .practice-dialog .dialogfoot .mini-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--wg-error-bg);
+  color: var(--wg-error-text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.wg .practice-dialog .dialogfoot .line {
+  gap: 10px;
+}
+.wg .practice-dialog .dialogfoot .primary,
+.wg .practice-dialog .dialogfoot .secondary {
+  min-height: 42px;
+  padding: 9px 18px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.wg .practice-dialog .dialogfoot .primary .lucide,
+.wg .practice-dialog .dialogfoot .secondary .lucide {
+  width: 17px;
+  height: 17px;
+}
+
+/* 四档难度选择 */
+.wg .practice-dialog .practice-levels {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  min-width: 0;
+}
+.wg .practice-dialog .practice-levels-label {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--wg-text-secondary);
+}
+.wg .practice-dialog .practice-difficulties {
+  flex: 1 1 320px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.wg .practice-dialog .practice-difficulty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--wg-border);
+  border-radius: 10px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick),
+    box-shadow var(--quick);
+}
+.wg .practice-dialog .practice-difficulty:hover:not(:disabled):not(.selected) {
+  border-color: var(--wg-border-strong);
+  color: var(--wg-text);
+}
+.wg .practice-dialog .practice-difficulty.selected {
+  border-color: var(--action);
+  background: var(--wash);
+  color: var(--brand);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+
+/* 生成中 / 判题中的加载态 */
+.wg .practice-dialog .practice-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 220px;
+  padding: 32px 16px;
+  color: var(--wg-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+.wg .practice-dialog .practice-spinner {
+  width: 26px;
+  height: 26px;
+  color: var(--action);
+  animation: practice-spin 0.9s linear infinite;
+}
+@keyframes practice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 题目卡片 */
+.wg .practice-dialog .practice-question {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--wg-border);
+  border-radius: 14px;
+  background: var(--wg-surface-soft);
+  min-width: 0;
+}
+.wg .practice-dialog .practice-question-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wg .practice-dialog .practice-question-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--wg-text-secondary);
+}
+.wg .practice-dialog .practice-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--wg-accent);
+  color: var(--wg-accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.wg .practice-dialog .practice-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wg .practice-dialog .practice-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 1px solid var(--wg-border);
+  border-radius: 7px;
+  background: var(--wg-surface);
+  color: var(--wg-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wg .practice-dialog .practice-question .article {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--wg-text);
+}
+
+/* 作答区 */
+.wg .practice-dialog .practice-answer {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.wg .practice-dialog .practice-answer-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--wg-text-secondary);
+}
+.wg .practice-dialog .practice-answer-input {
+  width: 100%;
+  min-height: 124px;
+  padding: 12px 14px;
+  border: 1px solid var(--wg-border-strong);
+  border-radius: 12px;
+  background: var(--wg-surface);
+  color: var(--wg-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  resize: vertical;
+  transition:
+    border-color var(--quick),
+    box-shadow var(--quick);
+}
+.wg .practice-dialog .practice-answer-input::placeholder {
+  color: var(--wg-text-muted);
+  opacity: 1;
+}
+.wg .practice-dialog .practice-answer-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--wg-focus-ring-accent);
+}
+.wg .practice-dialog .practice-answer-input:disabled {
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  -webkit-text-fill-color: var(--wg-text-secondary);
+  opacity: 1;
+  resize: none;
+  cursor: default;
+}
+
+/* 判题结果：标题 + 理由 + 参考答案与解析 */
+.wg .practice-dialog .practice-result {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--wg-border);
+  border-radius: 14px;
+  background: var(--wg-surface-soft);
+  min-width: 0;
+}
+.wg .practice-dialog .practice-result.correct {
+  border-color: color-mix(in srgb, var(--wg-success-text) 30%, var(--wg-border));
+  background: var(--wg-success-bg);
+}
+.wg .practice-dialog .practice-result.wrong {
+  border-color: color-mix(in srgb, var(--wg-error-text) 30%, var(--wg-border));
+  background: var(--wg-error-bg);
+}
+.wg .practice-dialog .practice-result-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wg .practice-dialog .practice-result-head .lucide {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
+}
+.wg .practice-dialog .practice-result.correct .practice-result-head {
+  color: var(--wg-success-text);
+}
+.wg .practice-dialog .practice-result.wrong .practice-result-head {
+  color: var(--wg-error-text);
+}
+.wg .practice-dialog .practice-result-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: inherit;
+}
+.wg .practice-dialog .practice-reason {
+  color: var(--wg-text);
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.wg .practice-dialog .practice-review {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--wg-border);
+  min-width: 0;
+}
+.wg .practice-dialog .practice-review-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--wg-text-secondary);
+}
+.wg .practice-dialog .practice-review-block {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--wg-border);
+  border-radius: 12px;
+  background: var(--wg-surface);
+  min-width: 0;
+}
+.wg .practice-dialog .practice-review-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--wg-text-muted);
+}
+.wg .practice-dialog .practice-review-block .article {
+  color: var(--wg-text);
+  font-size: 14px;
+  line-height: 1.75;
+}
+/* SolutionSteps 没有全局基样式（结果页与错题卡各自限定），这里给弹层内补一套 */
+.wg .practice-dialog .practice-review-block .solution-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg .practice-dialog .practice-review-block .solution-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 0;
+}
+.wg .practice-dialog .practice-review-block .solution-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.wg .practice-dialog .practice-review-block .solution-steps li .article {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--wg-text);
+}
+
+/* 初始介绍（尚未生成题目） */
+.wg .practice-dialog .practice-empty {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  padding: 20px 12px 26px;
+  text-align: center;
+}
+.wg .practice-dialog .practice-intro {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--wg-text-secondary);
+}
+.wg .practice-dialog .practice-empty .practice-save-hint {
+  display: inline-flex;
+  align-items: center;
+  max-width: 48ch;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--wg-surface-soft);
+  color: var(--wg-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* 底部保存提示与已保存状态 */
+.wg .practice-dialog .practice-foot-note {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.wg .practice-dialog .practice-foot-note .practice-save-hint {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--wg-text-muted);
+}
+.wg .practice-dialog .practice-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--wg-success-bg);
+  color: var(--wg-success-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.wg .practice-dialog .practice-saved .lucide {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+/* 小屏：难度两列、footer 按钮换行并等宽 */
+@media (max-width: 640px) {
+  .wg dialog.practice-dialog[open] {
+    width: 96vw;
+    max-height: 94dvh;
+    border-radius: 16px;
+  }
+  .wg .practice-dialog .dialoghdr {
+    padding: 14px 16px 12px;
+  }
+  .wg .practice-dialog .modal-body {
+    gap: 14px;
+    padding: 16px 16px 20px;
+  }
+  .wg .practice-dialog .dialogfoot {
+    padding: 12px 16px 14px;
+  }
+  .wg .practice-dialog .practice-levels {
+    gap: 8px;
+  }
+  .wg .practice-dialog .practice-difficulties {
+    flex-basis: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wg .practice-dialog .practice-question {
+    padding: 14px 16px;
+  }
+  .wg .practice-dialog .practice-result {
+    padding: 14px;
+  }
+  .wg .practice-dialog .dialogfoot .line {
+    align-items: stretch;
+  }
+  .wg .practice-dialog .dialogfoot .line > .primary,
+  .wg .practice-dialog .dialogfoot .line > .secondary {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  .wg .practice-dialog .practice-foot-note {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg .practice-dialog .practice-spinner {
+    animation-duration: 1.8s;
+  }
+  .wg .practice-dialog .practice-difficulty,
+  .wg .practice-dialog .practice-answer-input {
+    transition: none;
+  }
+}

@@ -18,20 +18,20 @@ import org.springframework.web.bind.annotation.*;
 class TutorController {
 
     private final NoteStore store;
-    private final DoubaoClient ark;
+    private final DeepSeekClient ai;
     private final JdbcTemplate db;
     private final ObjectMapper mapper;
     private final Throttle throttle;
 
     TutorController(
         NoteStore store,
-        DoubaoClient ark,
+        DeepSeekClient ai,
         JdbcTemplate db,
         ObjectMapper mapper,
         Throttle throttle
     ) {
         this.store = store;
-        this.ark = ark;
+        this.ai = ai;
         this.db = db;
         this.mapper = mapper;
         this.throttle = throttle;
@@ -41,17 +41,50 @@ class TutorController {
         return remote(student, action, en, input, image, null);
     }
 
-    private ObjectNode remote(
-        String student, String action, boolean en, ObjectNode input, String image, Consumer<String> onText
-    ) {
-        if (!ark.enabled()) throw new ApiError(503, "unconfigured");
+    private void guard(String student) {
+        if (!ai.enabled()) throw new ApiError(503, "unconfigured");
         if (
             !Boolean.TRUE.equals(
                 db.queryForObject("SELECT ai_consent FROM students WHERE id=?", Boolean.class, student)
             )
         ) throw new ApiError(403, "consentNeeded");
         throttle.hit("ai" + student, 60);
-        return ark.ask(action, en, input, image, onText);
+    }
+
+    private ObjectNode remote(
+        String student, String action, boolean en, ObjectNode input, String image, Consumer<String> onText
+    ) {
+        guard(student);
+        return ai.ask(action, en, input, image, onText);
+    }
+
+    private String remoteText(String student, String action, boolean en, ObjectNode input, String image) {
+        guard(student);
+        return ai.askText(action, en, input, image);
+    }
+
+    private ObjectNode noteInput(JsonNode note, boolean en) {
+        ObjectNode input = mapper.createObjectNode();
+        for (String key : List.of(
+            "subject",
+            "questionText",
+            "wrongAnswerText",
+            "answerText",
+            "analysis",
+            "mistakeAnalysis",
+            "errorType",
+            "knowledgePoints"
+        )) if (note.hasNonNull(key)) input.set(key, note.get(key));
+        input.put("lang", en ? "en" : "zh");
+        return input;
+    }
+
+    private static String aiText(JsonNode result, String key, int limit) {
+        JsonNode value = result.path(key);
+        if (!value.isTextual() || value.asText().isBlank() || value.asText().length() > limit) {
+            throw new ApiError(502, "aiError");
+        }
+        return value.asText().strip();
     }
 
     @PostMapping("/read")
@@ -81,7 +114,7 @@ class TutorController {
             .createObjectNode()
             .put("questionText", question)
             .put("wrongAnswerText", wrong);
-        var result = ark.enabled()
+        var result = ai.enabled()
             ? remote(student, "solve", en, input, image)
             : EquationSolver.solve(question, wrong, en, false);
         for (String key : List.of(
@@ -110,7 +143,103 @@ class TutorController {
             if(body.has("folder"))input.set("folder",body.get("folder"));
         }
         input.put("originalImageUrl", image);
-        return store.create(student, input, true, !ark.enabled());
+        return store.create(student, input, true, !ai.enabled());
+    }
+
+    @PostMapping("/{id}/similar")
+    Object similar(@RequestAttribute String student, @PathVariable String id, @RequestBody JsonNode body) {
+        var note = store.get(student, id);
+        String difficulty = body.path("difficulty").asText("");
+        require(List.of("easy", "medium", "hard", "harder").contains(difficulty));
+        boolean en = body.path("lang").asText("").equals("en");
+        ObjectNode input = noteInput(note, en).put("difficulty", difficulty);
+        var result = remote(student, "similar", en, input, note.path("originalImageUrl").asText(""));
+        String question = aiText(result, "questionText", 20000);
+        String answer = aiText(result, "answerText", 20000);
+        String analysis = aiText(result, "analysis", 50000);
+        var tags = mapper.createArrayNode();
+        JsonNode rawTags = result.path("knowledgePoints");
+        if (rawTags.isArray()) {
+            for (JsonNode tag : rawTags) {
+                if (tags.size() >= 50) break;
+                if (!tag.isTextual()) continue;
+                String value = tag.asText().strip();
+                if (!value.isEmpty()) tags.add(value.length() > 200 ? value.substring(0, 200) : value);
+            }
+        }
+        ObjectNode questionNode = mapper
+            .createObjectNode()
+            .put("difficulty", difficulty)
+            .put("questionText", question)
+            .put("answerText", answer)
+            .put("analysis", analysis);
+        questionNode.set("knowledgePoints", tags);
+        return Map.of("question", questionNode);
+    }
+
+    @PostMapping("/{id}/grade")
+    Object grade(@RequestAttribute String student, @PathVariable String id, @RequestBody JsonNode body) {
+        store.get(student, id);
+        String question = field(body, "questionText", 20000);
+        String answer = field(body, "answerText", 20000);
+        String analysis = field(body, "analysis", 50000);
+        String userAnswer = field(body, "userAnswer", 20000);
+        require(!question.isBlank() && !answer.isBlank() && !userAnswer.isBlank());
+        String difficulty = field(body, "difficulty", 20);
+        require(
+            difficulty.isBlank() || List.of("easy", "medium", "hard", "harder").contains(difficulty)
+        );
+        boolean en = body.path("lang").asText("").equals("en");
+        ObjectNode input = mapper
+            .createObjectNode()
+            .put("questionText", question)
+            .put("answerText", answer)
+            .put("analysis", analysis)
+            .put("userAnswer", userAnswer);
+        if (!difficulty.isBlank()) input.put("difficulty", difficulty);
+        var result = remote(student, "grade", en, input, "");
+        JsonNode rawCorrect = result.path("correct");
+        boolean correct;
+        if (rawCorrect.isBoolean()) correct = rawCorrect.asBoolean();
+        else if (
+            rawCorrect.isTextual() &&
+            (rawCorrect.asText().equalsIgnoreCase("true") || rawCorrect.asText().equalsIgnoreCase("false"))
+        ) correct = Boolean.parseBoolean(rawCorrect.asText());
+        else throw new ApiError(502, "aiError");
+        String reason = aiText(result, "reason", 2000);
+        return Map.of("correct", correct, "reason", reason);
+    }
+
+    @PostMapping("/{id}/svg-animation")
+    Object svgAnimation(
+        @RequestAttribute String student, @PathVariable String id, @RequestBody(required = false) JsonNode body
+    ) {
+        var note = store.get(student, id);
+        boolean en = body != null && body.path("lang").asText("").equals("en");
+        boolean regenerate = body != null && body.path("regenerate").asBoolean(false);
+        String lang = en ? "en" : "zh";
+        if (!regenerate) {
+            String cached = store.svgAnimation(student, id, lang);
+            if (cached != null && !cached.isBlank()) {
+                return Map.of("svgAnimation", cached, "cached", true);
+            }
+        }
+        ObjectNode input = noteInput(note, en);
+        String raw = remoteText(student, "svg", en, input, note.path("originalImageUrl").asText(""));
+        String svg = SvgSanitizer.sanitize(raw);
+        if (svg == null) throw new ApiError(502, "aiError");
+        store.saveSvgAnimation(student, id, lang, svg, System.currentTimeMillis());
+        return Map.of("svgAnimation", svg, "cached", false);
+    }
+
+    @GetMapping("/{id}/svg-animation")
+    Object svgAnimation(
+        @RequestAttribute String student, @PathVariable String id, @RequestParam(defaultValue = "zh") String lang
+    ) {
+        store.get(student, id);
+        String code = lang.equals("en") ? "en" : "zh";
+        String svg = store.svgAnimation(student, id, code);
+        return Map.of("svgAnimation", svg == null ? "" : svg);
     }
 
     @PostMapping("/{id}/chat")
@@ -118,7 +247,7 @@ class TutorController {
         @RequestAttribute String student, @PathVariable String id, @RequestBody JsonNode body,
         HttpServletResponse response
     ) throws IOException {
-        if (!body.path("stream").asBoolean() || !ark.enabled()) return answer(student, id, body, null);
+        if (!body.path("stream").asBoolean() || !ai.enabled()) return answer(student, id, body, null);
         try {
             var reply = answer(student, id, body, text -> event(response, "delta", text));
             // Only a complete, persisted turn can expose an actionable suggestion.
@@ -155,7 +284,7 @@ class TutorController {
         int version = body.path("version").asInt();
         if (note.path("version").asInt() != version) throw ApiError.stale();
         var reply = mapper.createObjectNode().put("baseVersion", version).put("role", "assistant");
-        if (ark.enabled()) {
+        if (ai.enabled()) {
             ObjectNode input = mapper.createObjectNode();
             for (String key : List.of(
                 "subject",

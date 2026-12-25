@@ -6,8 +6,8 @@ import { useLayoutStore } from './stores/layout';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import { confirmation } from './confirm';
 import AppShell from './components/AppShell.vue';
+import Chat from './Chat.vue';
 
-const Chat = defineAsyncComponent(() => import('./Chat.vue'));
 const Editor = defineAsyncComponent(() => import('./Editor.vue'));
 const Question = defineAsyncComponent(() => import('./Question.vue'));
 const route = useRoute();

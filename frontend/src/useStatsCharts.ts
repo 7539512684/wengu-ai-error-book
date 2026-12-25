@@ -110,6 +110,7 @@ export function useStatsCharts(data: Ref<Stats | undefined>, chartIntro: Ref<boo
       fromZero = chartIntro.value;
     return {
       animationDurationUpdate: 650,
+      tooltip: { show: false },
       grid: { left: 2, right: 33, top: 2, bottom: 2, containLabel: true },
       xAxis: { type: 'value', show: false },
       yAxis: {

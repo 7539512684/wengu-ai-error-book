@@ -258,6 +258,10 @@
 .wg .sheet-actions .push {
   margin-left: auto;
 }
+.wg .sheet-actions .practice-entry .lucide,
+.wg .sheet-actions .svg-entry .lucide {
+  color: var(--brand);
+}
 .wg .sheet-actions .mastery-button.marked .lucide {
   animation: mark-tick 300ms ease-out;
 }
@@ -309,14 +313,35 @@
     margin: 0;
   }
   .wg .sheet-actions:has(.delete-note) {
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wg .sheet-actions .edit-note {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .wg .sheet-actions .ask-tutor {
+    grid-column: 2;
+    grid-row: 1;
   }
   .wg .sheet-actions .delete-note {
     grid-column: 3;
     grid-row: 1;
   }
+  .wg .sheet-actions .practice-entry {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .wg .sheet-actions .svg-entry {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .wg .sheet-actions .redo-note {
+    grid-column: 3;
+    grid-row: 2;
+  }
   .wg .sheet-actions .mastery-button {
-    grid-column: 2/-1;
+    grid-column: 1/-1;
+    grid-row: 3;
   }
 }
 @media (max-height: 850px) {
@@ -341,4 +366,3 @@
 }
 
 /* 小屏底部操作区为右下角悬浮小温留出让位，避免遮挡掌握/删除/追问按钮。 */
-

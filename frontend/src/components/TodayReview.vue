@@ -51,11 +51,7 @@ const description = computed(() => {
       ? `全部 ${props.info.total} 道错题都已掌握，保持这个节奏。`
       : `All ${props.info.total} notes are mastered. Keep it up.`;
   if (state.value === 'idle') return t.value.idleDesc;
-  return zh.value
-    ? `还有 ${remaining.value} 道错题等你复习。`
-    : remaining.value === 1
-      ? '1 note is waiting for your review.'
-      : `${remaining.value} notes are waiting for your review.`;
+  return '';
 });
 const reviewLabel = computed(() =>
   props.preview?.round ? t.value.shell.resume : t.value.beginReview,
@@ -182,7 +178,7 @@ onBeforeUnmount(() => {
         >
         <template v-else>{{ state === 'review' ? t.reviewTitleAfter : heading }}</template>
       </h2>
-      <p class="review-desc">{{ description }}</p>
+      <p v-if="description" class="review-desc">{{ description }}</p>
 
       <div v-if="state === 'review' && question" class="review-focus" aria-live="polite">
         <div class="review-label">

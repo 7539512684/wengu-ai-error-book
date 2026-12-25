@@ -95,6 +95,8 @@ export type Student = {
   email: string;
   name: string;
   stage: string;
+  enrollment: string;
+  avatar?: string;
   theme: 'system' | 'dark' | 'light';
   lang: 'zh' | 'en';
   aiConsent: boolean;

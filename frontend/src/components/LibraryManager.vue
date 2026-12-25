@@ -9,7 +9,6 @@ import {
   ListOrdered,
   Archive,
   Trash2,
-  FileText,
   Pencil,
   Check,
   Combine,
@@ -20,7 +19,7 @@ import { lang, t, api, failure, notify } from '../state';
 import type { SubjectBook, Folder, LibraryNode } from '../model';
 import { jacket } from './bookArt';
 import { swatches } from '../stores/covers';
-import { updateNode, reorder, exportBook, reorderArray } from './library';
+import { updateNode, reorder, reorderArray } from './library';
 import Modal from '../Modal.vue';
 const props = defineProps<{
   mode: 'books' | 'menu' | 'folders' | 'folder';
@@ -58,9 +57,8 @@ const dragging = ref(-1),
 const menus = [
   ['edit', Palette, '修改封面与名称', 'Edit cover and name'],
   ['books', ListOrdered, '调整书架顺序', 'Reorder books'],
-  ['export', FileText, '导出错题', 'Export notes'],
-  ['archive', Archive, '归档书本', 'Archive'],
-  ['remove', Trash2, '删除书本', 'Delete book'],
+  ['archive', Archive, '归档错题本', 'Archive notebook'],
+  ['remove', Trash2, '删除错题本', 'Delete notebook'],
 ] as const;
 watch(
   [list, panel],
@@ -121,11 +119,6 @@ async function perform(fn: () => Promise<void>) {
 function menu(key: (typeof menus)[number][0]) {
   const b = book.value!;
   if (key === 'edit') emit('design', b);
-  else if (key === 'export')
-    perform(async () => {
-      await exportBook(b.name);
-      emit('close');
-    });
   else panel.value = key;
 }
 function shift(from: number, to: number) {

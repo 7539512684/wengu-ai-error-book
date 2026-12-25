@@ -13,6 +13,14 @@ CREATE TABLE IF NOT EXISTS students (
   created_at BIGINT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 个人信息扩展独立成表，已有数据库启动时也会按需创建。
+CREATE TABLE IF NOT EXISTS student_profiles (
+  student_id VARCHAR(64) PRIMARY KEY,
+  avatar MEDIUMTEXT NULL,
+  enrollment VARCHAR(40) NOT NULL DEFAULT '',
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS notes (
   id VARCHAR(64) PRIMARY KEY,
   student_id VARCHAR(64) NOT NULL,
@@ -124,4 +132,14 @@ CREATE TABLE IF NOT EXISTS password_resets (
   digest CHAR(64) UNIQUE NOT NULL,
   expires_at BIGINT NOT NULL,
   FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- AI-generated SVG explainers are cached separately so existing note rows stay unchanged.
+CREATE TABLE IF NOT EXISTS note_svg_animations (
+  note_id VARCHAR(64) NOT NULL,
+  lang VARCHAR(8) NOT NULL,
+  svg MEDIUMTEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  PRIMARY KEY (note_id, lang),
+  FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

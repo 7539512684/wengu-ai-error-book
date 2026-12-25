@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CircleCheck,
   CircleX,
+  Clapperboard,
   Clock3,
   Eye,
   Lightbulb,
@@ -15,6 +16,7 @@ import {
   Pencil,
   RotateCcw,
   ScanSearch,
+  Sparkles,
   Tags,
   Trash2,
   X,
@@ -32,7 +34,7 @@ import Content from '../Content.vue';
 import SolutionSteps from './SolutionSteps.vue';
 
 const props = defineProps<{ note: Note; busy: boolean }>();
-defineEmits<{ back: []; mark: []; remove: [] }>();
+defineEmits<{ back: []; mark: []; remove: []; practice: []; svg: [] }>();
 const covers = useCovers();
 const { backLabel, position, total, move, moving } = useNoteSequence(() => props.note);
 const mastered = computed(() => props.note.masteryLevel === 2);
@@ -234,7 +236,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key));
           <Content :value="note.userNotes" />
         </div>
       </section>
-      <small v-if="!writing && note.source" class="sheet-source">{{ t.source }} · {{ note.source }}</small>
     </article>
     <footer class="sheet-actions row wrap">
       <template v-if="writing">
@@ -242,7 +243,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key));
         <button class="primary push" @click="reveal(true)"><Eye />{{ t.compare }}</button>
       </template>
       <template v-else>
-        <button class="secondary" :disabled="locked" @click="open('edit', note)">
+        <button class="secondary edit-note" :disabled="locked" @click="open('edit', note)">
           <Pencil />{{ t.edit }}
         </button>
         <button
@@ -255,7 +256,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key));
           <Trash2 />
         </button>
         <button class="ask-tutor" @click="chatOpen = true"><MessagesSquare />{{ t.ask }}</button>
-        <button class="secondary push" :disabled="locked" @click="retry"><RotateCcw />{{ t.redo }}</button>
+        <button class="secondary practice-entry push" :disabled="locked" @click="$emit('practice')">
+          <Sparkles />{{ t.practiceMore }}
+        </button>
+        <button class="secondary svg-entry" :disabled="locked" @click="$emit('svg')">
+          <Clapperboard />{{ t.svgExplain }}
+        </button>
+        <button class="secondary redo-note" :disabled="locked" @click="retry">
+          <RotateCcw />{{ t.redo }}
+        </button>
         <button
           class="primary mastery-button"
           :class="{ marked: mastered }"

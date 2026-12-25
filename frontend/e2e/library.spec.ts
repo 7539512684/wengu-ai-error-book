@@ -136,7 +136,8 @@ test('隔离库 · 循环书架、增删归档、自定义封面与跨页归类'
   expect((await page.request.get('/api/library/' + bio.id + '/cover')).ok()).toBeTruthy();
   await go('管理书架');
   await go('管理生物');
-  await go('归档书本');
+  await expect(dialog.getByRole('button', { name: '导出错题', exact: true })).toHaveCount(0);
+  await go('归档错题本');
   await go('确认归档');
   await expect(el('.subject-nav a')).toHaveCount(6);
   await go('管理书架');
@@ -145,7 +146,7 @@ test('隔离库 · 循环书架、增删归档、自定义封面与跨页归类'
   await expect(el('.subject-nav a')).toHaveCount(7);
   await go('管理书架');
   await go('管理生物');
-  await go('删除书本');
+  await go('删除错题本');
   await go('确认删除');
   await expect(el('.subject-nav a')).toHaveCount(6);
   expect((await info()).overview.total).toBe(24);

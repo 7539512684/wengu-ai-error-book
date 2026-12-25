@@ -297,10 +297,6 @@ async function adopt(index: number) {
           <XiaowenImage class="chat-brand-avatar" name="assistantAvatar" :height="34" decorative />
           <div class="chat-heading">
             <h2>{{ t.chatTitle }}</h2>
-            <small>
-              {{ t.chatSubtitle
-              }}<template v-if="!user?.configured"> · {{ t.localMode }}</template>
-            </small>
           </div>
         </div>
         <button type="button" :aria-label="t.close" class="iconbtn chat-close" :disabled="adopting" @click="close">

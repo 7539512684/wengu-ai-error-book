@@ -4,23 +4,24 @@ import { useRoute, useRouter } from 'vue-router';
 import { t, lang, tutorId, open, user, notify, failure, api } from './state';
 import { useNotes } from './useNotes';
 import { bookName, desktopPageSize, listParams, notebookScope } from './notebookScope';
-import { RotateCcw, ArrowLeft, Plus, Sparkles, CheckCircle, X } from 'lucide-vue-next';
+import { RotateCcw, ArrowLeft, Plus, Sparkles, CheckCircle, X, FileDown } from 'lucide-vue-next';
 import OrganizePanel from './components/OrganizePanel.vue';
 import BookRack from './components/BookRack.vue';
 import BookTransition from './components/BookTransition.vue';
 import LibraryManager from './components/LibraryManager.vue';
 import BookDesigner from './components/BookDesigner.vue';
 import Modal from './Modal.vue';
-import type { Entry, Folder } from './model';
+import type { Entry, Folder, Note } from './model';
 import { reorder, updateNode } from './components/library';
 import { GripVertical, Ellipsis, Undo2 } from 'lucide-vue-next';
-import { jacket, num, bookInfo, type Book } from './components/bookArt';
+import { jacket, num, type Book } from './components/bookArt';
 import { useLayoutStore } from './stores/layout';
 import StartReview from './components/StartReview.vue';
 import SubjectShelf from './components/SubjectShelf.vue';
 import BookToolbar from './components/BookToolbar.vue';
 import BookPages from './components/BookPages.vue';
 import NoteItems from './components/NoteItems.vue';
+import ExportPdf from './components/ExportPdf.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -73,6 +74,9 @@ const batch = ref(false),
   picks = ref(new Map<string, Entry>()),
   moving = ref(false),
   destination = ref(false);
+const exportOpen = ref(false),
+  exporting = ref(false),
+  exportNotes = ref<Note[]>([]);
 let dragged: Entry | undefined, timeout: number | undefined;
 const undo = ref<{ batch: string; name?: string; count?: number }>();
 const organizing = ref(false);
@@ -99,14 +103,15 @@ async function organized(batch: string, count: number) {
     result.scrollIntoView({ block: 'center' });
 }
 function endBatch() {
-  batch.value = destination.value = false;
+  batch.value = destination.value = exportOpen.value = false;
   picks.value.clear();
+  exportNotes.value = [];
   dragged = undefined;
 }
 function toggle(item: Entry) {
   if (picks.value.has(item.id)) picks.value.delete(item.id);
   else if (picks.value.size < 500) picks.value.set(item.id, item);
-  else notify(zh.value ? '每次最多移动 500 道题' : 'Move up to 500 notes');
+  else notify(zh.value ? '每次最多选择 500 道题' : 'Select up to 500 notes');
 }
 const pagePicked = computed(
   () => !!data.value?.items.length && data.value.items.every((n) => picks.value.has(n.id)),
@@ -117,6 +122,41 @@ function togglePage() {
     if (remove) picks.value.delete(n.id);
     else if (!picks.value.has(n.id)) toggle(n);
   });
+}
+async function startExport() {
+  if (exporting.value || !picks.value.size) return;
+  exporting.value = true;
+  try {
+    const result = await api<{ items: Note[] }>('/notes/batch', 'POST', {
+      ids: [...picks.value.keys()],
+    });
+    if (!result.items?.length) {
+      notify(zh.value ? '所选错题不存在或已删除' : 'The selected notes no longer exist');
+      endBatch();
+      await load();
+      return;
+    }
+    if (result.items.length < picks.value.size)
+      notify(zh.value ? '部分错题已不存在，已自动跳过' : 'Some deleted notes were skipped');
+    exportNotes.value = result.items;
+    exportOpen.value = true;
+  } catch (e) {
+    notify(failure(e));
+  } finally {
+    exporting.value = false;
+  }
+}
+function openExport() {
+  if (!batch.value) {
+    batch.value = true;
+    notify(zh.value ? '请勾选要导出的错题' : 'Select the notes to export');
+    return;
+  }
+  if (!picks.value.size) {
+    notify(zh.value ? '请先勾选要导出的错题' : 'Select notes to export first');
+    return;
+  }
+  startExport();
 }
 function openManager(b?: Book) {
   designBook.value = b;
@@ -464,7 +504,6 @@ watch(data, (value) => {
           <div class="wb-label">
             <small>{{ num(bookIndex + 1) }} &nbsp; / &nbsp; {{ cover.title }}</small>
             <h2>{{ bookName(currentBook.name) }}</h2>
-            <p>{{ bookInfo(currentBook, lang === 'zh') }}</p>
           </div>
           <button
             v-if="!currentBook.archived && !organizing"
@@ -557,6 +596,13 @@ watch(data, (value) => {
           </button>
         </div>
       </Modal>
+      <ExportPdf
+        v-if="exportOpen"
+        :notes="exportNotes"
+        :title="currentBook ? bookName(filters.subject) : t.allQuestions"
+        @close="endBatch"
+        @exported="endBatch"
+      />
       <div v-if="undo?.name" class="studio-toast" role="status">
         {{ zh ? '已移入「' + undo.name + '」' : 'Moved to ' + undo.name
         }}<button :disabled="moving" @click="revert"><Undo2 />{{ zh ? '撤销' : 'Undo' }}</button>
@@ -579,17 +625,6 @@ watch(data, (value) => {
                 : t.allQuestions
             }}
           </h2>
-          <small>{{
-            lang === 'zh'
-              ? '共 ' + summary.count + ' 道'
-              : summary.count + (summary.count === 1 ? ' note' : ' notes')
-          }}</small>
-          <small
-            >{{ t.review }} <b>{{ summary.pending }}</b>{{ lang === 'zh' ? ' 道' : '' }}</small
-          >
-          <small
-            >{{ t.rate }} <b>{{ summary.rate }}%</b></small
-          >
         </div>
         <StartReview
           v-if="data.total && filters.status !== 'mastered' && (data.reviewTotal ?? summary.pending) > 0"
@@ -640,25 +675,46 @@ watch(data, (value) => {
           <button class="link" @click="load">{{ t.retry }}</button>
         </div>
         <template v-else-if="data">
-          <div
-            v-if="currentBook && folders.length && data.items.length"
-            class="studio-batch row wrap"
-          >
+          <div v-if="currentBook && data.items.length" class="studio-batch row wrap">
             <template v-if="batch">
               <button class="link" @click="togglePage">
                 {{ pagePicked ? (zh ? '取消本页' : 'Deselect page') : zh ? '全选本页' : 'Select page' }}
               </button>
               <small>{{ zh ? '已选 ' + picks.size + ' 道' : picks.size + ' selected' }}</small>
-              <button class="secondary" :disabled="!picks.size || moving" @click="destination = true">
-                {{ zh ? '移动到…' : 'Move to…' }}
-              </button>
             </template>
-            <small v-else class="row"
+            <small v-else-if="folders.length" class="row"
               ><GripVertical />{{ zh ? '拖动题目到上方文件夹归类' : 'Drag a note into a folder' }}</small
             >
-            <button class="link" @click="batch ? endBatch() : (batch = true)">
-              {{ batch ? t.cancel : zh ? '批量移动' : 'Move multiple' }}
-            </button>
+            <div class="studio-batch-actions row wrap">
+              <button
+                v-if="batch && folders.length"
+                class="secondary"
+                :disabled="!picks.size || moving || exporting"
+                @click="destination = true"
+              >
+                {{ zh ? '移动到…' : 'Move to…' }}
+              </button>
+              <button
+                v-if="batch"
+                class="secondary"
+                :disabled="!picks.size || moving || exporting"
+                @click="openExport"
+              >
+                <FileDown />{{
+                  exporting ? (zh ? '读取中…' : 'Loading…') : zh ? '导出 PDF' : 'Export PDF'
+                }}
+              </button>
+              <button
+                v-if="folders.length || batch"
+                class="link"
+                @click="batch ? endBatch() : (batch = true)"
+              >
+                {{ batch ? t.cancel : zh ? '批量移动' : 'Move multiple' }}
+              </button>
+              <button v-if="!batch" class="link" @click="openExport">
+                <FileDown />{{ zh ? '导出 PDF' : 'Export PDF' }}
+              </button>
+            </div>
           </div>
           <NoteItems
             v-if="data.items.length"

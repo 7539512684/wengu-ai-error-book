@@ -4,7 +4,6 @@ import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   ArrowLeft,
-  Bookmark,
   BookPlus,
   CalendarDays,
   CircleCheck,
@@ -34,6 +33,8 @@ import {
 import type { Note } from './model';
 import { useCovers } from './stores/covers';
 import SavedSheet from './components/SavedSheet.vue';
+import PracticeDialog from './components/PracticeDialog.vue';
+import SvgAnimation from './components/SvgAnimation.vue';
 import SolutionSteps from './components/SolutionSteps.vue';
 import SubjectIcon from './components/SubjectIcon.vue';
 import XiaowenImage from './components/XiaowenImage.vue';
@@ -45,6 +46,8 @@ const route = useRoute(),
 const id = String(route.params.id),
   error = ref(''),
   busy = ref(false);
+const practiceOpen = ref(false),
+  svgOpen = ref(false);
 const ctrl = new AbortController();
 // 只有真实返回的错因信息才展示原因区，不用空内容推测学生的错误。
 const hasCauseType = computed(() => {
@@ -109,6 +112,8 @@ async function change(remove = false) {
     @back="back"
     @mark="change()"
     @remove="change(true)"
+    @practice="practiceOpen = true"
+    @svg="svgOpen = true"
   />
   <div v-else class="result-page" :style="{ '--subject': covers.accent(note?.subject || '') }">
     <div class="line result-tools">
@@ -184,7 +189,6 @@ async function change(remove = false) {
         </section>
 
         <div class="result-meta">
-          <span v-if="note.source"><Bookmark aria-hidden="true" />{{ t.source }} · {{ note.source }}</span>
           <span v-if="note.createdAt"><CalendarDays aria-hidden="true" />{{ localDate(note.createdAt) }}</span>
           <span v-if="note.reviewCount">{{ t.practice.times }} · {{ note.reviewCount }}</span>
         </div>
@@ -238,4 +242,10 @@ async function change(remove = false) {
       </section>
     </div>
   </div>
+  <PracticeDialog
+    v-if="practiceOpen && note && !note.draft"
+    :note="note"
+    @close="practiceOpen = false"
+  />
+  <SvgAnimation v-if="svgOpen && note && !note.draft" :note="note" @close="svgOpen = false" />
 </template>

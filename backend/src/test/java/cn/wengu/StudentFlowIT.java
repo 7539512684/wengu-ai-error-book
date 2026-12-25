@@ -6,8 +6,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.UUID;
+import java.util.Base64;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -17,7 +21,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.*;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest(properties = { "VOLCENGINE_API_KEY=", "SMTP_HOST=" })
+@SpringBootTest(properties = { "DEEPSEEK_API_KEY=", "SMTP_HOST=" })
 @AutoConfigureMockMvc
 @Transactional
 class StudentFlowIT {
@@ -74,10 +78,10 @@ class StudentFlowIT {
     org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @MockitoSpyBean
-    DoubaoClient ark;
+    DeepSeekClient ai;
 
     @Test
-    void doubaoRequiresConsentAndSendsOnlyTopicContext() throws Exception {
+    void deepseekRequiresConsentAndSendsOnlyTopicContext() throws Exception {
         var me = register();
         var form = json.createObjectNode().put("subject","数学").put("questionText","两次摸球")
             .put("answerText","原始答案").put("userNotes","私人笔记").put("folder","");
@@ -87,19 +91,19 @@ class StudentFlowIT {
         String path = "/library/"+book.get("id").asText()+"/suggest";
         var body = json.createObjectNode().put("revision",book.path("revision").asInt())
             .put("scope","unfiled").put("remote",true);
-        org.mockito.Mockito.doReturn(true).when(ark).enabled();
+        org.mockito.Mockito.doReturn(true).when(ai).enabled();
         var reply = json.createObjectNode();
         reply.putArray("items").addObject().put("index",0).put("folder","概率").put("reason","不放回抽样");
-        org.mockito.Mockito.doReturn(reply).when(ark).ask(org.mockito.Mockito.eq("organize"),
+        org.mockito.Mockito.doReturn(reply).when(ai).ask(org.mockito.Mockito.eq("organize"),
             org.mockito.Mockito.eq(false),org.mockito.Mockito.any(ObjectNode.class),org.mockito.Mockito.eq(""));
         call("POST",path,me,body).andExpect(status().isForbidden());
         jdbc.update("UPDATE students SET ai_consent=1 WHERE id=?",me.getAttribute("id"));
         var result = ok("POST",path,me,body);
-        assertEquals("doubao",result.path("provider").asText());
+        assertEquals("deepseek",result.path("provider").asText());
         assertEquals("概率",result.at("/items/0/folder").asText());
         assertEquals(note.get("id"),result.at("/items/0/id"));
         var input = org.mockito.ArgumentCaptor.forClass(ObjectNode.class);
-        org.mockito.Mockito.verify(ark).ask(org.mockito.Mockito.eq("organize"),
+        org.mockito.Mockito.verify(ai).ask(org.mockito.Mockito.eq("organize"),
             org.mockito.Mockito.eq(false),input.capture(),org.mockito.Mockito.eq(""));
         assertEquals(json.readTree("""
             {"subject":"数学","folders":[],"questions":[
@@ -111,6 +115,274 @@ class StudentFlowIT {
 
     private ObjectNode action(JsonNode item, String action) {
         return json.createObjectNode().put("action",action).put("revision",item.get("revision").asInt());
+    }
+
+    @Test
+    void batchReturnsOwnedNotesInRequestedOrder() throws Exception {
+        var me = register();
+        var other = register();
+        var form = json.createObjectNode().put("subject","数学").put("questionText","批量导出题");
+        var first = ok("POST","/notes",me,form);
+        var second = ok("POST","/notes",me,form.put("questionText","第二道导出题"));
+        var foreign = ok("POST","/notes",other,form);
+        var request = json.createObjectNode();
+        request.putArray("ids").add(second.get("id").asText()).add("missing")
+            .add(first.get("id").asText()).add(second.get("id").asText());
+        var result = ok("POST","/notes/batch",me,request);
+        assertEquals(2,result.get("items").size());
+        assertEquals(second,result.at("/items/0"));
+        assertEquals(first,result.at("/items/1"));
+        request.putArray("ids").add(foreign.get("id").asText());
+        assertEquals(0,ok("POST","/notes/batch",me,request).get("items").size());
+        var invalid = json.createObjectNode().put("ids","not-an-array");
+        call("POST","/notes/batch",me,invalid).andExpect(status().isBadRequest());
+        var tooMany = json.createObjectNode();
+        var ids = tooMany.putArray("ids");
+        for (int i=0;i<501;i++) ids.add("id-" + i);
+        call("POST","/notes/batch",me,tooMany).andExpect(status().isBadRequest());
+    }
+
+    private ObjectNode practiceInput(JsonNode note) {
+        return json
+            .createObjectNode()
+            .put("subject", note.path("subject").asText())
+            .put("questionText", note.path("questionText").asText())
+            .put("wrongAnswerText", note.path("wrongAnswerText").asText())
+            .put("answerText", note.path("answerText").asText())
+            .put("analysis", note.path("analysis").asText())
+            .put("mistakeAnalysis", note.path("mistakeAnalysis").asText())
+            .put("errorType", note.path("errorType").asText());
+    }
+
+    @Test
+    void similarGeneratesVariantsOnlyForOwnNotes() throws Exception {
+        var me = register();
+        var other = register();
+        var form = practiceInput(json.createObjectNode());
+        form.put("subject", "数学");
+        form.put("questionText", "求二次函数顶点");
+        form.put("wrongAnswerText", "我配方算错了");
+        form.put("answerText", "配方得顶点 (1, -4)");
+        form.put("analysis", "先配方再读顶点");
+        form.putArray("knowledgePoints").add("二次函数").add("配方法");
+        var note = ok("POST", "/notes", me, form);
+        var foreign = ok(
+            "POST",
+            "/notes",
+            other,
+            json.createObjectNode().put("subject", "数学").put("questionText", "别人的错题")
+        );
+        var body = json.createObjectNode().put("difficulty", "hard").put("lang", "zh");
+        org.mockito.Mockito.doReturn(true).when(ai).enabled();
+        call("POST", "/tutor/" + note.get("id").asText() + "/similar", me, body)
+            .andExpect(status().isForbidden());
+        call("POST", "/tutor/" + foreign.get("id").asText() + "/similar", me, body)
+            .andExpect(status().isNotFound());
+        jdbc.update("UPDATE students SET ai_consent=1 WHERE id=?", me.getAttribute("id"));
+        call(
+            "POST",
+            "/tutor/" + note.get("id").asText() + "/similar",
+            me,
+            json.createObjectNode().put("difficulty", "extreme")
+        ).andExpect(status().isBadRequest());
+        var reply = json
+            .createObjectNode()
+            .put("questionText", "已知抛物线经过三点，求其解析式")
+            .put("answerText", "y = x² - 2x + 1")
+            .put("analysis", "设一般式并代入三点解方程组");
+        reply.putArray("knowledgePoints").add("二次函数").add("").add(7).add("待定系数法");
+        org.mockito.Mockito.doReturn(reply).when(ai).ask(
+            org.mockito.Mockito.eq("similar"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq(""),
+            org.mockito.Mockito.isNull()
+        );
+        var result = ok("POST", "/tutor/" + note.get("id").asText() + "/similar", me, body);
+        assertEquals("hard", result.at("/question/difficulty").asText());
+        assertEquals("已知抛物线经过三点，求其解析式", result.at("/question/questionText").asText());
+        assertEquals("y = x² - 2x + 1", result.at("/question/answerText").asText());
+        assertEquals(2, result.at("/question/knowledgePoints").size());
+        assertEquals("待定系数法", result.at("/question/knowledgePoints/1").asText());
+        var input = org.mockito.ArgumentCaptor.forClass(ObjectNode.class);
+        org.mockito.Mockito.verify(ai).ask(
+            org.mockito.Mockito.eq("similar"),
+            org.mockito.Mockito.eq(false),
+            input.capture(),
+            org.mockito.Mockito.eq(""),
+            org.mockito.Mockito.isNull()
+        );
+        assertEquals("hard", input.getValue().path("difficulty").asText());
+        assertEquals("zh", input.getValue().path("lang").asText());
+        assertEquals("求二次函数顶点", input.getValue().path("questionText").asText());
+        assertEquals("我配方算错了", input.getValue().path("wrongAnswerText").asText());
+        assertEquals("二次函数", input.getValue().at("/knowledgePoints/0").asText());
+        org.mockito.Mockito.doReturn(json.createObjectNode().put("questionText", "缺少答案")).when(ai).ask(
+            org.mockito.Mockito.eq("similar"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq(""),
+            org.mockito.Mockito.isNull()
+        );
+        call("POST", "/tutor/" + note.get("id").asText() + "/similar", me, body)
+            .andExpect(status().isBadGateway());
+    }
+
+    @Test
+    void gradeRequiresAnswerAndParsesVerdict() throws Exception {
+        var me = register();
+        var other = register();
+        var form = json.createObjectNode().put("subject", "数学").put("questionText", "解方程 2x+8=20");
+        var note = ok("POST", "/notes", me, form);
+        var foreign = ok(
+            "POST",
+            "/notes",
+            other,
+            json.createObjectNode().put("subject", "数学").put("questionText", "别人的题")
+        );
+        org.mockito.Mockito.doReturn(true).when(ai).enabled();
+        var body = json
+            .createObjectNode()
+            .put("questionText", "解方程 3x-6=12")
+            .put("answerText", "x=6")
+            .put("analysis", "两边加 6 再除以 3")
+            .put("userAnswer", "x=6")
+            .put("difficulty", "medium")
+            .put("lang", "zh");
+        call("POST", "/tutor/" + note.get("id").asText() + "/grade", me, body)
+            .andExpect(status().isForbidden());
+        call("POST", "/tutor/" + foreign.get("id").asText() + "/grade", me, body)
+            .andExpect(status().isNotFound());
+        jdbc.update("UPDATE students SET ai_consent=1 WHERE id=?", me.getAttribute("id"));
+        var empty = body.deepCopy().put("userAnswer", "   ");
+        call("POST", "/tutor/" + note.get("id").asText() + "/grade", me, empty)
+            .andExpect(status().isBadRequest());
+        var reply = json.createObjectNode().put("correct", false).put("reason", "移项时符号写反了");
+        org.mockito.Mockito.doReturn(reply).when(ai).ask(
+            org.mockito.Mockito.eq("grade"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq(""),
+            org.mockito.Mockito.isNull()
+        );
+        var result = ok("POST", "/tutor/" + note.get("id").asText() + "/grade", me, body);
+        assertFalse(result.get("correct").asBoolean());
+        assertEquals("移项时符号写反了", result.get("reason").asText());
+        var input = org.mockito.ArgumentCaptor.forClass(ObjectNode.class);
+        org.mockito.Mockito.verify(ai).ask(
+            org.mockito.Mockito.eq("grade"),
+            org.mockito.Mockito.eq(false),
+            input.capture(),
+            org.mockito.Mockito.eq(""),
+            org.mockito.Mockito.isNull()
+        );
+        assertEquals("x=6", input.getValue().path("userAnswer").asText());
+        assertEquals("x=6", input.getValue().path("answerText").asText());
+        assertEquals("medium", input.getValue().path("difficulty").asText());
+        org.mockito.Mockito.doReturn(json.createObjectNode().put("correct", "true").put("reason", "ok")).when(ai).ask(
+            org.mockito.Mockito.eq("grade"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq(""),
+            org.mockito.Mockito.isNull()
+        );
+        assertTrue(ok("POST", "/tutor/" + note.get("id").asText() + "/grade", me, body).get("correct").asBoolean());
+        org.mockito.Mockito.doReturn(json.createObjectNode().put("reason", "无法判断")).when(ai).ask(
+            org.mockito.Mockito.eq("grade"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq(""),
+            org.mockito.Mockito.isNull()
+        );
+        call("POST", "/tutor/" + note.get("id").asText() + "/grade", me, body)
+            .andExpect(status().isBadGateway());
+    }
+
+    @Test
+    void svgAnimationIsSanitizedCachedAndRegenerated() throws Exception {
+        var me = register();
+        var other = register();
+        var form = json.createObjectNode().put("subject", "数学").put("questionText", "解方程 2x+8=20")
+            .put("answerText", "x=6").put("analysis", "两边减 8 再除以 2");
+        var note = ok("POST", "/notes", me, form);
+        var foreign = ok(
+            "POST",
+            "/notes",
+            other,
+            json.createObjectNode().put("subject", "数学").put("questionText", "别人的题")
+        );
+        String path = "/tutor/" + note.get("id").asText() + "/svg-animation";
+        org.mockito.Mockito.doReturn(true).when(ai).enabled();
+        call("POST", path, me, json.createObjectNode()).andExpect(status().isForbidden());
+        call("POST", "/tutor/" + foreign.get("id").asText() + "/svg-animation", me, json.createObjectNode())
+            .andExpect(status().isNotFound());
+        String raw =
+            "<svg viewBox=\"0 0 800 500\"><script>alert('x')</script>" +
+            "<rect x=\"0\" y=\"0\" width=\"800\" height=\"500\" fill=\"#ffffff\"/>" +
+            "<text x=\"30\" y=\"60\" font-size=\"22\">第一步：两边减 8</text>" +
+            "<g opacity=\"0\"><animate attributeName=\"opacity\" begin=\"1s\" dur=\"1s\" from=\"0\" to=\"1\" fill=\"freeze\"/>" +
+            "<path d=\"M30 100 L400 100\" stroke=\"#333\" onclick=\"alert(2)\"/></g></svg>";
+        org.mockito.Mockito.doReturn(raw).when(ai).askText(
+            org.mockito.Mockito.eq("svg"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq("")
+        );
+        jdbc.update("UPDATE students SET ai_consent=1 WHERE id=?", me.getAttribute("id"));
+        var first = ok("POST", path, me, json.createObjectNode().put("lang", "zh"));
+        assertFalse(first.get("cached").asBoolean());
+        String svg = first.get("svgAnimation").asText();
+        assertTrue(svg.contains("<svg xmlns=\"http://www.w3.org/2000/svg\""));
+        assertTrue(svg.contains("第一步：两边减 8"));
+        assertTrue(svg.contains("<animate"));
+        assertTrue(svg.contains("begin=\"1s\""));
+        assertFalse(svg.contains("<script"));
+        assertFalse(svg.toLowerCase().contains("onclick"));
+        var input = org.mockito.ArgumentCaptor.forClass(ObjectNode.class);
+        org.mockito.Mockito.verify(ai).askText(
+            org.mockito.Mockito.eq("svg"),
+            org.mockito.Mockito.eq(false),
+            input.capture(),
+            org.mockito.Mockito.eq("")
+        );
+        assertEquals("解方程 2x+8=20", input.getValue().path("questionText").asText());
+        assertEquals("x=6", input.getValue().path("answerText").asText());
+        assertEquals("zh", input.getValue().path("lang").asText());
+        var cached = ok("POST", path, me, json.createObjectNode());
+        assertTrue(cached.get("cached").asBoolean());
+        assertEquals(svg, cached.get("svgAnimation").asText());
+        org.mockito.Mockito.verify(ai, org.mockito.Mockito.times(1)).askText(
+            org.mockito.Mockito.eq("svg"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq("")
+        );
+        assertEquals(svg, ok("GET", path + "?lang=zh", me, null).get("svgAnimation").asText());
+        assertEquals("", ok("GET", path + "?lang=en", me, null).get("svgAnimation").asText());
+        String regenerated =
+            "<svg viewBox=\"0 0 800 500\"><rect x=\"0\" y=\"0\" width=\"800\" height=\"500\" fill=\"#fff\"/>" +
+            "<text x=\"30\" y=\"60\">第二步：两边除以 2</text></svg>";
+        org.mockito.Mockito.doReturn(regenerated).when(ai).askText(
+            org.mockito.Mockito.eq("svg"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq("")
+        );
+        var changed = ok("POST", path, me, json.createObjectNode().put("regenerate", true));
+        assertFalse(changed.get("cached").asBoolean());
+        assertTrue(changed.get("svgAnimation").asText().contains("第二步：两边除以 2"));
+        org.mockito.Mockito.doReturn("<svg><script>alert(1)</script></svg>").when(ai).askText(
+            org.mockito.Mockito.eq("svg"),
+            org.mockito.Mockito.eq(false),
+            org.mockito.Mockito.any(ObjectNode.class),
+            org.mockito.Mockito.eq("")
+        );
+        call("POST", path, me, json.createObjectNode().put("regenerate", true))
+            .andExpect(status().isBadGateway());
+        assertTrue(ok("GET", path + "?lang=zh", me, null).get("svgAnimation").asText().contains("第二步：两边除以 2"));
+        var edited = form.deepCopy().put("version", note.get("version").asInt());
+        ok("PUT", "/notes/" + note.get("id").asText(), me, edited);
+        assertEquals("", ok("GET", path + "?lang=zh", me, null).get("svgAnimation").asText());
     }
 
     @Test
@@ -203,8 +475,6 @@ class StudentFlowIT {
         var changed = updated.at("/overview/subjects/0");
         assertEquals(book.get("id"),changed.get("id"));
         assertEquals("自定义",updated.at("/folders/0/name").asText());
-        assertEquals(1,ok("GET","/backup?subject=高数",me,null).get("notes").size());
-        assertEquals(0,ok("GET","/backup?subject=高数",other,null).get("notes").size());
         call("POST",url,me,action(changed,"remove")).andExpect(status().isBadRequest());
         ok("POST",url,me,action(changed,"remove").put("target",target.get("id").asText()));
         var saved = ok("GET","/notes/"+note.get("id").asText(),me,null);
@@ -385,7 +655,6 @@ class StudentFlowIT {
             1,
             ok("GET", "/notes?subject=数学&cause=概念理解&tag=一元二次方程", me, null).path("total").asInt()
         );
-        assertEquals(1, ok("GET", "/backup", me, null).path("notes").size());
         call("DELETE", path + "?version=4", me, null).andExpect(status().isOk());
         assertEquals(0, ok("GET", stats, me, null).path("total").asInt());
     }
@@ -408,8 +677,17 @@ class StudentFlowIT {
                 .asText()
         );
         var profile = (ObjectNode) ok("GET", "/me", me, null);
-        profile.put("theme", "dark").put("lang", "en");
-        assertEquals("en", ok("PUT", "/me", me, profile).path("lang").asText());
+        profile.put("theme", "dark").put("lang", "en").put("enrollment", "2023年9月");
+        var updated = ok("PUT", "/me", me, profile);
+        assertEquals("en", updated.path("lang").asText());
+        assertEquals("2023年9月", updated.path("enrollment").asText());
+        var image = new BufferedImage(256, 256, BufferedImage.TYPE_INT_RGB);
+        var bytes = new ByteArrayOutputStream();
+        ImageIO.write(image, "jpg", bytes);
+        String avatar = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(bytes.toByteArray());
+        profile.put("avatar", avatar);
+        assertEquals(avatar, ok("PUT", "/me", me, profile).path("avatar").asText());
+        assertEquals(avatar, ok("GET", "/me", me, null).path("avatar").asText());
         call("POST", "/auth/recovery", null, profile).andExpect(status().isServiceUnavailable());
         call("POST", "/auth/logout", me, null).andExpect(status().isOk());
         call("GET", "/notes", null, null).andExpect(status().isUnauthorized());
