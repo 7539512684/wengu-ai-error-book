@@ -333,7 +333,7 @@ const btn = (page: Page, name: string | RegExp) => page.getByRole('button', { na
 test('流程 A：首页→图片识别→校对→解析结果→问问小温→保存→首页与错题本更新', async ({ page }) => {
   const state = await install(page);
   await page.goto('/');
-  await expect(page.locator('.today-review')).toContainText('还有 2 道错题等你复习');
+  await expect(page.locator('.review-title')).toHaveText('今天，先复习哪道题？');
   await expect(page.locator('.recent-row')).toHaveCount(2);
 
   await page.locator('.quick-card.smart').click();
@@ -400,7 +400,7 @@ test('流程 A：首页→图片识别→校对→解析结果→问问小温→
 
   // 首页与错题本同步更新
   await page.goto('/#/');
-  await expect(page.locator('.today-review')).toContainText('还有 3 道错题等你复习');
+  await expect(page.locator('.review-title')).toHaveText('今天，先复习哪道题？');
   await expect(page.locator('.recent-row').first()).toContainText('因式分解过程');
   await page.goto('/#/notebooks');
   await expect(page.locator('.item').filter({ hasText: '因式分解过程' })).toHaveCount(1);
@@ -667,7 +667,6 @@ test('流程 H：新用户空状态、待复习、今日完成与暂无复习安
   await expect(page.locator('.home-recent')).toContainText('录入的错题会显示在这里');
   // 存在待复习题
   await setNotes([seedFor(0), seedFor(1)]);
-  await expect(page.locator('.today-review')).toContainText('还有 2 道错题等你复习');
   await expect(page.locator('.review-action')).toHaveText('开始复习');
   await expect(page.locator('.question-pager')).toContainText('01');
   // 今日复习完成

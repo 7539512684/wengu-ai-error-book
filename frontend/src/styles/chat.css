@@ -42,7 +42,7 @@
     overflow: hidden;
     background: var(--wg-page-bg);
     box-shadow: var(--wg-shadow-panel);
-    animation: chat-enter var(--chat-enter-duration) var(--chat-enter-ease);
+    animation: chat-enter-push var(--chat-enter-duration) var(--chat-enter-ease);
     will-change: transform, opacity;
   }
   /* 主内容不足时不再压缩主区域，助手改为覆盖在右侧的侧边栏 */
@@ -734,5 +734,13 @@
   from {
     opacity: 0.35;
     transform: translateX(40px);
+  }
+}
+
+/* 桌面侧栏从视口右侧完整滑入，与主区域让位同步，避免弹出时压住正文。 */
+@keyframes chat-enter-push {
+  from {
+    opacity: 0.35;
+    transform: translateX(100%);
   }
 }
