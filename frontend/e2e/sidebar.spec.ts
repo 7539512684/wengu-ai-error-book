@@ -117,37 +117,78 @@ test('开合书时列表宽度变化，封面和三张内页仍会翻转', async
   await expect(front).toBeVisible();
 });
 
-test('侧栏「添加错题」悬浮展开右侧胶囊，点击固定并保留原有业务逻辑', async ({ page }) => {
+test('侧栏「添加错题」悬停展开、移出收起，选项与按钮等宽且更高', async ({ page }) => {
   const calls = await install(page);
-  const add = page.locator('.rail-add');
-  const surface = page.locator('.add-flyout .fly-surface');
+  const trigger = page.locator('.rail-add');
   const menu = page.locator('.add-menu');
-  await add.hover();
+  await trigger.hover();
   await expect(menu).toBeVisible();
   await expect(menu.getByRole('menuitem')).toHaveCount(2);
   await expect(menu).toContainText('智能解析');
   await expect(menu).toContainText('直接录入');
-  const addBox = (await add.boundingBox())!;
-  const surfaceBox = (await surface.boundingBox())!;
-  expect(surfaceBox.x).toBeGreaterThan(addBox.x + addBox.width);
-  expect(surfaceBox.y).toBeCloseTo(addBox.y, 0);
-  await menu.hover();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+  // 鼠标点击不再切换开关：悬停展开后点击按钮仍保持展开。
+  await trigger.click();
   await expect(menu).toBeVisible();
-  await page.mouse.move(1000, 600);
-  await expect(menu).toBeHidden();
-  await add.click();
+
+  // 选项图标与文字靠左，选项宽度与「添加错题」按钮一致且高度更大。
+  const layout = await page.evaluate(() => {
+    const triggerEl = document.querySelector('.rail-add')!;
+    const menuEl = document.querySelector('.add-menu')!;
+    const item = menuEl.querySelector('.add-menu-item')!;
+    const icon = menuEl.querySelector('.add-menu-icon')!;
+    const copy = menuEl.querySelector('.add-menu-copy')!;
+    const rect = (el: Element) => el.getBoundingClientRect();
+    return {
+      triggerWidth: rect(triggerEl).width,
+      menuWidth: rect(menuEl).width,
+      itemWidth: rect(item).width,
+      itemHeight: rect(item).height,
+      justify: getComputedStyle(item).justifyContent,
+      textAlign: getComputedStyle(item).textAlign,
+      iconOffset: rect(icon).left - rect(menuEl).left,
+      copyOffset: rect(copy).left - rect(menuEl).left,
+      iconWidth: rect(icon).width,
+    };
+  });
+  expect(layout.itemWidth).toBeCloseTo(layout.triggerWidth, 0);
+  expect(layout.itemHeight).toBeGreaterThanOrEqual(48);
+  expect(layout.menuWidth).toBeCloseTo(layout.triggerWidth, 0);
+  expect(layout.justify).toMatch(/start/);
+  expect(layout.textAlign).toBe('left');
+  expect(layout.iconOffset).toBeLessThanOrEqual(20);
+  expect(layout.copyOffset).toBeLessThanOrEqual(60);
+  expect(layout.iconWidth).toBeLessThanOrEqual(30);
+
+  // 鼠标从按钮划过间隙进入菜单时，菜单保持展开。
+  const triggerBox = (await trigger.boundingBox())!;
+  const menuBox = (await menu.boundingBox())!;
+  await page.mouse.move(triggerBox.x + triggerBox.width / 2, triggerBox.y + triggerBox.height / 2);
+  await page.mouse.move(menuBox.x + menuBox.width / 2, menuBox.y + 12, { steps: 10 });
   await expect(menu).toBeVisible();
-  await page.mouse.move(1000, 600);
-  await expect(menu).toBeVisible();
-  await add.click();
+
+  // 鼠标移出按钮与菜单区域后收起。
+  await page.mouse.move(900, 420);
   await expect(menu).toHaveCount(0);
-  await add.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+  // 键盘仍可通过 Enter 展开、Escape 收起。
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+
+  await trigger.hover();
+  await expect(menu).toBeVisible();
   await menu.getByRole('menuitem', { name: /直接录入/ }).click();
   await expect(menu).toHaveCount(0);
   await expect(page.locator('#note-editor')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#note-editor')).toHaveCount(0);
-  await add.click();
+
+  await trigger.hover();
   await menu.getByRole('menuitem', { name: /智能解析/ }).click();
   await expect(page.locator('dialog[open]')).toBeVisible();
   await page.keyboard.press('Escape');

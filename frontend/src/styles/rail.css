@@ -198,28 +198,6 @@
   width: 15px;
   height: 15px;
 }
-.wg .add-flyout {
-  --width: 236px;
-  position: absolute;
-  top: 0;
-  left: 100%;
-  z-index: 2;
-  width: min(calc(var(--width) + 24px), calc(100vw - var(--sidebar) - 2px));
-  padding-left: 24px;
-}
-.wg .add-flyout .fly-surface {
-  display: block;
-  height: auto;
-  padding: 12px;
-}
-.wg .add-flyout .add-menu {
-  display: block;
-  width: 100%;
-}
-.wg .add-menu button:focus-visible {
-  background: var(--hover);
-  outline-offset: -3px;
-}
 .wg .fly-feature {
   display: flex;
   flex-direction: column;

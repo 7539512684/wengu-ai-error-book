@@ -61,89 +61,65 @@ const links = computed(
     ] as const,
 );
 
-// 添加错题：悬浮展开右侧胶囊，点击按钮固定菜单；两项仍走原有上传与空白表单逻辑。
+// 添加错题：一个入口展开「智能解析 / 直接录入」，两者仍走原有上传与空白表单逻辑。
 const menuOpen = ref(false);
-const menuPinned = ref(false);
 const addWrap = ref<HTMLElement>();
-const addEnterDelay = 130,
-  addLeaveDelay = 160;
-let addJob: number | undefined;
+let lastPointerType = '';
 function create(kind: 'photo' | 'edit') {
   const subject = String(route.query.subject || '');
   const folder = route.query.unfiled === '1' ? '' : String(route.query.folder || '') || null;
   open(kind, subject ? { subject, folder } : {});
 }
-function cancelAdd() {
-  window.clearTimeout(addJob);
-}
-function closeAdd() {
-  cancelAdd();
-  menuOpen.value = false;
-  menuPinned.value = false;
-}
-function showAdd() {
-  cancelAdd();
-  if (!addWrap.value || document.querySelector('dialog[open]')) return;
-  menuOpen.value = true;
-}
-function enterAdd(e: PointerEvent) {
-  if (e.pointerType === 'touch' || menuPinned.value) return;
-  cancelAdd();
-  if (!menuOpen.value) addJob = window.setTimeout(showAdd, addEnterDelay);
-}
-function stayAdd() {
-  if (!menuOpen.value) return;
-  cancelAdd();
-}
-function leaveAdd() {
-  if (menuPinned.value || addWrap.value?.contains(document.activeElement)) return;
-  cancelAdd();
-  addJob = window.setTimeout(closeAdd, addLeaveDelay);
-}
-function toggleAdd() {
-  if (!menuOpen.value) {
-    showAdd();
-    if (menuOpen.value) menuPinned.value = true;
-    return;
-  }
-  if (menuPinned.value) {
-    closeAdd();
-    return;
-  }
-  cancelAdd();
-  menuPinned.value = true;
-}
 function pick(kind: 'photo' | 'edit') {
-  closeAdd();
+  menuOpen.value = false;
   create(kind);
 }
+function canHover() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+function pointerEnterAdd(e: PointerEvent) {
+  lastPointerType = e.pointerType;
+  if (e.pointerType === 'mouse' || e.pointerType === 'pen') menuOpen.value = true;
+}
+function pointerLeaveAdd(e: PointerEvent) {
+  lastPointerType = e.pointerType;
+  if (e.pointerType === 'mouse' || e.pointerType === 'pen') menuOpen.value = false;
+}
+function toggleAdd(e: MouseEvent) {
+  if (e.detail === 0 || !canHover() || lastPointerType === 'touch') {
+    menuOpen.value = !menuOpen.value;
+    return;
+  }
+  // 鼠标悬停即展开；点击不再收起已展开的菜单，菜单关闭后点击仅用于重新展开。
+  if (!menuOpen.value) menuOpen.value = true;
+}
+function focusLeaveAdd(e: FocusEvent) {
+  if (menuOpen.value && e.relatedTarget instanceof Node && !addWrap.value?.contains(e.relatedTarget)) {
+    menuOpen.value = false;
+  }
+}
 function outsideAdd(e: Event) {
-  if (menuOpen.value && e.target instanceof Node && !addWrap.value?.contains(e.target)) closeAdd();
+  if (menuOpen.value && e.target instanceof Node && !addWrap.value?.contains(e.target)) menuOpen.value = false;
 }
 function escapeAdd(e: KeyboardEvent) {
   if (e.key === 'Escape' && menuOpen.value) {
     e.preventDefault();
-    const inside = addWrap.value?.contains(document.activeElement);
-    closeAdd();
-    if (inside) addWrap.value?.querySelector<HTMLElement>('.rail-add')?.focus({ preventScroll: true });
+    menuOpen.value = false;
   }
 }
 watch(
   () => route.fullPath,
   () => {
-    closeAdd();
+    menuOpen.value = false;
   },
 );
 onMounted(() => {
   document.addEventListener('pointerdown', outsideAdd, true);
-  document.addEventListener('focusin', outsideAdd);
   document.addEventListener('keydown', escapeAdd);
 });
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', outsideAdd, true);
-  document.removeEventListener('focusin', outsideAdd);
   document.removeEventListener('keydown', escapeAdd);
-  cancelAdd();
 });
 </script>
 <template>
@@ -176,36 +152,35 @@ onBeforeUnmount(() => {
     <div
       ref="addWrap"
       class="rail-add-wrap"
-      @pointerenter="enterAdd"
-      @pointerleave="leaveAdd"
-      @pointermove="stayAdd"
+      @pointerenter="pointerEnterAdd"
+      @pointerleave="pointerLeaveAdd"
+      @focusout="focusLeaveAdd"
     >
       <button
         class="rail-add"
         type="button"
         aria-haspopup="menu"
         :aria-expanded="menuOpen"
-        :aria-controls="menuOpen ? 'add-menu' : undefined"
         :aria-label="t.addQuestion"
         :title="t.addQuestion"
         @click="toggleAdd"
       >
         <Plus aria-hidden="true" /><span>{{ t.addQuestion }}</span>
       </button>
-      <Transition name="rail-pop">
-        <div v-if="menuOpen" class="add-flyout" @pointerenter="stayAdd" @pointermove="stayAdd">
-          <div class="fly-surface add-surface">
-            <div id="add-menu" class="add-menu fly-links" role="menu" :aria-label="t.addQuestion">
-              <button class="add-menu-item" type="button" role="menuitem" @click="pick('photo')">
-                <span>{{ t.smartParse }}</span>
-                <ScanLine aria-hidden="true" />
-              </button>
-              <button class="add-menu-item" type="button" role="menuitem" @click="pick('edit')">
-                <span>{{ t.directEntry }}</span>
-                <SquarePen aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+      <Transition name="add-pop">
+        <div v-if="menuOpen" class="add-menu" role="menu" :aria-label="t.addQuestion">
+          <button class="add-menu-item" type="button" role="menuitem" @click="pick('photo')">
+            <span class="add-menu-icon" aria-hidden="true"><ScanLine /></span>
+            <span class="add-menu-copy">
+              <b>{{ t.smartParse }}</b>
+            </span>
+          </button>
+          <button class="add-menu-item" type="button" role="menuitem" @click="pick('edit')">
+            <span class="add-menu-icon direct" aria-hidden="true"><SquarePen /></span>
+            <span class="add-menu-copy">
+              <b>{{ t.directEntry }}</b>
+            </span>
+          </button>
         </div>
       </Transition>
     </div>
