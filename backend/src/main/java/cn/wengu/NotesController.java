@@ -41,6 +41,21 @@ class NotesController {
         return store.history(student, id, 80);
     }
 
+    @PostMapping("/batch")
+    @Transactional(readOnly = true)
+    Object batch(@RequestAttribute String student, @RequestBody JsonNode body) {
+        JsonNode ids = body.path("ids");
+        require(ids.isArray() && ids.size() <= 500);
+        var unique = new LinkedHashSet<String>();
+        for (JsonNode value : ids) {
+            require(value.isTextual());
+            String id = value.asText();
+            require(!id.isBlank() && id.length() <= 64);
+            unique.add(id);
+        }
+        return Map.of("items", store.saved(student, new ArrayList<>(unique)));
+    }
+
     @PostMapping
     JsonNode create(@RequestAttribute String student, @RequestBody JsonNode body) {
         return store.create(student, body, false, false);

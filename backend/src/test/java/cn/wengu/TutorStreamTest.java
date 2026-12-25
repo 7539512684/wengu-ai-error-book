@@ -25,14 +25,14 @@ class TutorStreamTest {
     private String request(String key, boolean interrupted) throws Exception {
         var builder = RestClient.builder();
         var upstream = MockRestServiceServer.bindTo(builder).build();
-        var ark = new DoubaoClient(key, "test", json, builder.build());
-        var mvc = MockMvcBuilders.standaloneSetup(new TutorController(store, ark, db, json, new Throttle()))
+        var ai = new DeepSeekClient(key, "test", json, builder.build());
+        var mvc = MockMvcBuilders.standaloneSetup(new TutorController(store, ai, db, json, new Throttle()))
             .setControllerAdvice(new Errors()).build();
         var note = json.createObjectNode().put("id", "q").put("version", 2)
             .put("questionText", "2x+8=20").put("wrongAnswerText", "").put("originalImageUrl", "");
         when(store.get("demo", "q")).thenReturn(note);
         when(db.queryForObject(anyString(), eq(Boolean.class), eq("demo"))).thenReturn(true);
-        if (ark.enabled()) {
+        if (ai.enabled()) {
             StringBuilder wire = new StringBuilder();
             for (String part : List.of("{\"content\":\"先减", "去八。\"}")) {
                 wire.append("data: ").append(json.writeValueAsString(Map.of(
@@ -40,7 +40,7 @@ class TutorStreamTest {
                 ))).append("\n\n");
             }
             if (!interrupted) wire.append("data: [DONE]\n\n");
-            upstream.expect(requestTo(DoubaoClient.ENDPOINT))
+            upstream.expect(requestTo(DeepSeekClient.ENDPOINT))
                 .andRespond(withSuccess(wire.toString(), MediaType.TEXT_EVENT_STREAM));
         }
         var response = mvc.perform(post("/api/tutor/q/chat").requestAttr("student", "demo")

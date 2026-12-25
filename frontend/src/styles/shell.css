@@ -165,14 +165,16 @@
   z-index: 40;
   top: calc(100% + 6px);
   left: 0;
-  width: 160px;
+  width: 100%;
   max-width: calc(100vw - 28px);
-  padding: 5px;
+  padding: 5px 0;
   border-radius: 13px;
-  border: 1px solid var(--wg-border);
+  border: none;
+  box-shadow:
+    0 0 0 1px var(--wg-border),
+    var(--wg-shadow-menu);
   background: var(--wg-surface);
   color: var(--wg-text);
-  box-shadow: var(--wg-shadow-menu);
   display: grid;
   gap: 2px;
   white-space: normal;
@@ -192,8 +194,8 @@
   justify-content: flex-start;
   gap: 8px;
   width: 100%;
-  min-height: 40px;
-  padding: 6px 8px;
+  min-height: 48px;
+  padding: 10px;
   border-radius: 9px;
   text-align: left;
   color: var(--wg-text);
@@ -389,6 +391,7 @@
 .wg .mini .add-menu {
   top: 0;
   left: calc(100% + 10px);
+  width: 160px;
 }
 .wg .mini .add-menu::before {
   top: 0;

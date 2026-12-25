@@ -158,9 +158,40 @@
   width: 62px;
   height: 62px;
 }
+.wg .avatar-field {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
 .wg .avatar img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+.wg .avatar-edit {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 24px;
+  height: 24px;
+  gap: 0;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--action);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  z-index: 1;
+}
+.wg .avatar-edit:hover {
+  background: var(--action-hover);
+}
+.wg .avatar-edit .lucide {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+.wg .avatar-input {
+  display: none;
 }
 .wg .primary,
 .wg .secondary {
@@ -400,6 +431,5 @@ body:has(.wg dialog[open]) {
     padding: 20px;
   }
 }
-
 
 

@@ -3,8 +3,11 @@ import { ask } from './confirm';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
+  Camera,
   ChevronDown,
   ChevronRight,
+  Github,
+  Info,
   Languages,
   LockKeyhole,
   Palette,
@@ -15,15 +18,34 @@ import SignOutButton from './components/SignOutButton.vue';
 import { user, api, t, profile, notify, failure } from './state';
 import type { Student } from './model';
 import Modal from './Modal.vue';
+const repo = 'https://github.com/7539512684/wengu-ai-error-book';
 const router = useRouter(),
   panel = ref(''),
   busy = ref(false),
+  avatarBusy = ref(false),
   error = ref('');
-const form = ref({ name: '', email: '', stage: '', currentPassword: '', password: '', again: '' });
+const avatarInput = ref<HTMLInputElement>();
+const form = ref({
+  name: '',
+  email: '',
+  stage: '',
+  enrollment: '',
+  currentPassword: '',
+  password: '',
+  again: '',
+});
 function init(view: string) {
   if (!user.value) return;
-  const { name, email, stage } = user.value;
-  form.value = { name, email, stage, currentPassword: '', password: '', again: '' };
+  const { name, email, stage, enrollment } = user.value;
+  form.value = {
+    name,
+    email,
+    stage,
+    enrollment: enrollment || '',
+    currentPassword: '',
+    password: '',
+    again: '',
+  };
   panel.value = view;
   error.value = '';
 }
@@ -31,10 +53,10 @@ async function save() {
   if (busy.value) return;
   busy.value = true;
   error.value = '';
-  const { name, email, stage, currentPassword, password, again } = form.value;
+  const { name, email, stage, enrollment, currentPassword, password, again } = form.value;
   try {
     if (panel.value === 'edit') {
-      await profile({ name, email, stage });
+      await profile({ name, email, stage, enrollment });
       notify(t.value.changed);
     } else {
       if (password !== again) throw Error('invalid');
@@ -68,12 +90,79 @@ async function consent(e: Event) {
   }
   void update({ aiConsent: input.checked });
 }
+async function pickAvatar(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  if (
+    !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+    file.size > 12_000_000
+  ) {
+    notify(t.value.avatarInvalid);
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  avatarBusy.value = true;
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.drawImage(
+      image,
+      (image.naturalWidth - side) / 2,
+      (image.naturalHeight - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      256,
+      256,
+    );
+    await profile({ avatar: canvas.toDataURL('image/jpeg', 0.9) });
+    notify(t.value.changed);
+  } catch (e) {
+    notify(failure(e));
+  } finally {
+    avatarBusy.value = false;
+    URL.revokeObjectURL(url);
+  }
+}
 </script>
 <template>
   <div v-if="user" class="settings stack">
     <section class="panel padded line wrap">
       <div class="row">
-        <span class="avatar big">{{ Array.from(user.name || user.email)[0]?.toUpperCase() }}</span>
+        <div class="avatar-field">
+          <span class="avatar big">
+            <img v-if="user.avatar" :src="user.avatar" alt="" />
+            <template v-else>{{ Array.from(user.name || user.email)[0]?.toUpperCase() }}</template>
+          </span>
+          <button
+            type="button"
+            class="avatar-edit"
+            :disabled="avatarBusy"
+            :aria-label="t.changeAvatar"
+            :title="t.changeAvatar"
+            @click="avatarInput?.click()"
+          >
+            <Camera aria-hidden="true" />
+          </button>
+          <input
+            ref="avatarInput"
+            class="avatar-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            @change="pickAvatar"
+          />
+        </div>
         <div>
           <h2>{{ user.name }}</h2>
           <small>{{ user.email }}</small>
@@ -116,7 +205,7 @@ async function consent(e: Event) {
       ></label>
       <div class="line setting wrap">
         <div>
-          <h3>{{ t.doubao }}</h3>
+          <h3>{{ t.deepseek }}</h3>
           <small>{{ user.configured ? t.configured : t.offline }}</small>
         </div>
         <p v-if="!user.configured" class="tip">{{ t.serviceNote }}</p>
@@ -130,11 +219,19 @@ async function consent(e: Event) {
           :checked="user.aiConsent"
           @change="consent"
       /></label>
+      <div class="line setting">
+        <span class="row"><Info />{{ t.about }}</span
+        ><a
+          class="secondary"
+          :href="repo"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><Github />{{ t.githubRepo }}</a
+        >
+      </div>
     </section>
     <div class="line">
-      <a class="link" href="/api/backup" download="wengu-notes.json">{{ t.exportNotes }}</a><SignOutButton
-        class="secondary danger profile-logout"
-      />
+      <SignOutButton class="secondary danger profile-logout" />
     </div>
     <Modal
       v-if="panel"
@@ -164,6 +261,13 @@ async function consent(e: Event) {
               </option>
             </select></label
           >
+          <label class="field"
+            >{{ t.enrollment
+            }}<input
+              v-model.trim="form.enrollment"
+              maxlength="40"
+              :placeholder="t.enrollmentHint"
+          /></label>
         </template>
         <template v-else
           ><label class="field"

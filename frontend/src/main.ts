@@ -32,6 +32,7 @@ import './styles/editor.css';
 import './styles/chat.css';
 import './styles/search.css';
 import './styles/tasks.css';
+import './styles/export.css';
 
 const router = createRouter({
   history: createWebHashHistory(),

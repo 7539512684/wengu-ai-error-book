@@ -275,7 +275,8 @@ test('首页直接录入是空白表单，更多信息默认收起，校验失�
   await page.keyboard.press('Escape');
   await openDirect(page);
   const dialog = page.locator('dialog[open]');
-  await expect(dialog.locator('.editor-subtitle')).toHaveText('填写题目和学科，其他内容可以稍后补充。');
+  await expect(dialog.locator('.title-icon')).toHaveCount(0);
+  await expect(dialog.locator('.editor-subtitle')).toHaveCount(0);
   await expect(dialog.locator('.editor-restore')).toHaveCount(0);
   await expect(dialog.locator('[name=subject]')).toHaveValue('');
   for (const name of ['questionText', 'wrongAnswerText', 'answerText', 'analysis', 'mistakeAnalysis', 'source', 'userNotes', 'tags'])

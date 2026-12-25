@@ -3,8 +3,11 @@ package cn.wengu;
 import jakarta.servlet.http.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,11 +22,11 @@ class Accounts {
     private final Throttle throttle;
     private final boolean configured;
 
-    Accounts(JdbcTemplate db, BCryptPasswordEncoder encoder, Throttle throttle, DoubaoClient ark) {
+    Accounts(JdbcTemplate db, BCryptPasswordEncoder encoder, Throttle throttle, DeepSeekClient ai) {
         this.db = db;
         this.encoder = encoder;
         this.throttle = throttle;
-        this.configured = ark.enabled();
+        this.configured = ai.enabled();
     }
 
     record Login(@NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(max = 128) String password) {}
@@ -40,7 +43,9 @@ class Accounts {
         @NotNull @Pattern(regexp = "|primary|junior_high|senior_high|university") String stage,
         @NotNull @Pattern(regexp = "light|dark|system") String theme,
         @NotNull @Pattern(regexp = "zh|en") String lang,
-        boolean aiConsent
+        boolean aiConsent,
+        @Size(max = 40) String enrollment,
+        @Size(max = 400_000) String avatar
     ) {}
 
     record Password(
@@ -55,6 +60,29 @@ class Accounts {
     static String encode(BCryptPasswordEncoder encoder, String value) {
         if (value.getBytes(StandardCharsets.UTF_8).length > 72) throw new ApiError(400, "tooLong");
         return encoder.encode(value);
+    }
+
+    static String avatarData(String value) {
+        if (value == null || value.isBlank()) return "";
+        if (!value.startsWith("data:image/jpeg;base64,")) throw new ApiError(400, "imgError");
+        byte[] bytes;
+        try {
+            bytes = Base64.getDecoder().decode(value.substring(23));
+        } catch (IllegalArgumentException ex) {
+            throw new ApiError(400, "imgError");
+        }
+        try (var in = new MemoryCacheImageInputStream(new java.io.ByteArrayInputStream(bytes))) {
+            var reader = ImageIO.getImageReadersByFormatName("jpeg").next();
+            try {
+                reader.setInput(in);
+                if (reader.getWidth(0) != 256 || reader.getHeight(0) != 256) throw new ApiError(400, "imgError");
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException ex) {
+            throw new ApiError(400, "imgError");
+        }
+        return value;
     }
 
     @PostMapping("/auth/register")
@@ -100,7 +128,12 @@ class Accounts {
     @GetMapping("/me")
     Map<String, Object> profile(@RequestAttribute String student) {
         var row = db.queryForMap(
-            "SELECT id,email,name,stage,theme,lang,ai_consent AS aiConsent FROM students WHERE id=?",
+            """
+            SELECT s.id,s.email,s.name,s.stage,s.theme,s.lang,s.ai_consent AS aiConsent,
+                   COALESCE(p.avatar,'') AS avatar,COALESCE(p.enrollment,'') AS enrollment
+            FROM students s LEFT JOIN student_profiles p ON p.student_id=s.id
+            WHERE s.id=?
+            """,
             student
         );
         row.put("configured", configured);
@@ -128,6 +161,17 @@ class Accounts {
             body.lang,
             body.aiConsent,
             student
+        );
+        String avatar = avatarData(body.avatar);
+        String enrollment = body.enrollment == null ? "" : body.enrollment.strip();
+        db.update(
+            """
+            INSERT INTO student_profiles(student_id,avatar,enrollment) VALUES(?,?,?)
+            ON DUPLICATE KEY UPDATE avatar=VALUES(avatar),enrollment=VALUES(enrollment)
+            """,
+            student,
+            avatar,
+            enrollment
         );
         return profile(student);
     }

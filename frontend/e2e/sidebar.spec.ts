@@ -117,7 +117,7 @@ test('开合书时列表宽度变化，封面和三张内页仍会翻转', async
   await expect(front).toBeVisible();
 });
 
-test('侧栏「添加错题」悬停展开、移出收起，选项左对齐且宽度紧凑', async ({ page }) => {
+test('侧栏「添加错题」悬停展开、移出收起，选项与按钮等宽且更高', async ({ page }) => {
   const calls = await install(page);
   const trigger = page.locator('.rail-add');
   const menu = page.locator('.add-menu');
@@ -132,14 +132,16 @@ test('侧栏「添加错题」悬停展开、移出收起，选项左对齐且�
   await trigger.click();
   await expect(menu).toBeVisible();
 
-  // 选项图标与文字靠左，菜单和选项宽度明显收窄。
+  // 选项图标与文字靠左，选项宽度与「添加错题」按钮一致且高度更大。
   const layout = await page.evaluate(() => {
+    const triggerEl = document.querySelector('.rail-add')!;
     const menuEl = document.querySelector('.add-menu')!;
     const item = menuEl.querySelector('.add-menu-item')!;
     const icon = menuEl.querySelector('.add-menu-icon')!;
     const copy = menuEl.querySelector('.add-menu-copy')!;
     const rect = (el: Element) => el.getBoundingClientRect();
     return {
+      triggerWidth: rect(triggerEl).width,
       menuWidth: rect(menuEl).width,
       itemWidth: rect(item).width,
       itemHeight: rect(item).height,
@@ -150,9 +152,9 @@ test('侧栏「添加错题」悬停展开、移出收起，选项左对齐且�
       iconWidth: rect(icon).width,
     };
   });
-  expect(layout.menuWidth).toBeLessThanOrEqual(176);
-  expect(layout.itemWidth).toBeLessThanOrEqual(166);
-  expect(layout.itemHeight).toBeLessThanOrEqual(44);
+  expect(layout.itemWidth).toBeCloseTo(layout.triggerWidth, 0);
+  expect(layout.itemHeight).toBeGreaterThanOrEqual(48);
+  expect(layout.menuWidth).toBeCloseTo(layout.triggerWidth, 0);
   expect(layout.justify).toMatch(/start/);
   expect(layout.textAlign).toBe('left');
   expect(layout.iconOffset).toBeLessThanOrEqual(20);

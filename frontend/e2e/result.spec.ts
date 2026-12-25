@@ -98,7 +98,7 @@ async function install(page: Page, options: Options = {}) {
   return calls;
 }
 
-test('AI 解析结果：两栏比例、来源标识、公式、我的答案与操作按钮', async ({ page }) => {
+test('AI 解析结果：两栏比例、公式、我的答案与操作按钮', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await install(page, { configured: true });
   await page.goto('/#/notes/d1');
@@ -116,7 +116,8 @@ test('AI 解析结果：两栏比例、来源标识、公式、我的答案与�
   await expect(result.locator('.result-wrong')).toContainText('我的答案');
   await expect(result.locator('.result-wrong')).toContainText('最大值为 3，最小值为 0。');
   await expect(result.locator('.result-tag')).toHaveText(['二次函数', '区间最值']);
-  await expect(result.locator('.result-meta')).toContainText('期中试卷第 8 题');
+  await expect(result.locator('.result-meta')).not.toContainText('题目来源');
+  await expect(result.locator('.result-meta')).not.toContainText('期中试卷第 8 题');
   await expect(result.locator('.result-photo img')).toBeVisible();
   const styles = await page.evaluate(() => {
     const q = (s: string) => document.querySelector(s)!;

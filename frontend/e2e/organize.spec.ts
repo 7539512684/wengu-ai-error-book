@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
-test('未确认不发送到豆包，模型失败后保留本地建议', async ({ page }) => {
+test('未确认不发送到 DeepSeek，模型失败后保留本地建议', async ({ page }) => {
   const profile = {
     id: 'student',
     name: '测试',
@@ -54,7 +54,7 @@ test('未确认不发送到豆包，模型失败后保留本地建议', async ({
       return route.fulfill({
         json: {
           limit: 20,
-          provider: ai ? 'doubao' : 'local',
+          provider: ai ? 'deepseek' : 'local',
           items: [
             {
               id: 'q',
@@ -62,7 +62,7 @@ test('未确认不发送到豆包，模型失败后保留本地建议', async ({
               from: '',
               text: '抽样问题',
               folder: ai ? '统计' : '概率',
-              reason: ai ? '豆包测试理由' : '本地测试理由',
+              reason: ai ? 'DeepSeek 测试理由' : '本地测试理由',
             },
           ],
         },
@@ -75,19 +75,19 @@ test('未确认不发送到豆包，模型失败后保留本地建议', async ({
   await page.goto('/#/notebooks?subject=数学');
   await btn('AI 智能整理').click();
   await expect(page.locator('.organize-row')).toContainText('本地测试理由');
-  await btn('使用豆包分析').click();
+  await btn('使用 DeepSeek 分析').click();
   await btn('取消').click();
   expect(remote).toBe(0);
   expect(profile.aiConsent).toBe(false);
-  await btn('使用豆包分析').click();
-  await btn('使用豆包').click();
+  await btn('使用 DeepSeek 分析').click();
+  await btn('使用 DeepSeek').click();
   await expect(page.locator('.organize-warning')).toBeVisible();
   expect(profile.aiConsent).toBe(true);
   await expect(page.locator('.organize-row')).toContainText('本地测试理由');
-  await btn('使用豆包分析').click();
-  await btn('使用豆包').click();
-  await expect(page.locator('.organize-row')).toContainText('豆包测试理由');
-  await expect(page.locator('.organize-provider')).toHaveText('豆包建议');
+  await btn('使用 DeepSeek 分析').click();
+  await btn('使用 DeepSeek').click();
+  await expect(page.locator('.organize-row')).toContainText('DeepSeek 测试理由');
+  await expect(page.locator('.organize-provider')).toHaveText('DeepSeek 建议');
   await btn('退出整理').click();
   expect(saved).toBe(0);
   expect(remote).toBe(2);

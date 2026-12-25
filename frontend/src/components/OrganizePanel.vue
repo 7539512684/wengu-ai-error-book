@@ -8,7 +8,7 @@ import { useLayoutStore } from '../stores/layout';
 
 type Suggestion = { id: string; version: number; text: string; from: string; folder: string; reason: string };
 type Row = Suggestion & { to: string; checked: boolean; custom: boolean };
-type Plan = { items: Suggestion[]; provider: 'local' | 'doubao'; limit: number };
+type Plan = { items: Suggestion[]; provider: 'local' | 'deepseek'; limit: number };
 const props = defineProps<{ book: SubjectBook; folders: Folder[]; automatic: number }>();
 const emit = defineEmits<{
   cancel: [];
@@ -86,12 +86,12 @@ async function suggest(usingAI = false) {
         ? '同时开启 AI 数据授权，可在个人管理中撤回。'
         : 'This enables AI access. You can revoke it in Profile.';
     const consent = zh.value
-      ? '将本批题干、知识点、学科和分类名称发给豆包生成建议。不会发送答案、原图或对话。' +
+      ? '将本批题干、知识点、学科和分类名称发给 DeepSeek 生成建议。不会发送答案、原图或对话。' +
         role +
         (touched.value ? '这将替换当前未提交的建议。' : '')
-      : 'Send the questions, topics, subject and folder names in this batch to Doubao? This replaces the current suggestions. ' +
+      : 'Send the questions, topics, subject and folder names in this batch to DeepSeek? This replaces the current suggestions. ' +
         role;
-    if (!(await ask(consent, zh.value ? '使用豆包' : 'Use Doubao')) || disposed) return;
+    if (!(await ask(consent, zh.value ? '使用 DeepSeek' : 'Use DeepSeek')) || disposed) return;
   }
   message.value = '';
   stale.value = false;
@@ -107,7 +107,7 @@ async function suggest(usingAI = false) {
     );
     if (disposed) return;
     if (!result.items.length) throw Error('stale');
-    remote.value = result.provider === 'doubao';
+    remote.value = result.provider === 'deepseek';
     limit.value = result.limit;
     rows.value = result.items.map((r) => ({
       ...r,
@@ -242,7 +242,7 @@ onMounted(async () => {
     <div class="organize-banner row wrap">
       <h2 id="organize-title" class="row"><Sparkles />{{ zh ? 'AI 智能整理' : 'AI organize' }}</h2>
       <span v-if="count" class="organize-provider">
-        {{ remote ? (zh ? '豆包建议' : 'Doubao') : zh ? '本地建议' : 'Local suggestions' }}
+        {{ remote ? (zh ? 'DeepSeek 建议' : 'DeepSeek') : zh ? '本地建议' : 'Local suggestions' }}
       </span>
       <button class="link organize-close" :disabled="saving" @click="emit('cancel')">
         <X />{{ zh ? '退出整理' : 'Close' }}
@@ -272,10 +272,10 @@ onMounted(async () => {
         :disabled="loading || saving || stale"
         @click="suggest(true)"
       >
-        <Sparkles />{{ zh ? '使用豆包分析' : 'Use Doubao' }}
+        <Sparkles />{{ zh ? '使用 DeepSeek 分析' : 'Use DeepSeek' }}
       </button>
       <small v-else class="organize-remote">{{
-        zh ? '豆包未配置，使用本地规则' : 'Doubao not configured · local rules'
+        zh ? 'DeepSeek 未配置，使用本地规则' : 'DeepSeek not configured · local rules'
       }}</small>
     </div>
     <div v-else class="empty">

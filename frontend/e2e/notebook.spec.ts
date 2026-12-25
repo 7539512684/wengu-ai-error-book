@@ -91,7 +91,7 @@ test('选科后的主导航仍有胶囊，移出淡出，点击回到全部错�
   await expect(page.locator('.book-result')).toContainText('全部错题');
 });
 
-test('按当前排序跨页切换题目，保留视图和页码，标记后刷新学科掌握率', async ({ page }) => {
+test('按当前排序跨页切换题目，保留视图和页码，标记后刷新掌握状态', async ({ page }) => {
   const changes = await fixture(page);
   await button(page, '卡片视图').click();
   await page.locator('.note-cards .item').last().click();
@@ -109,7 +109,7 @@ test('按当前排序跨页切换题目，保留视图和页码，标记后刷�
   await button(page, '返回').click();
   await expect(page).toHaveURL(/order=oldest&page=2$/);
   await expect(page.locator('.note-cards .item')).toHaveCount(1);
-  await expect(page.locator('.book-result')).toContainText('10%');
+  await expect(page.locator('.note-cards .item .tag.ok')).toHaveText('已掌握');
   expect(changes).toEqual([{ version: 1, masteryLevel: 2 }]);
 });
 

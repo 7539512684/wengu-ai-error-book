@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest(
     properties = {
-        "VOLCENGINE_API_KEY=",
+        "DEEPSEEK_API_KEY=",
         "SMTP_HOST=smtp.example.test",
         "MAIL_FROM=notes@example.test",
         "APP_URL=http://localhost:3116",

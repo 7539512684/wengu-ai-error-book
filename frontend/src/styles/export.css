@@ -1,0 +1,237 @@
+/* Export preview and the standalone printable question sheet. */
+.wg .export-dialog {
+  width: min(860px, 95vw);
+}
+.wg .export-options {
+  gap: 10px 20px;
+}
+.wg .export-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.wg .export-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--action);
+}
+.wg .export-hint {
+  margin: -6px 0 0;
+  color: var(--soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.wg .export-preview {
+  background: #e9e8e2;
+  border-radius: 14px;
+  padding: 18px;
+  max-height: 46vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dark .wg .export-preview {
+  background: #131313;
+}
+.wg .export-sheet {
+  --export-ink: #1b1b19;
+  --export-soft: #5f5e57;
+  --export-rule: #dedcd4;
+  background: #fff;
+  color: var(--export-ink);
+  width: 100%;
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 32px 36px;
+  border-radius: 3px;
+  box-shadow: 0 6px 22px #0002;
+  font-family: var(--font);
+  line-height: 1.75;
+}
+.wg .export-sheet .export-doc-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 6px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--export-ink);
+}
+.wg .export-sheet .export-doc-head h2 {
+  color: var(--export-ink);
+  font-size: 22px;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.wg .export-sheet .export-doc-head small {
+  display: block;
+  margin-top: 4px;
+  color: var(--export-soft);
+  font-size: 12px;
+}
+.wg .export-sheet .export-mark {
+  color: var(--export-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+}
+.wg .export-sheet .export-item {
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--export-rule);
+}
+.wg .export-sheet .export-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.wg .export-sheet .export-item-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+  color: var(--export-soft);
+  font-size: 12.5px;
+}
+.wg .export-sheet .export-index {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 50%;
+  background: var(--export-ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.wg .export-sheet .export-item-head strong {
+  color: var(--export-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.wg .export-sheet .export-tag {
+  padding-left: 10px;
+  border-left: 1px solid var(--export-rule);
+}
+.wg .export-sheet .export-question .article {
+  color: var(--export-ink);
+  font-size: 15.5px;
+  line-height: 1.8;
+}
+.wg .export-sheet .export-image {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  margin-top: 12px;
+  border: 1px solid var(--export-rule);
+  border-radius: 8px;
+  object-fit: contain;
+}
+.wg .export-sheet .export-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--export-rule);
+}
+.wg .export-sheet .export-block > h3 {
+  margin: 0 0 8px;
+  color: var(--export-soft);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+.wg .export-sheet .export-field {
+  margin-top: 8px;
+}
+.wg .export-sheet .export-field:first-of-type {
+  margin-top: 0;
+}
+.wg .export-sheet .export-field h4 {
+  margin: 0 0 3px;
+  color: var(--export-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.wg .export-sheet .export-field .article {
+  color: var(--export-ink);
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.wg .export-sheet .solution-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg .export-sheet .solution-steps li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.wg .export-sheet .solution-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: #f0efea;
+  color: var(--export-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+.wg .export-sheet .solution-steps .article {
+  color: var(--export-ink);
+  font-size: 14.5px;
+  line-height: 1.78;
+}
+.wg .export-sheet .katex-display {
+  margin: 10px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 14mm;
+  }
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .wg {
+    min-height: 0 !important;
+    background: #fff !important;
+  }
+  .wg .export-sheet {
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .wg .export-sheet .export-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .wg .export-sheet .export-image {
+    max-height: 110mm;
+    break-inside: avoid;
+  }
+  .wg .export-sheet .export-doc-head {
+    break-after: avoid;
+  }
+}

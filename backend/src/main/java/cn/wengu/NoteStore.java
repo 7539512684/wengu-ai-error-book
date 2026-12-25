@@ -51,6 +51,61 @@ class NoteStore {
             .orElseThrow(ApiError::missing);
     }
 
+    List<ObjectNode> saved(String student, List<String> ids) {
+        if (ids.isEmpty()) return List.of();
+        String placeholders = String.join(",", Collections.nCopies(ids.size(), "?"));
+        List<Object> args = new ArrayList<>();
+        args.add(student);
+        args.addAll(ids);
+        var rows = db.query(
+            """
+            SELECT n.*, (SELECT f.name FROM note_folders f WHERE f.note_id=n.id) AS folder,
+                (SELECT COUNT(*) FROM review_records r
+                WHERE r.note_id=n.id AND r.reviewed_at IS NOT NULL) AS review_count,
+                (SELECT MAX(r.reviewed_at) FROM review_records r WHERE r.note_id=n.id) AS last_review
+            FROM notes n WHERE n.student_id=? AND n.draft=0 AND n.id IN (%s)
+            """.formatted(placeholders),
+            (rs, i) -> row(rs, i),
+            args.toArray()
+        );
+        Map<String, ObjectNode> found = new HashMap<>();
+        rows.forEach(note -> found.put(note.get("id").asText(), note));
+        return ids.stream().map(found::get).filter(Objects::nonNull).toList();
+    }
+
+    String svgAnimation(String student, String id, String lang) {
+        return db
+            .query(
+                """
+                SELECT a.svg FROM note_svg_animations a
+                JOIN notes n ON n.id=a.note_id
+                WHERE a.note_id=? AND a.lang=? AND n.student_id=?
+                """,
+                (rs, i) -> rs.getString(1),
+                id, lang, student
+            )
+            .stream()
+            .findFirst()
+            .orElse(null);
+    }
+
+    void saveSvgAnimation(String student, String id, String lang, String svg, long now) {
+        Integer owned = db.queryForObject(
+            "SELECT COUNT(*) FROM notes WHERE id=? AND student_id=?",
+            Integer.class,
+            id, student
+        );
+        if (owned == null || owned == 0) throw ApiError.missing();
+        db.update(
+            """
+            INSERT INTO note_svg_animations(note_id, lang, svg, created_at)
+            VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE svg=VALUES(svg), created_at=VALUES(created_at)
+            """,
+            id, lang, svg, now
+        );
+    }
+
     private ObjectNode row(ResultSet r, int i) throws SQLException {
         ObjectNode n = mapper.createObjectNode();
         n.put("id", r.getString("id"))
@@ -178,6 +233,8 @@ class NoteStore {
             body.path("version").asInt()
         );
         if (rows == 0) throw ApiError.stale();
+        // The stored animation explains the previous content; drop it so the next open regenerates.
+        db.update("DELETE FROM note_svg_animations WHERE note_id=?", id);
         assignFolder(student, id, body, false);
         return get(student, id);
     }

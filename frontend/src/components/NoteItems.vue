@@ -61,7 +61,7 @@ function dateLabel(item: Entry) {
       v-for="item in items"
       :key="item.id"
       class="item"
-      :class="{ 'studio-row': !!folders, picked: picks?.has(item.id) }"
+      :class="{ 'studio-row': !!folders || batch, picked: picks?.has(item.id) }"
       :draggable="folders ? true : undefined"
       @dragstart="start($event, item)"
       @dragend="emit('end')"
@@ -76,7 +76,7 @@ function dateLabel(item: Entry) {
     >
       <span class="subject-icon"
         ><component
-          v-if="folders"
+          v-if="folders || batch"
           :is="batch ? (picks?.has(item.id) ? SquareCheck : Square) : GripVertical"
         /><i v-else></i
         ><span :title="folders ? item.folder || t.unfiled : subjectName(item.subject)">{{

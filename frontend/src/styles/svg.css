@@ -1,0 +1,237 @@
+/* “错题 SVG”AI 动画讲解弹层（SvgAnimation.vue）。选择器统一限定在 .wg 下，避免影响全局。 */
+.wg .svg-dialog {
+  width: min(880px, 95vw);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wg .svg-dialog .modal-body {
+  gap: 12px;
+}
+
+/* 生成中 / 首次加载 */
+.wg .svg-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 320px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.wg .svg-loading svg.lucide {
+  width: 30px;
+  height: 30px;
+  color: var(--action);
+  stroke-width: 1.8;
+}
+.wg .svg-spin {
+  animation: svg-spin 1s linear infinite;
+}
+@keyframes svg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wg .svg-loading-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wg-text);
+}
+.wg .svg-loading-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--wg-text-muted);
+}
+
+/* 空态：还没有动画（未生成 / 授权被拒 / 生成失败 / 无缓存且请求失败） */
+.wg .svg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 260px;
+  padding: 44px 24px;
+  text-align: center;
+  background: var(--wg-surface-soft);
+  border: 1px dashed var(--wg-border-strong);
+  border-radius: var(--radius-panel);
+}
+.wg .svg-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--wg-accent);
+  color: var(--wg-accent-text);
+}
+.wg .svg-empty-icon svg.lucide {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.6;
+}
+.wg .svg-empty-text {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--wg-text-secondary);
+}
+
+/* 画幅：8/5 白底画布；SVG 由 iframe 内的文档铺满 */
+.wg .svg-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  background: #fff;
+  border: 1px solid var(--wg-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--wg-shadow-panel);
+  overflow: hidden;
+}
+.wg .svg-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+/* 没有 SMIL 动画时的静态提示 */
+.wg .svg-static {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  background: var(--wg-warning-bg, var(--shade));
+  color: var(--wg-warning-text, var(--soft));
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 播放控件栏 */
+.wg .svg-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.wg .svg-controls button {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick);
+}
+.wg .svg-controls button:not(:disabled):hover {
+  background: var(--wash);
+  border-color: var(--field-edge);
+  color: var(--ink);
+}
+.wg .svg-controls .svg-play {
+  background: var(--action);
+  border-color: var(--action);
+  color: #fff;
+}
+.wg .svg-controls .svg-play:not(:disabled):hover {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+  color: #fff;
+}
+.wg .svg-controls button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+.wg .svg-range {
+  flex: 1 1 160px;
+  width: auto;
+  min-width: 96px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+.wg .svg-range:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+.wg .svg-time {
+  flex: none;
+  min-width: 82px;
+  text-align: center;
+  white-space: nowrap;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+
+/* 全屏：只把画幅铺满，隐藏控件；按 Esc 退出 */
+.wg .svg-stage:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wg .svg-stage:fullscreen .svg-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.wg .svg-stage:fullscreen::backdrop {
+  background: #fff;
+}
+
+/* 小屏：播放/重播/全屏一行，进度条与时间换到下一行，拖动空间不被按钮挤压 */
+@media (max-width: 560px) {
+  .wg .svg-dialog .modal-body {
+    padding: 14px 16px 18px;
+  }
+  .wg .svg-controls {
+    gap: 8px;
+  }
+  .wg .svg-controls .svg-fullscreen {
+    margin-left: auto;
+    order: 7;
+  }
+  .wg .svg-range {
+    flex: 1 1 100%;
+    order: 5;
+  }
+  .wg .svg-time {
+    order: 6;
+    min-width: 0;
+    text-align: left;
+  }
+  .wg .svg-loading {
+    min-height: 220px;
+    padding: 24px 8px;
+  }
+  .wg .svg-empty {
+    min-height: 200px;
+    padding: 32px 16px;
+  }
+}

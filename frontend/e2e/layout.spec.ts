@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
     name: '林小满',
     email: 'lin@example.test',
     stage: '高中',
+    enrollment: '',
     theme: 'system',
     lang: 'zh',
     aiConsent: false,
@@ -350,6 +351,67 @@ test('深浅主题、跟随系统与登录页固定浅色版式', async ({ page 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('用户协议');
   await page.locator('.legal-top').getByRole('link', { name: '返回登录' }).click();
   await expect(page.getByRole('link', { name: '立即注册' })).toBeVisible();
+});
+
+test('个人管理可在头像右下角切换头像，并在编辑资料中保存入学时间', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: '个人管理' }).click();
+  const avatar = page.locator('.avatar.big');
+  const change = page.getByRole('button', { name: '切换头像' });
+  const avatarBox = await avatar.boundingBox();
+  const changeBox = await change.boundingBox();
+  expect(avatarBox).not.toBeNull();
+  expect(changeBox).not.toBeNull();
+  expect(changeBox!.x).toBeGreaterThan(avatarBox!.x + avatarBox!.width / 2);
+  expect(changeBox!.y).toBeGreaterThan(avatarBox!.y + avatarBox!.height / 2);
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#3a8f99';
+    context.fillRect(0, 0, 64, 64);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await page
+    .locator('.avatar-input')
+    .setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await expect(avatar.locator('img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  await page.getByRole('button', { name: '编辑资料' }).click();
+  await page.getByLabel('入学时间').fill('2023年9月');
+  await page.getByRole('button', { name: '确认保存' }).click();
+  await expect(page.locator('#profile')).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: '编辑资料' }).click();
+  await expect(page.getByLabel('入学时间')).toHaveValue('2023年9月');
+});
+
+test('个人管理在 AI 数据授权下方提供 Github 仓库入口', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: '个人管理' }).click();
+  const rows = page.locator('.settings .setting');
+  const consent = rows.filter({ hasText: 'AI 数据授权' });
+  const about = rows.filter({ hasText: '关于' });
+  await expect(consent).toHaveCount(1);
+  await expect(about).toHaveCount(1);
+  await expect(about).toContainText('Github仓库');
+  const link = about.getByRole('link', { name: 'Github仓库' });
+  await expect(link).toHaveAttribute('href', 'https://github.com/7539512684/wengu-ai-error-book');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  const boxes = await Promise.all(
+    [consent, about].map(async (row) => {
+      const [label, control] = await Promise.all([
+        row.locator(':scope > span, :scope > div').first().boundingBox(),
+        row.locator(':scope > a, :scope > input, :scope > button').first().boundingBox(),
+      ]);
+      return { row: (await row.boundingBox())!, label: label!, control: control! };
+    }),
+  );
+  for (const box of boxes) {
+    expect(box.control.x).toBeGreaterThan(box.label.x + 40);
+    expect(box.control.x + box.control.width).toBeGreaterThan(box.row.x + box.row.width - 2);
+  }
 });
 
 test('桌面窄窗口、小温与英文布局不会横向溢出', async ({ page }) => {
