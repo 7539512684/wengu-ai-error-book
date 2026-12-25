@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   BarChart3,
@@ -22,17 +22,27 @@ const route = useRoute(),
   router = useRouter();
 const today = localDate(),
   since = (n: number) => localDate(Date.now() - (n - 1) * 86400000);
-const from = String(route.query.from || since(7)),
-  to = String(route.query.to || today);
-const custom = ref(to !== today || ![since(7), since(30)].includes(from));
-const start = ref(from),
-  end = ref(to),
+const from = computed(() => String(route.query.from || since(30)));
+const to = computed(() => String(route.query.to || today));
+const custom = ref(to.value !== today || ![since(7), since(30)].includes(from.value));
+const start = ref(from.value),
+  end = ref(to.value),
   error = ref(''),
   validation = ref(''),
   data = ref<Stats>();
-const controller = new AbortController();
-const { trend, ring, bars } = useStatsCharts(data);
+let controller: AbortController | undefined;
+let entryTimer: number | undefined;
+let chartTimer: number | undefined;
+let frame = 0;
+let numbersAnimated = false;
+const entrance = ref(false);
+const chartIntro = ref(false);
+const activeSubject = ref<number | null>(null);
+const shown = ref([0, 0, 0, 0]);
+const { trend, ring, bars } = useStatsCharts(data, chartIntro);
 const rangeLabel = computed(() => {
+  const a = from.value,
+    b = to.value;
   const format = (d: string) =>
     new Date(d).toLocaleDateString(lang.value === 'zh' ? 'zh-CN' : 'en-US', {
       month: 'short',
@@ -40,7 +50,7 @@ const rangeLabel = computed(() => {
       year: d.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
       timeZone: 'UTC',
     });
-  return from === to ? format(to) : format(from) + ' — ' + format(to);
+  return a === b ? format(b) : format(a) + ' — ' + format(b);
 });
 function change(a: string, b: string, exact = false) {
   if (!a || !b || a > b || Date.parse(b) - Date.parse(a) > 365 * 86400000) {
@@ -51,26 +61,91 @@ function change(a: string, b: string, exact = false) {
   custom.value = exact;
   start.value = a;
   end.value = b;
-  if (from !== a || to !== b) router.replace({ path: '/stats', query: { from: a, to: b } });
-}
-async function load() {
-  error.value = '';
-  try {
-    data.value = await api<Stats>(
-      '/stats?' + new URLSearchParams({ from, to }),
-      'GET',
-      undefined,
-      controller.signal,
-    );
-  } catch (e) {
-    if (!controller.signal.aborted) error.value = failure(e);
+  if (from.value !== a || to.value !== b) {
+    router.replace({ path: '/stats', query: { from: a, to: b } });
   }
 }
-onMounted(load);
-onBeforeUnmount(() => controller.abort());
+function playEntrance() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    entrance.value = false;
+    chartIntro.value = false;
+    return;
+  }
+  entrance.value = true;
+  chartIntro.value = true;
+  window.clearTimeout(entryTimer);
+  entryTimer = window.setTimeout(() => (entrance.value = false), 1400);
+  nextTick(() => {
+    window.clearTimeout(chartTimer);
+    chartTimer = window.setTimeout(() => (chartIntro.value = false), 160);
+  });
+}
+async function load(replay = false) {
+  controller?.abort();
+  const ctrl = new AbortController();
+  controller = ctrl;
+  error.value = '';
+  try {
+    const next = await api<Stats>(
+      '/stats?' + new URLSearchParams({ from: from.value, to: to.value }),
+      'GET',
+      undefined,
+      ctrl.signal,
+    );
+    if (ctrl.signal.aborted) return;
+    if (replay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      numbersAnimated = false;
+      shown.value = [0, 0, 0, 0];
+    }
+    data.value = next;
+    activeSubject.value = null;
+    if (replay) {
+      playEntrance();
+    } else {
+      window.clearTimeout(entryTimer);
+      chartIntro.value = false;
+      entrance.value = false;
+    }
+  } catch (e) {
+    if (!ctrl.signal.aborted) error.value = failure(e);
+  }
+}
+watch(
+  [() => route.query.from, () => route.query.to],
+  () => {
+    custom.value = to.value !== today || ![since(7), since(30)].includes(from.value);
+    start.value = from.value;
+    end.value = to.value;
+    load(true);
+  },
+  { immediate: true },
+);
+function replaySamePageLink(e: MouseEvent) {
+  if (route.name !== 'stats' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const anchor = (e.target as Element | null)?.closest?.('a[href]');
+  const href = anchor?.getAttribute('href');
+  if (!href) return;
+  const target = router.resolve(href.startsWith('#') ? href.slice(1) : href);
+  if (target.name === 'stats' && target.fullPath === route.fullPath) {
+    window.setTimeout(() => {
+      if (route.name === 'stats') load(true);
+    });
+  }
+}
+onMounted(() => document.addEventListener('click', replaySamePageLink));
+onBeforeUnmount(() => {
+  controller?.abort();
+  document.removeEventListener('click', replaySamePageLink);
+  window.clearTimeout(entryTimer);
+  window.clearTimeout(chartTimer);
+  cancelAnimationFrame(frame);
+});
 const link = (key = '', value = '') => ({
   path: '/notebooks',
-  query: key === 'day' ? { from: value, to: value } : { from, to, ...(key ? { [key]: value } : {}) },
+  query:
+    key === 'day'
+      ? { from: value, to: value }
+      : { from: from.value, to: to.value, ...(key ? { [key]: value } : {}) },
 });
 function visit(key: string, value?: string) {
   if (value) router.push(link(key, value));
@@ -97,6 +172,36 @@ const cards = computed(() => {
     { label: t.value.rate, value: ratio(mastered, total), icon: Target, theme: 'rate', to: null },
   ];
 });
+function hoverSubject(index: number | null) {
+  activeSubject.value = index;
+}
+watch(
+  () => (data.value ? cards.value.map((card) => card.value) : null),
+  (targets) => {
+    cancelAnimationFrame(frame);
+    if (!targets) {
+      shown.value = [0, 0, 0, 0];
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      shown.value = targets;
+      numbersAnimated = true;
+      return;
+    }
+    const start = shown.value.slice();
+    const duration = numbersAnimated ? 350 : 600;
+    numbersAnimated = true;
+    const began = performance.now();
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - began) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      shown.value = targets.map((target, i) => Math.round(start[i] + (target - start[i]) * eased));
+      if (progress < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  },
+  { immediate: true },
+);
 </script>
 <template>
   <div class="stats-page">
@@ -138,7 +243,7 @@ const cards = computed(() => {
       }}</small>
     </form>
     <div v-if="error" class="panel stack empty">
-      <span role="alert">{{ error }}</span><button class="link" @click="load"><RefreshCw />{{ t.retry }}</button>
+      <span role="alert">{{ error }}</span><button class="link" @click="load()"><RefreshCw />{{ t.retry }}</button>
     </div>
     <div class="stats-loading" v-else-if="!data" role="status" :aria-label="t.loading">
       <div v-for="i in 7" :key="i" class="panel"></div>
@@ -154,10 +259,10 @@ const cards = computed(() => {
           <button class="primary" @click="open('edit')">{{ t.add }}<ChevronRight /></button>
         </div>
       </section>
-      <div v-else class="stats">
+      <div v-else class="stats" :class="{ 'stats-enter': entrance }">
         <div class="metric-grid wide" :aria-label="t.practice.measure">
           <component
-            v-for="card in cards"
+            v-for="(card, i) in cards"
             :is="card.to ? 'RouterLink' : 'div'"
             :key="card.theme"
             :to="card.to || undefined"
@@ -166,7 +271,7 @@ const cards = computed(() => {
           >
             <span class="metric-icon"><component :is="card.icon" /></span>
             <div>
-              <small>{{ card.label }}</small><strong>{{ card.value }}<span v-if="!card.to">%</span></strong>
+              <small>{{ card.label }}</small><strong>{{ shown[i] }}<span v-if="!card.to">%</span></strong>
             </div>
           </component>
         </div>
@@ -183,14 +288,24 @@ const cards = computed(() => {
               <Chart
                 :options="ring"
                 :label="t.distribution"
+                :active-index="activeSubject"
                 @pick="(i) => visit('subject', data?.subjects[i]?.name)"
+                @hover="hoverSubject"
               />
               <div class="ring-label">
-                <strong>{{ data.total }}</strong><small>{{ t.recorded }}</small>
+                <strong>{{ shown[0] }}</strong><small>{{ t.recorded }}</small>
               </div>
             </div>
             <div class="legend">
-              <RouterLink v-for="s in data.subjects" :key="s.name" :to="link('subject', s.name)">
+              <RouterLink
+                v-for="(s, i) in data.subjects"
+                :key="s.name"
+                :to="link('subject', s.name)"
+                :class="{ active: activeSubject === i }"
+                :style="`--row:${i}`"
+                @mouseenter="hoverSubject(i)"
+                @mouseleave="hoverSubject(null)"
+              >
                 <i :style="{ background: covers.accent(s.name) }"></i><span>{{ subjectName(s.name) }}</span
                 ><b>{{ s.count }}</b
                 ><small>{{ ((100 * s.count) / data.total).toFixed(1) }}%</small>
@@ -212,7 +327,13 @@ const cards = computed(() => {
         <section class="panel stat-block">
           <h2>{{ t.status }}</h2>
           <div class="metric-list">
-            <RouterLink v-for="s in data.subjects" :key="s.name" class="mastery-row" :to="link('subject', s.name)">
+            <RouterLink
+              v-for="(s, i) in data.subjects"
+              :key="s.name"
+              class="mastery-row"
+              :to="link('subject', s.name)"
+              :style="`--row:${i}`"
+            >
               <span>{{ subjectName(s.name) }}</span>
               <span class="mastery-track"
                 ><span
@@ -232,6 +353,7 @@ const cards = computed(() => {
               :key="tag.name"
               class="topic-row"
               :to="link('tag', tag.name)"
+              :style="`--row:${i}`"
             >
               <b>{{ i + 1 }}</b><span>{{ tag.name }}</span
               ><small>{{ tag.count }} {{ t.unit }}</small

@@ -117,19 +117,37 @@ test('开合书时列表宽度变化，封面和三张内页仍会翻转', async
   await expect(front).toBeVisible();
 });
 
-test('侧栏「添加错题」展开两个入口并保留原有业务逻辑', async ({ page }) => {
+test('侧栏「添加错题」悬浮展开右侧胶囊，点击固定并保留原有业务逻辑', async ({ page }) => {
   const calls = await install(page);
-  await page.locator('.rail-add').click();
+  const add = page.locator('.rail-add');
+  const surface = page.locator('.add-flyout .fly-surface');
   const menu = page.locator('.add-menu');
+  await add.hover();
+  await expect(menu).toBeVisible();
   await expect(menu.getByRole('menuitem')).toHaveCount(2);
   await expect(menu).toContainText('智能解析');
   await expect(menu).toContainText('直接录入');
+  const addBox = (await add.boundingBox())!;
+  const surfaceBox = (await surface.boundingBox())!;
+  expect(surfaceBox.x).toBeGreaterThan(addBox.x + addBox.width);
+  expect(surfaceBox.y).toBeCloseTo(addBox.y, 0);
+  await menu.hover();
+  await expect(menu).toBeVisible();
+  await page.mouse.move(1000, 600);
+  await expect(menu).toBeHidden();
+  await add.click();
+  await expect(menu).toBeVisible();
+  await page.mouse.move(1000, 600);
+  await expect(menu).toBeVisible();
+  await add.click();
+  await expect(menu).toHaveCount(0);
+  await add.click();
   await menu.getByRole('menuitem', { name: /直接录入/ }).click();
   await expect(menu).toHaveCount(0);
   await expect(page.locator('#note-editor')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#note-editor')).toHaveCount(0);
-  await page.locator('.rail-add').click();
+  await add.click();
   await menu.getByRole('menuitem', { name: /智能解析/ }).click();
   await expect(page.locator('dialog[open]')).toBeVisible();
   await page.keyboard.press('Escape');

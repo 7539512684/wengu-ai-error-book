@@ -4,7 +4,7 @@ import { causeName, subjectName, t } from './state';
 import type { Stats } from './model';
 import { useCovers } from './stores/covers';
 
-export function useStatsCharts(data: Ref<Stats | undefined>) {
+export function useStatsCharts(data: Ref<Stats | undefined>, chartIntro: Ref<boolean>) {
   const layout = useLayoutStore();
   const covers = useCovers();
   const colors = computed(() =>
@@ -19,9 +19,11 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
   }));
   const trend = computed(() => {
     const c = colors.value,
-      days = data.value?.days || [];
+      days = data.value?.days || [],
+      fromZero = chartIntro.value;
     const compact = days.length > 12;
     return {
+      animationDurationUpdate: 700,
       grid: { left: 31, top: 32, bottom: 33, right: 24 },
       xAxis: {
         ...axis.value,
@@ -29,6 +31,14 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
         boundaryGap: days.length === 1,
         data: days.map((d) => d.name.slice(5).replace('-', '/')),
         axisLabel: { ...axis.value.axisLabel, hideOverlap: true },
+      },
+      tooltip: {
+        trigger: 'item',
+        renderMode: 'richText',
+        formatter: (params: { dataIndex: number }) => {
+          const day = days[params.dataIndex];
+          return day ? `${day.name} · ${t.value.trend}：${day.count}` : '';
+        },
       },
       yAxis: {
         ...axis.value,
@@ -41,7 +51,7 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
         {
           type: 'line',
           name: t.value.trend,
-          data: days.map((d) => d.count),
+          data: days.map((d) => (fromZero ? 0 : d.count)),
           symbol: 'circle',
           symbolSize: compact ? 7 : 11,
           showAllSymbol: days.length <= 35,
@@ -62,7 +72,11 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
               ],
             },
           },
-          emphasis: { scale: 1.4 },
+          emphasis: {
+            scale: 1.4,
+            lineStyle: { color: c.ink, width: 3.4 },
+            itemStyle: { borderColor: c.ink, borderWidth: 4 },
+          },
           cursor: 'default',
           color: c.line,
         },
@@ -70,12 +84,19 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
     };
   });
   const ring = computed(() => ({
+    animation: !chartIntro.value && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    animationDuration: 650,
+    animationDurationUpdate: 350,
     series: [
       {
         type: 'pie',
         radius: ['67%', '92%'],
+        startAngle: 90,
         label: { show: false },
         padAngle: 1.8,
+        selectedMode: false,
+        cursor: 'pointer',
+        emphasis: { scale: true, scaleSize: 4 },
         data: data.value?.subjects.map((s) => ({
           name: subjectName(s.name),
           value: s.count,
@@ -85,8 +106,10 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
     ],
   }));
   const bars = computed(() => {
-    const c = colors.value;
+    const c = colors.value,
+      fromZero = chartIntro.value;
     return {
+      animationDurationUpdate: 650,
       grid: { left: 2, right: 33, top: 2, bottom: 2, containLabel: true },
       xAxis: { type: 'value', show: false },
       yAxis: {
@@ -100,7 +123,8 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
         {
           type: 'bar',
           name: t.value.category,
-          data: data.value?.causes.map((r) => r.count),
+          data: data.value?.causes.map((r) => (fromZero ? 0 : r.count)),
+          animationDelay: (index: number) => index * 50,
           barMaxWidth: 14,
           showBackground: true,
           backgroundStyle: { color: c.bg, borderRadius: 7 },
@@ -119,6 +143,8 @@ export function useStatsCharts(data: Ref<Stats | undefined>) {
             },
           },
           label: { show: true, position: 'right', distance: 10, color: c.ink, fontWeight: 600 },
+          emphasis: { itemStyle: { opacity: 0.85 }, label: { color: c.line, fontWeight: 700 } },
+          cursor: 'pointer',
         },
       ],
     };

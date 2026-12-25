@@ -150,6 +150,11 @@
   height: 100%;
   margin-top: 0;
 }
+@property --wg-ring-reveal {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
 .wg .ring-label {
   position: absolute;
   inset: 0;
@@ -355,4 +360,194 @@
   }
 }
 
+/* 交互反馈：只给可点击元素手型，位移最多 2px，箭头最多 3px。 */
+.wg .period-tabs .tab:not(.on):hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.wg .period-tabs .tab:active {
+  transform: scale(0.97);
+  transition-duration: 120ms;
+}
+.wg .metric-grid a.metric {
+  cursor: pointer;
+  transition:
+    background-color var(--wg-dur-hover) var(--wg-ease-out),
+    color var(--wg-dur-hover) var(--wg-ease-out),
+    border-color var(--wg-dur-hover) var(--wg-ease-out),
+    transform var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .metric-grid a.metric:hover,
+.wg .metric-grid a.metric:focus-visible {
+  background: var(--shade);
+  color: var(--brand);
+  transform: translateY(-2px);
+}
+.wg .metric-icon {
+  transition: background-color var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .metric-grid a.metric:hover .metric-icon,
+.wg .metric-grid a.metric:focus-visible .metric-icon {
+  background: color-mix(in srgb, var(--wash) 92%, #000);
+}
+.wg .metric-grid a.metric:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 100ms;
+}
+.wg .legend a {
+  border-radius: 8px;
+  transition:
+    background-color var(--wg-dur-hover) var(--wg-ease-out),
+    color var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .legend a:hover,
+.wg .legend a.active,
+.wg .legend a:focus-visible {
+  background: var(--hover);
+  color: var(--brand);
+}
+.wg .metric-list a {
+  border-radius: 8px;
+  transition:
+    background-color var(--wg-dur-hover) var(--wg-ease-out),
+    color var(--wg-dur-hover) var(--wg-ease-out),
+    transform var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .metric-list a:hover,
+.wg .metric-list a:focus-visible {
+  background: var(--hover);
+  color: var(--brand);
+}
+.wg .metric-list a:active {
+  transform: scale(0.995);
+  transition-duration: 100ms;
+}
+.wg .mastery-track span {
+  transition:
+    width 350ms var(--wg-ease-out),
+    filter var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .mastery-row:hover .mastery-track span,
+.wg .mastery-row:focus-visible .mastery-track span {
+  filter: brightness(1.1);
+}
+.wg .mastery-row:hover b,
+.wg .mastery-row:focus-visible b {
+  color: var(--brand);
+  font-weight: 700;
+}
+.wg .topic-row .lucide {
+  transition: transform var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .topic-row:hover .lucide,
+.wg .topic-row:focus-visible .lucide {
+  transform: translateX(3px);
+}
+.wg .topic-row b {
+  transition:
+    filter var(--wg-dur-hover) var(--wg-ease-out),
+    color var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .topic-row:hover b,
+.wg .topic-row:focus-visible b {
+  color: var(--ink);
+  filter: brightness(0.92);
+}
+.wg .review-advice {
+  border: 1px solid transparent;
+  transition:
+    background-color var(--wg-dur-hover) var(--wg-ease-out),
+    border-color var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .review-advice:hover {
+  background: var(--wg-surface-soft);
+  border-color: var(--wg-border);
+}
+.wg .review-advice :is(a, button) .lucide {
+  transition: transform var(--wg-dur-hover) var(--wg-ease-out);
+}
+.wg .review-advice :is(a, button):hover .lucide,
+.wg .review-advice :is(a, button):focus-visible .lucide {
+  transform: translateX(3px);
+}
 
+/* 首次进入统计页的一次性入场；切换时间范围不重新触发。 */
+@media (prefers-reduced-motion: no-preference) {
+  .wg .stats-enter > .metric-grid {
+    animation: wg-fade-in 320ms var(--wg-ease-out) backwards;
+  }
+  .wg .stats-enter .metric {
+    animation: wg-fade-up 420ms var(--wg-ease-out) backwards;
+  }
+  .wg .stats-enter .metric:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .wg .stats-enter .metric:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .wg .stats-enter .metric:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .wg .stats-enter > :nth-child(n + 2) {
+    animation: wg-fade-up 420ms var(--wg-ease-out) backwards;
+  }
+  .wg .stats-enter > :nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .wg .stats-enter > :nth-child(3) {
+    animation-delay: 180ms;
+  }
+  .wg .stats-enter > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+  .wg .stats-enter > :nth-child(6) {
+    animation-delay: 320ms;
+  }
+  .wg .stats-enter > :nth-child(7) {
+    animation-delay: 380ms;
+  }
+  .wg .stats-enter > .review-advice {
+    animation-name: wg-fade-in;
+    animation-delay: 560ms;
+  }
+  .wg .stats-enter .legend a,
+  .wg .stats-enter .metric-list a {
+    animation: wg-fade-up 380ms var(--wg-ease-out) backwards;
+    animation-delay: calc(120ms + var(--row, 0) * 40ms);
+  }
+  .wg .stats-enter .mastery-track span {
+    transform-origin: left center;
+    animation: wg-fill 550ms var(--wg-ease-out) backwards;
+    animation-delay: calc(160ms + var(--row, 0) * 40ms);
+  }
+  .wg .stats-enter .ring .graph {
+    --wg-ring-reveal: 360deg;
+    -webkit-mask-image: conic-gradient(#000 0deg var(--wg-ring-reveal), transparent var(--wg-ring-reveal) 360deg);
+    mask-image: conic-gradient(#000 0deg var(--wg-ring-reveal), transparent var(--wg-ring-reveal) 360deg);
+    animation: wg-ring-sweep 900ms var(--wg-ease-out) 120ms backwards;
+  }
+  @keyframes wg-ring-sweep {
+    from {
+      --wg-ring-reveal: 0deg;
+    }
+    to {
+      --wg-ring-reveal: 360deg;
+    }
+  }
+  @keyframes wg-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes wg-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes wg-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}

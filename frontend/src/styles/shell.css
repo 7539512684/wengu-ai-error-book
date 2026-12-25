@@ -160,70 +160,6 @@
 .wg .rail-add[aria-expanded='true'] {
   background: var(--wg-accent-hover);
 }
-.wg .add-menu {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 8px);
-  left: 0;
-  width: 276px;
-  padding: 6px;
-  border-radius: 14px;
-  border: 1px solid var(--wg-border);
-  background: var(--wg-surface);
-  color: var(--wg-text);
-  box-shadow: var(--wg-shadow-menu);
-  white-space: normal;
-  text-align: left;
-}
-.wg .add-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  padding: 9px 10px;
-  border-radius: 10px;
-  text-align: left;
-  color: var(--wg-text);
-}
-.wg .add-menu-item:hover,
-.wg .add-menu-item:focus-visible {
-  background: var(--wg-surface-soft);
-}
-.wg .add-menu-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--wg-accent);
-  color: var(--wg-accent-text);
-}
-.wg .add-menu-icon.direct {
-  background: var(--wg-direct-bg);
-  color: var(--wg-direct-ink);
-}
-.wg .add-menu-icon .lucide {
-  width: 18px;
-  height: 18px;
-  stroke-width: 1.8;
-}
-.wg .add-menu-copy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.wg .add-menu-copy b {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.wg .add-menu-copy small {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--wg-text-muted);
-  white-space: normal;
-}
 .add-pop-enter-active,
 .add-pop-leave-active {
   transition:
@@ -368,10 +304,6 @@
 }
 .wg .mini .rail-add span {
   display: none;
-}
-.wg .mini .add-menu {
-  top: 0;
-  left: calc(100% + 10px);
 }
 .wg .mini .rail-footer {
   flex-direction: column;

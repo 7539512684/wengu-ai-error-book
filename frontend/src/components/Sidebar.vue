@@ -61,40 +61,89 @@ const links = computed(
     ] as const,
 );
 
-// 添加错题：一个入口展开「智能解析 / 直接录入」，两者仍走原有上传与空白表单逻辑。
+// 添加错题：悬浮展开右侧胶囊，点击按钮固定菜单；两项仍走原有上传与空白表单逻辑。
 const menuOpen = ref(false);
+const menuPinned = ref(false);
 const addWrap = ref<HTMLElement>();
+const addEnterDelay = 130,
+  addLeaveDelay = 160;
+let addJob: number | undefined;
 function create(kind: 'photo' | 'edit') {
   const subject = String(route.query.subject || '');
   const folder = route.query.unfiled === '1' ? '' : String(route.query.folder || '') || null;
   open(kind, subject ? { subject, folder } : {});
 }
-function pick(kind: 'photo' | 'edit') {
+function cancelAdd() {
+  window.clearTimeout(addJob);
+}
+function closeAdd() {
+  cancelAdd();
   menuOpen.value = false;
+  menuPinned.value = false;
+}
+function showAdd() {
+  cancelAdd();
+  if (!addWrap.value || document.querySelector('dialog[open]')) return;
+  menuOpen.value = true;
+}
+function enterAdd(e: PointerEvent) {
+  if (e.pointerType === 'touch' || menuPinned.value) return;
+  cancelAdd();
+  if (!menuOpen.value) addJob = window.setTimeout(showAdd, addEnterDelay);
+}
+function stayAdd() {
+  if (!menuOpen.value) return;
+  cancelAdd();
+}
+function leaveAdd() {
+  if (menuPinned.value || addWrap.value?.contains(document.activeElement)) return;
+  cancelAdd();
+  addJob = window.setTimeout(closeAdd, addLeaveDelay);
+}
+function toggleAdd() {
+  if (!menuOpen.value) {
+    showAdd();
+    if (menuOpen.value) menuPinned.value = true;
+    return;
+  }
+  if (menuPinned.value) {
+    closeAdd();
+    return;
+  }
+  cancelAdd();
+  menuPinned.value = true;
+}
+function pick(kind: 'photo' | 'edit') {
+  closeAdd();
   create(kind);
 }
 function outsideAdd(e: Event) {
-  if (menuOpen.value && e.target instanceof Node && !addWrap.value?.contains(e.target)) menuOpen.value = false;
+  if (menuOpen.value && e.target instanceof Node && !addWrap.value?.contains(e.target)) closeAdd();
 }
 function escapeAdd(e: KeyboardEvent) {
   if (e.key === 'Escape' && menuOpen.value) {
     e.preventDefault();
-    menuOpen.value = false;
+    const inside = addWrap.value?.contains(document.activeElement);
+    closeAdd();
+    if (inside) addWrap.value?.querySelector<HTMLElement>('.rail-add')?.focus({ preventScroll: true });
   }
 }
 watch(
   () => route.fullPath,
   () => {
-    menuOpen.value = false;
+    closeAdd();
   },
 );
 onMounted(() => {
   document.addEventListener('pointerdown', outsideAdd, true);
+  document.addEventListener('focusin', outsideAdd);
   document.addEventListener('keydown', escapeAdd);
 });
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', outsideAdd, true);
+  document.removeEventListener('focusin', outsideAdd);
   document.removeEventListener('keydown', escapeAdd);
+  cancelAdd();
 });
 </script>
 <template>
@@ -124,32 +173,39 @@ onBeforeUnmount(() => {
         <PanelLeft />
       </button>
     </div>
-    <div ref="addWrap" class="rail-add-wrap">
+    <div
+      ref="addWrap"
+      class="rail-add-wrap"
+      @pointerenter="enterAdd"
+      @pointerleave="leaveAdd"
+      @pointermove="stayAdd"
+    >
       <button
         class="rail-add"
         type="button"
         aria-haspopup="menu"
         :aria-expanded="menuOpen"
+        :aria-controls="menuOpen ? 'add-menu' : undefined"
         :aria-label="t.addQuestion"
         :title="t.addQuestion"
-        @click="menuOpen = !menuOpen"
+        @click="toggleAdd"
       >
         <Plus aria-hidden="true" /><span>{{ t.addQuestion }}</span>
       </button>
-      <Transition name="add-pop">
-        <div v-if="menuOpen" class="add-menu" role="menu" :aria-label="t.addQuestion">
-          <button class="add-menu-item" type="button" role="menuitem" @click="pick('photo')">
-            <span class="add-menu-icon" aria-hidden="true"><ScanLine /></span>
-            <span class="add-menu-copy">
-              <b>{{ t.smartParse }}</b>
-            </span>
-          </button>
-          <button class="add-menu-item" type="button" role="menuitem" @click="pick('edit')">
-            <span class="add-menu-icon direct" aria-hidden="true"><SquarePen /></span>
-            <span class="add-menu-copy">
-              <b>{{ t.directEntry }}</b>
-            </span>
-          </button>
+      <Transition name="rail-pop">
+        <div v-if="menuOpen" class="add-flyout" @pointerenter="stayAdd" @pointermove="stayAdd">
+          <div class="fly-surface add-surface">
+            <div id="add-menu" class="add-menu fly-links" role="menu" :aria-label="t.addQuestion">
+              <button class="add-menu-item" type="button" role="menuitem" @click="pick('photo')">
+                <span>{{ t.smartParse }}</span>
+                <ScanLine aria-hidden="true" />
+              </button>
+              <button class="add-menu-item" type="button" role="menuitem" @click="pick('edit')">
+                <span>{{ t.directEntry }}</span>
+                <SquarePen aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
       </Transition>
     </div>
