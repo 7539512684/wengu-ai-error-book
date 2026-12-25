@@ -37,7 +37,7 @@ export function useRailHover(mini: () => boolean) {
       const anchor = group.value.getBoundingClientRect().top;
       const actions = route.name === 'home' && document.querySelector('.today-review .review-actions');
       const edge = actions && window.scrollY < 24 ? actions.getBoundingClientRect().top : window.innerHeight;
-      top.value = Math.max(16, Math.min(anchor, Math.min(edge, window.innerHeight) - 270));
+      top.value = Math.max(12, Math.min(anchor, Math.min(edge, window.innerHeight) - 270));
     }
     active.value = highlight.value = index;
   }

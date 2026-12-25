@@ -294,6 +294,7 @@ test('搜索入口、弹窗尺寸定位与默认最近录入', async ({ page }) 
 test('快捷键打开、Tab 焦点管理与编辑弹窗互斥', async ({ page }) => {
   await install(page);
   await page.goto('/');
+  await expect(page.locator('.search-trigger')).toBeVisible();
   await page.keyboard.press('Control+k');
   const dialog = page.locator('dialog.omni');
   await expect(dialog).toBeVisible();
