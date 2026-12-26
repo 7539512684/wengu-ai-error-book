@@ -9,10 +9,9 @@ import {
   PanelLeft,
   Plus,
   ScanLine,
-  Settings2,
   SquarePen,
 } from 'lucide-vue-next';
-import { t, lang, subjectName, open } from '../state';
+import { t, lang, subjectName, open, user } from '../state';
 import { xiaowenAssets } from '../assets/xiaowen';
 import { useCovers } from '../stores/covers';
 import { useLayoutStore } from '../stores/layout';
@@ -302,9 +301,11 @@ onBeforeUnmount(() => {
         :aria-label="lang === 'zh' ? '个人管理' : t.shell.account"
         :title="t.shell.account"
       >
-        <Settings2 aria-hidden="true" /><span class="profile-copy">{{
-          lang === 'zh' ? '个人管理' : t.shell.account
-        }}</span>
+        <span class="profile-avatar" aria-hidden="true">
+          <img v-if="user?.avatar" :src="user.avatar" alt="" />
+          <template v-else>{{ Array.from(user?.name || user?.email || '')[0]?.toUpperCase() }}</template>
+        </span>
+        <span class="profile-copy">{{ lang === 'zh' ? '个人管理' : t.shell.account }}</span>
       </RouterLink>
       <SignOutButton class="iconbtn" />
     </div>

@@ -355,6 +355,8 @@ test('深浅主题、跟随系统与登录页固定浅色版式', async ({ page 
 
 test('个人管理可在头像右下角切换头像，并在编辑资料中保存入学时间', async ({ page }) => {
   await page.goto('/');
+  const sidebarAvatar = page.locator('.rail-footer .profile .profile-avatar');
+  await expect(sidebarAvatar).toHaveText('林');
   await page.getByRole('link', { name: '个人管理' }).click();
   const avatar = page.locator('.avatar.big');
   const change = page.getByRole('button', { name: '切换头像' });
@@ -377,6 +379,8 @@ test('个人管理可在头像右下角切换头像，并在编辑资料中保�
     .locator('.avatar-input')
     .setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await expect(avatar.locator('img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  const avatarSrc = await avatar.locator('img').getAttribute('src');
+  await expect(sidebarAvatar.locator('img')).toHaveAttribute('src', avatarSrc!);
   await page.getByRole('button', { name: '编辑资料' }).click();
   await page.getByLabel('入学时间').fill('2023年9月');
   await page.getByRole('button', { name: '确认保存' }).click();
